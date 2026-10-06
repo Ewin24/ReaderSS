@@ -291,30 +291,6 @@ describe("ReadingPane", () => {
       expect(screen.queryByRole("button", { name: /next page/i })).not.toBeInTheDocument();
     });
 
-    it("advances at the scroll end only when the pane genuinely overflows (BUG A guard)", () => {
-      const onScrollEnd = vi.fn();
-      renderReadingPane({
-        entry: { ...baseEntry, summary: null, content: manyParagraphs(blockCount) },
-        page: 1,
-        pageCount,
-        onScrollEnd,
-      });
-
-      const pane = screen.getByRole("region", { name: "Reading pane" });
-      // No overflow: scrollHeight <= clientHeight → scroll must NOT advance.
-      Object.defineProperty(pane, "clientHeight", { value: 200, configurable: true });
-      Object.defineProperty(pane, "scrollHeight", { value: 100, configurable: true });
-      pane.scrollTop = 50;
-      fireEvent.scroll(pane);
-      expect(onScrollEnd).not.toHaveBeenCalled();
-
-      // Real overflow at the viewport end → advance.
-      Object.defineProperty(pane, "clientHeight", { value: 100, configurable: true });
-      Object.defineProperty(pane, "scrollHeight", { value: 200, configurable: true });
-      pane.scrollTop = 100;
-      fireEvent.scroll(pane);
-      expect(onScrollEnd).toHaveBeenCalledTimes(1);
-    });
   });
 });
 

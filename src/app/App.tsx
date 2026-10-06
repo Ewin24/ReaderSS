@@ -51,8 +51,7 @@ import "../styles/ui.css";
 export interface AppProps {
   /** Test-only override: when supplied, `App` renders exactly this data
    * instead of loading from `services.localStore`. Production callers
-   * (`main.tsx`) never pass these -- the fixture defaults
-   * (`src/app/fixtures.ts`) are no longer the runtime default. */
+   * (`main.tsx`) never pass these. */
   feeds?: AppFeed[];
   entries?: AppEntry[];
 }
@@ -245,11 +244,6 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
     [feedEntries, selectedFeed],
   );
 
-  // Reset the pagination page whenever the data shown or the navigation mode
-  // changes (design D5: "page state in App, reset on feed/entries/navMode
-  // change"). A ref guards against Preact re-running an effect whose deps are
-  // referentially equal, so advancing pages (which changes none of these) can
-  // never be clobbered by a spurious reset.
   /**
    * Remembered list page per feed: switching to another feed and coming back
    * lands where you left off instead of on page 1.
@@ -262,6 +256,11 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
    */
   const listPageByFeedRef = useRef(new Map<string | null, number>());
 
+  // Reset the pagination page whenever the data shown or the navigation mode
+  // changes (design D5: "page state in App, reset on feed/entries/navMode
+  // change"). A ref guards against Preact re-running an effect whose deps are
+  // referentially equal, so advancing pages (which changes none of these) can
+  // never be clobbered by a spurious reset.
   const prevResetRef = useRef<{
     feedId: string | null;
     entries: readonly AppEntry[] | null;
@@ -492,6 +491,9 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
   // fixed props.
   const handleEntryChanged = useCallback(
     (entryId: string) => {
+      // A toggle that went through means the last failure no longer describes
+      // the current state, so its banner goes away (also in override mode).
+      setToggleErrorMessage(null);
       if (usingOverride) return;
       services.localStore.getEntry(entryId).then((entry) => {
         if (entry === undefined) return;
@@ -654,11 +656,6 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
         pageCount={paginated ? totalPageCount : undefined}
         onPrevPage={paginated ? () => goToListPage(currentPage - 1) : undefined}
         onNextPage={paginated ? () => goToListPage(currentPage + 1) : undefined}
-        // NO scroll-to-advance. Reaching the bottom of a page used to jump to
-        // the next one, which reads as the page moving out from under you --
-        // scrolling is how you read a page that does not quite fit, not a
-        // request to leave it. Page changes are explicit (Prev/Next) only.
-        onScrollEnd={undefined}
       />
     );
   })();
@@ -668,6 +665,14 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
       {toggleErrorMessage && (
         <p class="app-shell__toggle-error" role="alert">
           {toggleErrorMessage}
+          <button
+            type="button"
+            class="app-shell__toggle-error-dismiss"
+            aria-label="Dismiss error"
+            onClick={() => setToggleErrorMessage(null)}
+          >
+            ×
+          </button>
         </p>
       )}
       <div class="app-shell__actions">
@@ -754,8 +759,6 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
           onNextPage={
             contentPaginationActive ? () => goToContentPage(clampedContentPage + 1) : undefined
           }
-          // NO scroll-to-advance -- same rationale as the entry list above.
-          onScrollEnd={undefined}
         />
       )}
     </div>

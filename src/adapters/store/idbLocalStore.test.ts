@@ -151,6 +151,18 @@ describe("entries — read/starred indexes", () => {
     expect(unread.map((e) => e.id)).toEqual(["feed:unread"]);
   });
 
+  it("counts unread entries per feed via by-read-published", async () => {
+    await store.putEntry(entry({ id: "a:1", feedId: "a", read: 0 }));
+    await store.putEntry(entry({ id: "a:2", feedId: "a", read: 0 }));
+    await store.putEntry(entry({ id: "a:3", feedId: "a", read: 1 }));
+    await store.putEntry(entry({ id: "b:1", feedId: "b", read: 0 }));
+    await store.putEntry(entry({ id: "c:1", feedId: "c", read: 1 }));
+
+    const counts = await store.countUnreadByFeed();
+
+    expect(Object.fromEntries(counts)).toEqual({ a: 2, b: 1 });
+  });
+
   it("lists only starred entries via by-starred-changed", async () => {
     await store.putEntry(
       entry({

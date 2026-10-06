@@ -3,13 +3,13 @@ import { useEffect, useRef } from "preact/hooks";
 import { formatPublished } from "../formatPublished";
 import { toSafeHref } from "../../../domain/url/safeUrl";
 import { shortHash } from "../../../domain/identity/hash";
-import { isAtViewportEnd } from "../../../domain/visual/pagination";
 import {
   CONTENT_PAGE_SIZE,
   contentPageBlocks,
   splitTopLevelHtmlBlocks,
 } from "../../../domain/visual/contentPagination";
 import { SafeHtml, useSanitizer } from "../SafeHtml";
+import { Pagination } from "../Pagination";
 
 export interface ReadingPaneEntry {
   id: string;
@@ -43,8 +43,7 @@ export interface ReadingPaneProps {
   /**
    * Content pagination (navMode=paginated). When `page`/`pageCount` are
    * supplied (and `pageCount > 1`) the pane's body is split into top-level
-   * blocks and shown one page at a time, with a footer nav and advance-at-end
-   * on the pane's scroll container; when absent the pane renders the whole
+   * blocks and shown one page at a time, with a footer nav; when absent the pane renders the whole
    * body as before (backward compatible).
    */
   page?: number;
@@ -60,7 +59,6 @@ export interface ReadingPaneProps {
   blocksPerPage?: number;
   onPrevPage?: () => void;
   onNextPage?: () => void;
-  onScrollEnd?: () => void;
 }
 
 interface ReadingPaneContentProps {
@@ -174,11 +172,8 @@ export function ReadingPane({
   blocksPerPage,
   onPrevPage,
   onNextPage,
-  onScrollEnd,
 }: ReadingPaneProps) {
   const paginated = page !== undefined && pageCount !== undefined && pageCount > 1;
-  const atFirstPage = paginated && page === 1;
-  const atLastPage = paginated && page === pageCount;
 
   // BUG B (mirrors EntryList): keep the pane's scroll container at the top on
   // every page change so each page starts at its beginning instead of landing
@@ -190,28 +185,8 @@ export function ReadingPane({
     }
   }, [page]);
 
-  const handleScroll = (event: Event) => {
-    if (!onScrollEnd) return;
-    const el = event.currentTarget as HTMLElement;
-    // BUG A (mirrors EntryList): only advance when the container actually
-    // overflows AND the user is at the real end. A page that does not fill
-    // the viewport has scrollHeight <= clientHeight; without this guard any
-    // scroll event would spuriously jump pages.
-    if (
-      el.scrollHeight > el.clientHeight &&
-      isAtViewportEnd(el.scrollTop, el.clientHeight, el.scrollHeight)
-    ) {
-      onScrollEnd();
-    }
-  };
-
   return (
-    <section
-      class="reading-pane"
-      aria-label="Reading pane"
-      ref={paneRef}
-      onScroll={onScrollEnd ? handleScroll : undefined}
-    >
+    <section class="reading-pane" aria-label="Reading pane" ref={paneRef}>
       {onBack && (
         <button type="button" class="reading-pane__back" onClick={onBack}>
           Back to list
@@ -254,27 +229,13 @@ export function ReadingPane({
         <p class="empty-state">Select an entry to start reading.</p>
       )}
       {entry && paginated && (
-        <nav class="reading-pane__pagination" aria-label="Pagination">
-          <span class="reading-pane__pagination-page">
-            Page {page} of {pageCount}
-          </span>
-          <button
-            type="button"
-            aria-label="Previous page"
-            disabled={atFirstPage}
-            onClick={onPrevPage}
-          >
-            Prev
-          </button>
-          <button
-            type="button"
-            aria-label="Next page"
-            disabled={atLastPage}
-            onClick={onNextPage}
-          >
-            Next
-          </button>
-        </nav>
+        <Pagination
+          label="Article pages"
+          page={page}
+          pageCount={pageCount}
+          onPrevPage={onPrevPage}
+          onNextPage={onNextPage}
+        />
       )}
     </section>
   );

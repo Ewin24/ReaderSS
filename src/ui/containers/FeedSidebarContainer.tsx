@@ -96,19 +96,18 @@ export function FeedSidebarContainer({
     // is no list on screen to preserve.
     setLoadState((current) => (current === "loaded" ? "loaded" : "loading"));
     try {
-      const feeds = await services.localStore.listFeeds();
-      const withCounts = await Promise.all(
-        feeds.map(async (feed) => {
-          const feedEntries = await services.localStore.listEntriesByFeed(feed.id);
-          return {
-            id: feed.id,
-            title: feed.title,
-            folder: feed.folder,
-            unreadCount: feedEntries.filter((entry) => entry.read === 0).length,
-          };
-        }),
+      const [feeds, unreadByFeed] = await Promise.all([
+        services.localStore.listFeeds(),
+        services.localStore.countUnreadByFeed(),
+      ]);
+      setItems(
+        feeds.map((feed) => ({
+          id: feed.id,
+          title: feed.title,
+          folder: feed.folder,
+          unreadCount: unreadByFeed.get(feed.id) ?? 0,
+        })),
       );
-      setItems(withCounts);
       setLoadState("loaded");
     } catch (error) {
       setErrorMessage(describeError(error));

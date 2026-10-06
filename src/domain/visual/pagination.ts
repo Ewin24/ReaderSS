@@ -1,7 +1,7 @@
 /**
  * Fixed-viewport pagination over an already-loaded list. When `navMode` is
  * `paginated`, the entry list shows one page at a time (client-side slice of
- * the full loaded list) and advances pages at the viewport end — never a new
+ * the full loaded list) and advances pages explicitly — never a new
  * store query (design D5 / spec "Pagination page advance"). Pure functions;
  * no DOM or store access.
  */
@@ -26,16 +26,3 @@ export function clampPage(page: number, count: number): number {
   return Math.min(Math.max(page, 1), count);
 }
 
-/**
- * Whether the scroll container has reached (or come within `threshold` px of)
- * the bottom of its scrollable content. `scrollTop + clientHeight >=
- * scrollHeight - threshold`. Returns true when there is no overflow to scroll.
- */
-export function isAtViewportEnd(
-  scrollTop: number,
-  clientHeight: number,
-  scrollHeight: number,
-  threshold = 8,
-): boolean {
-  return scrollTop + clientHeight >= scrollHeight - threshold;
-}

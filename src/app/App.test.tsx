@@ -92,6 +92,15 @@ function toDomainEntry(entry: AppEntry): Entry {
   };
 }
 
+/** What `countUnreadByFeed` returns for a fake's current entries. */
+function unreadCounts(domainEntries: readonly Entry[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const entry of domainEntries) {
+    if (entry.read === 0) counts.set(entry.feedId, (counts.get(entry.feedId) ?? 0) + 1);
+  }
+  return counts;
+}
+
 function makeLocalStore(domainFeeds: Feed[], domainEntries: Entry[]): LocalStorePort {
   return {
     getFeed: vi.fn(async (id: string) => domainFeeds.find((feed) => feed.id === id)),
@@ -115,6 +124,7 @@ function makeLocalStore(domainFeeds: Feed[], domainEntries: Entry[]): LocalStore
     ),
     listEntriesByPublished: vi.fn(),
     listUnreadEntries: vi.fn(),
+    countUnreadByFeed: vi.fn(async () => unreadCounts(domainEntries)),
     listStarredEntries: vi.fn(),
     getConfigValue: vi.fn(),
     putConfigValue: vi.fn(),
@@ -388,9 +398,14 @@ describe("App", () => {
         </ServicesProvider>,
       );
 
-      await waitFor(() =>
-        expect(screen.getByRole("alert")).toHaveTextContent(/could not load your feeds/i),
-      );
+      // Both the entry list and the sidebar report the failed read; which one
+      // lands first is a timing detail, so neither is singled out.
+      await waitFor(() => {
+        const alerts = screen.getAllByRole("alert");
+        for (const alert of alerts) {
+          expect(alert).toHaveTextContent(/could not load your feeds/i);
+        }
+      });
       expect(screen.queryByText(/add a feed to see its entries/i)).not.toBeInTheDocument();
     });
 
@@ -424,6 +439,7 @@ describe("App", () => {
         listEntriesByFeedPublished: vi.fn(async (feedId: string) =>
           feedId === currentEntry.feedId ? [currentEntry] : [],
         ),
+        countUnreadByFeed: vi.fn(async () => unreadCounts([currentEntry])),
         putEntry: vi.fn(async (updated) => {
           currentEntry = updated;
         }),
@@ -491,6 +507,7 @@ describe("App", () => {
         listEntriesByFeedPublished: vi.fn(async (feedId: string) =>
           feedId === currentEntry.feedId ? [currentEntry] : [],
         ),
+        countUnreadByFeed: vi.fn(async () => unreadCounts([currentEntry])),
         putEntry: vi.fn(async (updated) => {
           currentEntry = updated;
         }),
@@ -535,6 +552,31 @@ describe("App", () => {
       ).toBeInTheDocument();
       expect(localStore.putEntry).toHaveBeenCalledTimes(1);
       expect(currentEntry.read).toBe(0);
+    });
+  });
+
+  describe("toggle error banner", () => {
+    it("shows a failed toggle, clears it on the next successful toggle, and can be dismissed", async () => {
+      stubMatchMedia(true);
+      const localStore = makeLocalStore(feeds.map(toDomainFeed), entries.map(toDomainEntry));
+      vi.mocked(localStore.putEntry)
+        .mockRejectedValueOnce(new Error("disk full"))
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new Error("disk full"));
+      renderApp({ feeds, entries }, localStore);
+      const toggle = () =>
+        fireEvent.click(screen.getByRole("button", { name: /mark "indexeddb in practice" as read/i }));
+
+      toggle();
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+      toggle();
+      await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+
+      toggle();
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Dismiss error" }));
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
   });
 
@@ -840,6 +882,7 @@ describe("App", () => {
         ),
         listEntriesByPublished: vi.fn(),
         listUnreadEntries: vi.fn(),
+        countUnreadByFeed: vi.fn(async () => unreadCounts(entriesState)),
         listStarredEntries: vi.fn(),
         getConfigValue: vi.fn(),
         putConfigValue: vi.fn(),
