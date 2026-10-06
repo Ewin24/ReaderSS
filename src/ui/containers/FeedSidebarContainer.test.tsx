@@ -5,7 +5,6 @@ import type { ClockPort } from "../../ports/ClockPort";
 import type { FeedParserPort } from "../../ports/FeedParserPort";
 import type { FeedSourcePort } from "../../ports/FeedSourcePort";
 import type { LocalStorePort } from "../../ports/LocalStorePort";
-import { createEntry, type Entry } from "../../domain/models/Entry";
 import { createFeed, type Feed } from "../../domain/models/Feed";
 import { ServicesProvider } from "../../app/providers/ServicesContext";
 import { FeedSidebarContainer } from "./FeedSidebarContainer";
@@ -27,21 +26,6 @@ function makeFeed(overrides: Partial<Feed> = {}): Feed {
   };
 }
 
-function makeEntry(overrides: Partial<Entry> = {}): Entry {
-  return {
-    ...createEntry({
-      id: "entry-1",
-      feedId: "feed-1",
-      contentHash: "hash",
-      title: "T",
-      link: "https://example.com/1",
-      publishedAt: "2026-08-19T09:00:00.000Z",
-      fetchedAt: "2026-08-19T09:00:00.000Z",
-    }),
-    ...overrides,
-  };
-}
-
 function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort {
   return {
     getFeed: vi.fn(),
@@ -58,6 +42,7 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listEntriesByFeedPublished: vi.fn(),
     listEntriesByPublished: vi.fn(),
     listUnreadEntries: vi.fn(),
+    countUnreadByFeed: vi.fn().mockResolvedValue(new Map()),
     listStarredEntries: vi.fn(),
     getConfigValue: vi.fn(),
     putConfigValue: vi.fn(),
@@ -66,16 +51,11 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
 }
 
 describe("FeedSidebarContainer", () => {
-  it("loads feeds via listFeeds and computes each feed's unread count via listEntriesByFeed", async () => {
+  it("loads feeds via listFeeds and their unread counts via one countUnreadByFeed read", async () => {
     const feed = makeFeed();
-    const entries = [
-      makeEntry({ id: "e1", read: 0 }),
-      makeEntry({ id: "e2", read: 1 }),
-      makeEntry({ id: "e3", read: 0 }),
-    ];
     const localStore = makeLocalStore({
       listFeeds: vi.fn().mockResolvedValue([feed]),
-      listEntriesByFeed: vi.fn().mockResolvedValue(entries),
+      countUnreadByFeed: vi.fn().mockResolvedValue(new Map([["feed-1", 2]])),
     });
 
     render(

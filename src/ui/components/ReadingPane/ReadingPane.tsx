@@ -9,6 +9,7 @@ import {
   splitTopLevelHtmlBlocks,
 } from "../../../domain/visual/contentPagination";
 import { SafeHtml, useSanitizer } from "../SafeHtml";
+import { Pagination } from "../Pagination";
 
 export interface ReadingPaneEntry {
   id: string;
@@ -173,8 +174,6 @@ export function ReadingPane({
   onNextPage,
 }: ReadingPaneProps) {
   const paginated = page !== undefined && pageCount !== undefined && pageCount > 1;
-  const atFirstPage = paginated && page === 1;
-  const atLastPage = paginated && page === pageCount;
 
   // BUG B (mirrors EntryList): keep the pane's scroll container at the top on
   // every page change so each page starts at its beginning instead of landing
@@ -230,27 +229,13 @@ export function ReadingPane({
         <p class="empty-state">Select an entry to start reading.</p>
       )}
       {entry && paginated && (
-        <nav class="reading-pane__pagination" aria-label="Article pages">
-          <span class="reading-pane__pagination-page">
-            Page {page} of {pageCount}
-          </span>
-          <button
-            type="button"
-            aria-label="Previous page"
-            disabled={atFirstPage}
-            onClick={onPrevPage}
-          >
-            Prev
-          </button>
-          <button
-            type="button"
-            aria-label="Next page"
-            disabled={atLastPage}
-            onClick={onNextPage}
-          >
-            Next
-          </button>
-        </nav>
+        <Pagination
+          label="Article pages"
+          page={page}
+          pageCount={pageCount}
+          onPrevPage={onPrevPage}
+          onNextPage={onNextPage}
+        />
       )}
     </section>
   );

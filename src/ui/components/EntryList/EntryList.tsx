@@ -1,6 +1,7 @@
 import type { RefObject } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { EntryListItem, type EntryListItemData } from "../EntryListItem/EntryListItem";
+import { Pagination } from "../Pagination";
 
 export interface EntryListProps {
   entries: EntryListItemData[];
@@ -48,8 +49,6 @@ export function EntryList({
   // Improvement C: a single page (or fewer) has nothing to paginate, so hide
   // the footer instead of showing a "Page 1 of 1" bar with two dead buttons.
   const showPagination = paginated && pageCount !== undefined && pageCount > 1;
-  const atFirstPage = paginated && page === 1;
-  const atLastPage = paginated && page === pageCount;
 
   // BUG B: keep the scroll container at the top whenever the page changes so
   // each page starts at its beginning instead of landing mid/bottom. The ref is
@@ -94,27 +93,13 @@ export function EntryList({
         ))}
       </ul>
       {showPagination && (
-        <nav class="entry-list__pagination" aria-label="Entry pages">
-          <span class="entry-list__pagination-page">
-            Page {page} of {pageCount}
-          </span>
-          <button
-            type="button"
-            aria-label="Previous page"
-            disabled={atFirstPage}
-            onClick={onPrevPage}
-          >
-            Prev
-          </button>
-          <button
-            type="button"
-            aria-label="Next page"
-            disabled={atLastPage}
-            onClick={onNextPage}
-          >
-            Next
-          </button>
-        </nav>
+        <Pagination
+          label="Entry pages"
+          page={page}
+          pageCount={pageCount}
+          onPrevPage={onPrevPage}
+          onNextPage={onNextPage}
+        />
       )}
     </div>
   );

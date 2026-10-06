@@ -2,7 +2,8 @@
  * Component styling for the reader front.
  *
  * It pairs with grid.css (pure layout, named grid areas) and visual.css
- * (CSS tokens: --color-*, --font-*, --font-size-*).
+ * (CSS tokens: --color-*, --font-*, --font-size-*, --space-*, --text-*,
+ * --radius).
  *
  * BASE DESIGN THEME: Raw HTML aesthetic (flat) -- clean, unstyled browser feel,
  * plain borders, classic blue links, standard buttons, and Times/serif typography.
@@ -29,7 +30,7 @@
 
 .reading-pane {
   border-right: none;
-  padding: 1rem 1.5rem;
+  padding: var(--space-4) var(--space-5);
 }
 
 /* Raw HTML default buttons */
@@ -59,6 +60,36 @@ input {
   outline-offset: 2px;
 }
 
+/* Plain bordered action buttons: one look for all of them. Declared before
+ * any component rule so per-component variants (an accent "Remove", a
+ * pressed star) and the theme skins below override it. */
+.app-shell__settings-toggle,
+.feed-sidebar__confirm-remove-yes,
+.feed-sidebar__confirm-remove-cancel,
+.pagination button,
+.reading-pane__back,
+.reading-pane__toggle-read,
+.reading-pane__toggle-star,
+.add-feed-form__submit,
+.refresh-container__button {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-control-bg);
+  color: var(--color-control-text);
+}
+
+.app-shell__settings-toggle:hover,
+.reading-pane__back:hover,
+.reading-pane__toggle-read:hover,
+.reading-pane__toggle-star:hover,
+.pagination button:hover:not(:disabled),
+.add-feed-form__submit:hover:not(:disabled),
+.refresh-container__button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
 /* ---------------------------------------------------------------------------
  * App shell / actions bar / settings toggle / status banners
  * ------------------------------------------------------------------------- */
@@ -68,35 +99,17 @@ input {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.5rem 1rem;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text);
 }
 
-.app-shell__settings-toggle {
-  padding: 0.25rem 0.6rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0;
-  background: #efefef;
-  color: #000000;
-}
-
-html[data-theme="dark"] .app-shell__settings-toggle {
-  background: #2a2a2a;
-  color: #ffffff;
-}
-
-.app-shell__settings-toggle:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-
 .app-shell__toggle-error,
 .feed-sidebar__remove-error {
   margin: 0;
-  padding: 0.5rem 1rem;
+  padding: var(--space-2) var(--space-4);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text);
@@ -104,8 +117,8 @@ html[data-theme="dark"] .app-shell__settings-toggle {
 }
 
 .app-shell__toggle-error-dismiss {
-  margin-left: 0.5rem;
-  padding: 0 0.4rem;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
   border: 1px solid var(--color-border);
 }
 
@@ -113,7 +126,7 @@ html[data-theme="dark"] .app-shell__settings-toggle {
   background: var(--color-surface);
   color: var(--color-text);
   border-bottom: 1px solid var(--color-border);
-  padding: 0.75rem 1rem;
+  padding: var(--space-3) var(--space-4);
 }
 
 /* ---- Library search -------------------------------------------------- */
@@ -122,13 +135,13 @@ html[data-theme="dark"] .app-shell__settings-toggle {
   background: var(--color-surface);
   color: var(--color-text);
   border-bottom: 1px solid var(--color-border);
-  padding: 0.5rem 1rem;
+  padding: var(--space-2) var(--space-4);
 }
 
 .search-panel__form {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
@@ -142,7 +155,7 @@ html[data-theme="dark"] .app-shell__settings-toggle {
 .search-panel__input {
   flex: 1 1 16rem;
   min-width: 0;
-  padding: 0.3rem 0.5rem;
+  padding: var(--space-1) var(--space-2);
   font: inherit;
   color: var(--color-text);
   background: var(--color-surface);
@@ -150,7 +163,7 @@ html[data-theme="dark"] .app-shell__settings-toggle {
 }
 
 .search-panel__clear {
-  padding: 0.25rem 0.6rem;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-border);
   background: transparent;
   color: inherit;
@@ -163,17 +176,17 @@ html[data-theme="dark"] .app-shell__settings-toggle {
 }
 
 .search-panel__status {
-  margin: 0.35rem 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
-  font-size: 0.85em;
+  font-size: var(--text-md);
   /* Reserves its line whether or not it has anything to say, so the results
    * below do not jump up and down as a search runs. */
   min-height: 1.2em;
 }
 
 .search-panel__error {
-  margin: 0.35rem 0 0;
-  padding: 0.4rem 0.6rem;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2);
   border-left: 3px solid var(--color-accent);
   color: var(--color-text);
 }
@@ -183,7 +196,7 @@ html[data-theme="dark"] .app-shell__settings-toggle {
  * grid, and the reader has to clear the search to get their reader back. */
 .search-panel__results {
   list-style: none;
-  margin: 0.5rem 0 0;
+  margin: var(--space-2) 0 0;
   padding: 0;
   max-height: 40vh;
   overflow-y: auto;
@@ -200,7 +213,7 @@ html[data-theme="dark"] .app-shell__settings-toggle {
   gap: 0.15rem;
   width: 100%;
   text-align: left;
-  padding: 0.45rem 0.6rem;
+  padding: var(--space-2);
   border: 0;
   background: transparent;
   color: inherit;
@@ -219,17 +232,17 @@ html[data-theme="dark"] .app-shell__settings-toggle {
 .search-panel__result-head {
   display: flex;
   align-items: baseline;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 /* "Feed" / "Article": which KIND of thing this row will open, because the two
  * behave differently when clicked and the titles alone do not say so. */
 .search-panel__kind {
   flex: 0 0 auto;
-  font-size: 0.7em;
+  font-size: var(--text-sm);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 0.05rem 0.3rem;
+  padding: 0.05rem var(--space-1);
   border: 1px solid currentColor;
 }
 
@@ -239,13 +252,13 @@ html[data-theme="dark"] .app-shell__settings-toggle {
 
 .search-panel__result-meta {
   display: flex;
-  gap: 0.5rem;
-  font-size: 0.8em;
+  gap: var(--space-2);
+  font-size: var(--text-md);
   opacity: 0.8;
 }
 
 .search-panel__snippet {
-  font-size: 0.85em;
+  font-size: var(--text-md);
   opacity: 0.9;
 }
 
@@ -272,7 +285,7 @@ html[data-theme="dark"] .app-shell__settings-toggle {
 .app-error {
   max-width: 60ch;
   margin: 3rem auto;
-  padding: 2rem;
+  padding: var(--space-6);
   background: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border);
@@ -287,28 +300,28 @@ html[data-theme="dark"] .app-shell__settings-toggle {
  * ------------------------------------------------------------------------- */
 
 .feed-sidebar {
-  padding: 0.5rem;
+  padding: var(--space-2);
 }
 
 .feed-sidebar__list {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .feed-sidebar__item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.35rem 0.5rem;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border-radius: 0;
   color: var(--color-accent);
   text-decoration: underline;
 }
 
 .feed-sidebar__item:hover {
-  background: rgba(0, 0, 238, 0.08);
+  background: var(--color-hover);
 }
 
 .feed-sidebar__item[aria-current="true"] {
@@ -326,7 +339,7 @@ html[data-theme="dark"] .app-shell__settings-toggle {
 
 .feed-sidebar__item-count {
   flex-shrink: 0;
-  font-size: 0.85em;
+  font-size: var(--text-md);
   color: var(--color-text-muted);
 }
 
@@ -359,8 +372,8 @@ html[data-theme="dark"] .app-shell__settings-toggle {
 
 .feed-sidebar__confirm-remove {
   display: block;
-  margin-top: 0.25rem;
-  padding: 0.5rem;
+  margin-top: var(--space-1);
+  padding: var(--space-2);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   color: var(--color-text);
@@ -368,24 +381,13 @@ html[data-theme="dark"] .app-shell__settings-toggle {
 
 .feed-sidebar__confirm-remove-text {
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2);
   color: var(--color-text);
 }
 
 .feed-sidebar__confirm-remove-yes,
 .feed-sidebar__confirm-remove-cancel {
-  padding: 0.25rem 0.6rem;
-  margin-right: 0.4rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0;
-  background: #efefef;
-  color: #000000;
-}
-
-html[data-theme="dark"] .feed-sidebar__confirm-remove-yes,
-html[data-theme="dark"] .feed-sidebar__confirm-remove-cancel {
-  background: #2a2a2a;
-  color: #ffffff;
+  margin-right: var(--space-2);
 }
 
 .feed-sidebar__confirm-remove-yes {
@@ -397,7 +399,7 @@ html[data-theme="dark"] .feed-sidebar__confirm-remove-cancel {
 .feed-sidebar__loading,
 .feed-sidebar__error {
   margin: 0;
-  padding: 0.5rem;
+  padding: var(--space-2);
   color: var(--color-text-muted);
 }
 
@@ -416,7 +418,7 @@ html[data-theme="dark"] .feed-sidebar__confirm-remove-cancel {
 .entry-list--empty,
 .entry-list--loading,
 .entry-list--error {
-  padding: 1rem;
+  padding: var(--space-4);
 }
 
 .entry-list--loading,
@@ -436,17 +438,17 @@ html[data-theme="dark"] .feed-sidebar__confirm-remove-cancel {
 .entry-list-item__button {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
   width: 100%;
   text-align: left;
-  padding: 0.6rem 3.8rem 0.6rem 0.75rem;
+  padding: var(--space-2) 3.8rem var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text);
   border-radius: 0;
 }
 
 .entry-list-item__button:hover {
-  background: rgba(0, 0, 238, 0.04);
+  background: var(--color-hover);
 }
 
 .entry-list-item--selected .entry-list-item__button {
@@ -469,8 +471,8 @@ html[data-theme="dark"] .feed-sidebar__confirm-remove-cancel {
 .entry-list-item__meta {
   display: flex;
   justify-content: space-between;
-  gap: 0.5rem;
-  font-size: 0.85em;
+  gap: var(--space-2);
+  font-size: var(--text-md);
   color: var(--color-text-muted);
 }
 
@@ -489,7 +491,7 @@ html[data-theme="dark"] .feed-sidebar__confirm-remove-cancel {
   transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
   z-index: 2;
 }
 
@@ -522,44 +524,21 @@ html[data-theme="dark"] .feed-sidebar__confirm-remove-cancel {
 }
 
 .entry-list-item__toggle-star[aria-pressed="true"] {
-  color: #f59e0b;
-  border-color: #f59e0b;
-  background: rgba(245, 158, 11, 0.12);
+  color: var(--color-star);
+  border-color: var(--color-star);
+  background: color-mix(in srgb, var(--color-star) 12%, transparent);
 }
 
-.entry-list__pagination,
-.reading-pane__pagination {
+.pagination {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem;
+  gap: var(--space-2);
+  padding: var(--space-3);
   border-top: 1px solid var(--color-border);
 }
 
-.entry-list__pagination button,
-.reading-pane__pagination button {
-  padding: 0.25rem 0.6rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0;
-  background: #efefef;
-  color: #000000;
-}
-
-html[data-theme="dark"] .entry-list__pagination button,
-html[data-theme="dark"] .reading-pane__pagination button {
-  background: #2a2a2a;
-  color: #ffffff;
-}
-
-.entry-list__pagination button:hover:not(:disabled),
-.reading-pane__pagination button:hover:not(:disabled) {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-
-.entry-list__pagination-page,
-.reading-pane__pagination-page {
+.pagination__page {
   color: var(--color-text-muted);
 }
 
@@ -568,49 +547,13 @@ html[data-theme="dark"] .reading-pane__pagination button {
  * ------------------------------------------------------------------------- */
 
 .reading-pane__back {
-  margin-bottom: 0.75rem;
-  padding: 0.25rem 0.6rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0;
-  background: #efefef;
-  color: #000000;
-}
-
-html[data-theme="dark"] .reading-pane__back {
-  background: #2a2a2a;
-  color: #ffffff;
-}
-
-.reading-pane__back:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  margin-bottom: var(--space-3);
 }
 
 .reading-pane__actions {
   display: flex;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.reading-pane__toggle-read,
-.reading-pane__toggle-star {
-  padding: 0.25rem 0.6rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0;
-  background: #efefef;
-  color: #000000;
-}
-
-html[data-theme="dark"] .reading-pane__toggle-read,
-html[data-theme="dark"] .reading-pane__toggle-star {
-  background: #2a2a2a;
-  color: #ffffff;
-}
-
-.reading-pane__toggle-read:hover,
-.reading-pane__toggle-star:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .reading-pane__toggle-star[aria-pressed="true"] {
@@ -624,7 +567,7 @@ html[data-theme="dark"] .reading-pane__toggle-star {
 }
 
 .reading-pane__title {
-  margin: 0 0 0.25rem;
+  margin: 0 0 var(--space-1);
   font-size: 1.6em;
   font-weight: bold;
   line-height: 1.25;
@@ -632,14 +575,14 @@ html[data-theme="dark"] .reading-pane__toggle-star {
 }
 
 .reading-pane__meta {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-3);
   color: var(--color-text-muted);
-  font-size: 0.9em;
+  font-size: var(--text-md);
 }
 
 .reading-pane__notice {
-  margin: 0 0 0.75rem;
-  padding: 0.5rem;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   color: var(--color-text-muted);
@@ -647,7 +590,7 @@ html[data-theme="dark"] .reading-pane__toggle-star {
 
 .reading-pane__original-link {
   display: inline-block;
-  margin-top: 0.75rem;
+  margin-top: var(--space-3);
   color: var(--color-accent);
   text-decoration: underline;
 }
@@ -679,7 +622,7 @@ html[data-theme="dark"] .reading-pane__toggle-star {
 }
 
 .prose h1 { font-size: 1.5em; }
-.prose h2 { font-size: 1.3em; }
+.prose h2 { font-size: var(--text-lg); }
 .prose h3 { font-size: 1.15em; }
 .prose h4, .prose h5, .prose h6 { font-size: 1em; }
 
@@ -694,14 +637,14 @@ html[data-theme="dark"] .reading-pane__toggle-star {
 
 .prose blockquote {
   margin: 1em 0;
-  padding-left: 1rem;
+  padding-left: var(--space-4);
   border-left: 3px solid var(--color-border);
   color: var(--color-text-muted);
 }
 
 .prose pre {
   margin: 1em 0;
-  padding: 0.75rem;
+  padding: var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   overflow-x: auto;
@@ -709,12 +652,12 @@ html[data-theme="dark"] .reading-pane__toggle-star {
 
 .prose code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.9em;
+  font-size: var(--text-md);
 }
 
 .prose p code,
 .prose li code {
-  padding: 0.1rem 0.3rem;
+  padding: 0.1rem var(--space-1);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
 }
@@ -722,7 +665,7 @@ html[data-theme="dark"] .reading-pane__toggle-star {
 .prose ul,
 .prose ol {
   margin: 0 0 1em;
-  padding-left: 1.5rem;
+  padding-left: var(--space-5);
 }
 
 .prose li {
@@ -749,20 +692,20 @@ html[data-theme="dark"] .reading-pane__toggle-star {
 .settings-panel {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: var(--space-5);
 }
 
 .settings-panel__group {
   margin: 0;
-  padding: 0.5rem 0.75rem 0.75rem;
+  padding: var(--space-2) var(--space-3) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: 0;
   background: var(--color-surface);
 }
 
 .settings-panel__legend {
-  padding: 0 0.35rem;
-  font-size: 0.85em;
+  padding: 0 var(--space-1);
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--color-text);
 }
@@ -770,14 +713,14 @@ html[data-theme="dark"] .reading-pane__toggle-star {
 .settings-panel__options {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.35rem;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
 }
 
 .settings-panel__option {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1);
   cursor: pointer;
   color: var(--color-text);
 }
@@ -787,7 +730,7 @@ html[data-theme="dark"] .reading-pane__toggle-star {
 }
 
 .settings-panel__option-label {
-  font-size: 0.9em;
+  font-size: var(--text-md);
 }
 
 /* ---------------------------------------------------------------------------
@@ -798,19 +741,19 @@ html[data-theme="dark"] .reading-pane__toggle-star {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   flex: 1 1 auto;
 }
 
 .add-feed-form__label {
   color: var(--color-text);
-  font-size: 0.9em;
+  font-size: var(--text-md);
 }
 
 .add-feed-form__input {
   flex: 0 1 280px;
   min-width: 140px;
-  padding: 0.3rem 0.5rem;
+  padding: var(--space-1) var(--space-2);
   background: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border);
@@ -821,28 +764,17 @@ html[data-theme="dark"] .reading-pane__toggle-star {
   border-color: var(--color-accent);
 }
 
-.add-feed-form__submit {
-  padding: 0.3rem 0.75rem;
-  background: #efefef;
-  border: 1px solid var(--color-border);
-  border-radius: 0;
-  color: #000000;
-}
-
-html[data-theme="dark"] .add-feed-form__submit {
-  background: #2a2a2a;
-  color: #ffffff;
-}
-
-.add-feed-form__submit:hover:not(:disabled) {
-  opacity: 0.9;
+/* Toolbar buttons keep their slightly wider padding. */
+.add-feed-form__submit,
+.refresh-container__button {
+  padding: var(--space-1) var(--space-3);
 }
 
 .add-feed-form__message {
   width: 100%;
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
-  font-size: 0.9em;
+  font-size: var(--text-md);
 }
 
 /* ---------------------------------------------------------------------------
@@ -852,35 +784,17 @@ html[data-theme="dark"] .add-feed-form__submit {
 .refresh-container {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-}
-
-.refresh-container__button {
-  padding: 0.3rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0;
-  background: #efefef;
-  color: #000000;
-}
-
-html[data-theme="dark"] .refresh-container__button {
-  background: #2a2a2a;
-  color: #ffffff;
-}
-
-.refresh-container__button:hover:not(:disabled) {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  gap: var(--space-2);
 }
 
 .refresh-error-chip {
   margin: 0;
-  padding: 0.4rem 0.6rem;
+  padding: var(--space-2);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-left: 3px solid var(--color-accent);
   color: var(--color-text);
-  font-size: 0.85em;
+  font-size: var(--text-md);
 }
 
 .refresh-error-chip__feed {
@@ -908,7 +822,7 @@ html[data-visual="classic"] .app-shell__actions {
   background: linear-gradient(180deg, #f6f5ee 0%, #ece9d8 100%);
   border-bottom: 2px solid var(--color-border);
   box-shadow: inset 0 1px 0 #ffffff;
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
 }
 
 html[data-visual="classic"][data-theme="dark"] .app-shell__actions {
@@ -935,8 +849,7 @@ html[data-visual="classic"][data-theme="dark"] .reading-pane {
 /* Classic XP Buttons (beveled 3D controls) */
 html[data-visual="classic"] .app-shell__settings-toggle,
 html[data-visual="classic"] .reading-pane__back,
-html[data-visual="classic"] .entry-list__pagination button,
-html[data-visual="classic"] .reading-pane__pagination button,
+html[data-visual="classic"] .pagination button,
 html[data-visual="classic"] .refresh-container__button,
 html[data-visual="classic"] .add-feed-form__submit,
 html[data-visual="classic"] .reading-pane__toggle-read,
@@ -945,7 +858,7 @@ html[data-visual="classic"] .feed-sidebar__confirm-remove-yes,
 html[data-visual="classic"] .feed-sidebar__confirm-remove-cancel {
   background: linear-gradient(180deg, #ffffff 0%, #ece9d8 100%);
   border: 1px solid var(--color-border);
-  border-radius: 3px;
+  border-radius: var(--radius);
   box-shadow: inset 0 1px 0 #ffffff;
   color: var(--color-text);
   font-weight: 500;
@@ -953,8 +866,7 @@ html[data-visual="classic"] .feed-sidebar__confirm-remove-cancel {
 
 html[data-visual="classic"] .app-shell__settings-toggle:hover,
 html[data-visual="classic"] .reading-pane__back:hover,
-html[data-visual="classic"] .entry-list__pagination button:hover:not(:disabled),
-html[data-visual="classic"] .reading-pane__pagination button:hover:not(:disabled),
+html[data-visual="classic"] .pagination button:hover:not(:disabled),
 html[data-visual="classic"] .refresh-container__button:hover:not(:disabled),
 html[data-visual="classic"] .add-feed-form__submit:hover:not(:disabled) {
   background: linear-gradient(180deg, #fff9e6 0%, #fedb88 100%);
@@ -964,8 +876,7 @@ html[data-visual="classic"] .add-feed-form__submit:hover:not(:disabled) {
 
 html[data-visual="classic"][data-theme="dark"] .app-shell__settings-toggle,
 html[data-visual="classic"][data-theme="dark"] .reading-pane__back,
-html[data-visual="classic"][data-theme="dark"] .entry-list__pagination button,
-html[data-visual="classic"][data-theme="dark"] .reading-pane__pagination button,
+html[data-visual="classic"][data-theme="dark"] .pagination button,
 html[data-visual="classic"][data-theme="dark"] .refresh-container__button,
 html[data-visual="classic"][data-theme="dark"] .add-feed-form__submit,
 html[data-visual="classic"][data-theme="dark"] .reading-pane__toggle-read,
@@ -980,8 +891,7 @@ html[data-visual="classic"][data-theme="dark"] .feed-sidebar__confirm-remove-can
 
 html[data-visual="classic"][data-theme="dark"] .app-shell__settings-toggle:hover,
 html[data-visual="classic"][data-theme="dark"] .reading-pane__back:hover,
-html[data-visual="classic"][data-theme="dark"] .entry-list__pagination button:hover:not(:disabled),
-html[data-visual="classic"][data-theme="dark"] .reading-pane__pagination button:hover:not(:disabled),
+html[data-visual="classic"][data-theme="dark"] .pagination button:hover:not(:disabled),
 html[data-visual="classic"][data-theme="dark"] .refresh-container__button:hover:not(:disabled),
 html[data-visual="classic"][data-theme="dark"] .add-feed-form__submit:hover:not(:disabled) {
   background: linear-gradient(180deg, #4f545c 0%, #40444b 100%);
@@ -1039,7 +949,7 @@ html[data-visual="clean"] {
 html[data-visual="clean"] .app-shell__actions {
   background: var(--color-bg);
   border-bottom: 1px solid var(--color-border);
-  padding: 0.75rem 1.25rem;
+  padding: var(--space-3) 1.25rem;
 }
 
 /* Clean Pane Hierarchy (Sidebar & List clean separators, Reading card) */
@@ -1072,19 +982,13 @@ html[data-visual="clean"][data-theme="dark"] .reading-pane {
 
 /* Clean Navigation & Article List */
 html[data-visual="clean"] .feed-sidebar__item {
-  border-radius: 6px;
+  border-radius: var(--radius);
   font-weight: 500;
   text-decoration: none;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 html[data-visual="clean"] .feed-sidebar__item:hover {
-  background: rgba(15, 118, 110, 0.08);
-  color: var(--color-accent);
-}
-
-html[data-visual="clean"][data-theme="dark"] .feed-sidebar__item:hover {
-  background: rgba(45, 212, 191, 0.1);
   color: var(--color-accent);
 }
 
@@ -1095,7 +999,7 @@ html[data-visual="clean"] .feed-sidebar__item[aria-current="true"] {
 }
 
 html[data-visual="clean"] .entry-list-item__button {
-  border-radius: 6px;
+  border-radius: var(--radius);
   margin: 2px 4px;
   transition: background-color 0.15s ease;
 }
@@ -1117,12 +1021,12 @@ html[data-visual="clean"] .reading-pane__title {
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.25;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2);
 }
 
 html[data-visual="clean"] .reading-pane__meta {
   border-bottom: 1px solid var(--color-border);
-  padding-bottom: 0.75rem;
+  padding-bottom: var(--space-3);
   margin-bottom: 1.25rem;
 }
 
@@ -1134,12 +1038,11 @@ html[data-visual="clean"] .prose {
 /* Clean Buttons (modern soft-rounded controls) */
 html[data-visual="clean"] .app-shell__settings-toggle,
 html[data-visual="clean"] .reading-pane__back,
-html[data-visual="clean"] .entry-list__pagination button,
-html[data-visual="clean"] .reading-pane__pagination button,
+html[data-visual="clean"] .pagination button,
 html[data-visual="clean"] .refresh-container__button,
 html[data-visual="clean"] .add-feed-form__submit,
 html[data-visual="clean"] .add-feed-form__input {
-  border-radius: 6px;
+  border-radius: var(--radius);
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
@@ -1151,22 +1054,22 @@ html[data-visual="clean"] .add-feed-form__input {
  * ------------------------------------------------------------------------- */
 
 .opml-panel {
-  margin-top: 1rem;
-  padding: 0.5rem 0.75rem 0.75rem;
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-3) var(--space-3);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
 }
 
 .opml-panel__title {
-  margin: 0 0 0.25rem;
-  font-size: 0.85em;
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
 .opml-panel__hint {
-  margin: 0 0 0.6rem;
-  font-size: 0.85em;
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-md);
   color: var(--color-text-muted, var(--color-text));
 }
 
@@ -1174,7 +1077,7 @@ html[data-visual="clean"] .add-feed-form__input {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 /* The file input is kept visible (not a styled-label trick): a native file
@@ -1184,8 +1087,8 @@ html[data-visual="clean"] .add-feed-form__input {
 .opml-panel__import {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.9em;
+  gap: var(--space-2);
+  font-size: var(--text-md);
 }
 
 .opml-panel__import input {
@@ -1198,26 +1101,26 @@ html[data-visual="clean"] .add-feed-form__input {
 }
 
 .opml-panel__status {
-  margin: 0.6rem 0 0;
-  font-size: 0.85em;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-md);
 }
 
 .opml-panel__status--error {
   /* No danger token exists in visual.css; the app already marks errors with
    * an accent rule rather than a red foreground (see .app-shell__toggle-error),
    * so this follows that convention instead of inventing a palette entry. */
-  padding-left: 0.6rem;
+  padding-left: var(--space-2);
   border-left: 3px solid var(--color-accent);
 }
 
 .opml-panel__problems {
-  margin: 0.35rem 0 0;
+  margin: var(--space-1) 0 0;
   padding-left: 1.1rem;
   /* An import can fail on many feeds at once; the list scrolls inside the
    * panel instead of pushing the whole settings row down the page. */
   max-height: 12rem;
   overflow-y: auto;
-  font-size: 0.85em;
+  font-size: var(--text-md);
 }
 
 .opml-panel__problem-title {
@@ -1233,7 +1136,7 @@ html[data-visual="clean"] .add-feed-form__input {
  * ------------------------------------------------------------------------- */
 
 .feed-note {
-  padding: 0.5rem 1rem;
+  padding: var(--space-2) var(--space-4);
   background: var(--color-surface);
   color: var(--color-text);
   border-bottom: 1px solid var(--color-border);
@@ -1243,7 +1146,7 @@ html[data-visual="clean"] .add-feed-form__input {
 .feed-note__view {
   display: flex;
   align-items: baseline;
-  gap: 0.75rem;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
@@ -1255,7 +1158,7 @@ html[data-visual="clean"] .add-feed-form__input {
   flex: 1 1 20rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 0.9em;
+  font-size: var(--text-md);
   /* A long note must not push the panes off screen: it scrolls in place. */
   max-height: 9rem;
   overflow-y: auto;
@@ -1263,26 +1166,26 @@ html[data-visual="clean"] .add-feed-form__input {
 
 .feed-note__add,
 .feed-note__edit {
-  font-size: 0.85em;
+  font-size: var(--text-md);
 }
 
 .feed-note__form {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .feed-note__label {
-  font-size: 0.85em;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
 .feed-note__input {
   font: inherit;
-  font-size: 0.9em;
+  font-size: var(--text-md);
   width: 100%;
   max-width: 60ch;
-  padding: 0.35rem 0.5rem;
+  padding: var(--space-1) var(--space-2);
   color: var(--color-text);
   background: var(--color-bg);
   border: 1px solid var(--color-border);
@@ -1293,13 +1196,13 @@ html[data-visual="clean"] .add-feed-form__input {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .feed-note__hint,
 .feed-note__error {
   margin: 0;
-  font-size: 0.8em;
+  font-size: var(--text-md);
   color: var(--color-text-muted);
 }
 
@@ -1313,17 +1216,17 @@ html[data-visual="clean"] .add-feed-form__input {
  * ------------------------------------------------------------------------- */
 
 .feed-sidebar__group + .feed-sidebar__group {
-  margin-top: 0.75rem;
+  margin-top: var(--space-3);
 }
 
 .feed-sidebar__group-title {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-2);
   margin: 0;
-  padding: 0.25rem 0.5rem;
-  font-size: 0.75em;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1345,7 +1248,7 @@ html[data-visual="clean"] .add-feed-form__input {
 .feed-sidebar__group-count {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.25rem;
+  gap: var(--space-1);
   font-weight: 400;
   flex: 0 0 auto;
   /* Numbers line up in a column of collections instead of jittering with the
@@ -1370,30 +1273,30 @@ html[data-visual="clean"] .add-feed-form__input {
 }
 
 .feed-sidebar__move-open {
-  font-size: 0.85em;
+  font-size: var(--text-md);
 }
 
 .feed-sidebar__move {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  padding: 0.4rem 0.5rem;
+  gap: var(--space-1);
+  padding: var(--space-2);
   border-left: 3px solid var(--color-accent);
   background: var(--color-bg);
 }
 
 .feed-sidebar__move-label {
-  font-size: 0.75em;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
 .feed-sidebar__move-select,
 .feed-sidebar__move-new {
   font: inherit;
-  font-size: 0.85em;
+  font-size: var(--text-md);
   width: 100%;
   min-width: 0;
-  padding: 0.2rem 0.3rem;
+  padding: 0.2rem var(--space-1);
   color: var(--color-text);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -1401,16 +1304,16 @@ html[data-visual="clean"] .add-feed-form__input {
 
 .feed-sidebar__move-actions {
   display: flex;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .feed-sidebar__move-actions button {
-  font-size: 0.8em;
+  font-size: var(--text-md);
 }
 
 .feed-sidebar__move-error {
   margin: 0;
-  padding: 0.5rem 1rem;
+  padding: var(--space-2) var(--space-4);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   border-left: 3px solid var(--color-accent);
@@ -1426,9 +1329,9 @@ html[data-visual="clean"] .add-feed-form__input {
 .feed-sidebar__group-toggle {
   display: flex;
   align-items: baseline;
-  gap: 0.4rem;
+  gap: var(--space-2);
   width: 100%;
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-1) var(--space-2);
   font: inherit;
   color: inherit;
   text-align: left;
@@ -1437,7 +1340,7 @@ html[data-visual="clean"] .add-feed-form__input {
 
 .feed-sidebar__group-caret {
   flex: 0 0 auto;
-  font-size: 0.9em;
+  font-size: var(--text-md);
 }
 
 .feed-sidebar__group-name {

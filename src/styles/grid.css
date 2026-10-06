@@ -229,7 +229,10 @@ body {
 
 @media (min-width: 768px) {
   .app-shell {
-    grid-template-columns: 220px 320px 1fr;
+    /* Narrow side columns on tablet widths: the full 220px + 320px left only
+     * ~228px for the reading pane at 768px. The 1024px step below restores
+     * them once there is room. */
+    grid-template-columns: 180px 240px 1fr;
     grid-template-rows: auto auto auto auto auto 1fr;
     grid-template-areas:
       "toggle-error toggle-error toggle-error"
@@ -246,5 +249,11 @@ body {
    * above). */
   .entry-list-pane {
     grid-area: list;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-shell {
+    grid-template-columns: 220px 320px 1fr;
   }
 }

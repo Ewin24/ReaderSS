@@ -186,6 +186,17 @@ export function createIdbLocalStore(db: ReaderSSDatabase): LocalStorePort {
       const entries = await db.getAllFromIndex("entries", "by-read-published", range);
       return entries.reverse();
     },
+    async countUnreadByFeed() {
+      // The index is keyed on [read, publishedAt], not on the feed, so one
+      // range read of the unread slice is grouped here -- still a single
+      // query instead of loading every entry of every feed.
+      const range = IDBKeyRange.bound([0, ""], [0, MAX_UNICODE_CHAR]);
+      const counts = new Map<string, number>();
+      for (const entry of await db.getAllFromIndex("entries", "by-read-published", range)) {
+        counts.set(entry.feedId, (counts.get(entry.feedId) ?? 0) + 1);
+      }
+      return counts;
+    },
     async listStarredEntries() {
       const range = IDBKeyRange.bound([1, ""], [1, MAX_UNICODE_CHAR]);
       const entries = await db.getAllFromIndex("entries", "by-starred-changed", range);

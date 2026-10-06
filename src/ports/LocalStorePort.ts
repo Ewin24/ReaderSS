@@ -52,6 +52,9 @@ export interface LocalStorePort {
   listEntriesByPublished(): Promise<Entry[]>;
   /** Unread entries across every feed, newest first (`by-read-published`). */
   listUnreadEntries(): Promise<Entry[]>;
+  /** Unread entry count per feed id, in one read of `by-read-published`.
+   * Feeds with no unread entries are absent from the map. */
+  countUnreadByFeed(): Promise<Map<string, number>>;
   /** Starred entries across every feed, most recently starred first (`by-starred-changed`). */
   listStarredEntries(): Promise<Entry[]>;
 
