@@ -28,6 +28,10 @@
  * 1. FLAT THEME (Raw HTML aesthetic -- default base in :root / html[data-theme="dark"])
  * ========================================================================= */
 :root {
+  /* Native controls, scrollbars and form fields follow the theme. `data-theme`
+   * is always the RESOLVED value (theme.ts maps "auto" to the system
+   * preference), so these two declarations also cover system dark mode. */
+  color-scheme: light;
   --color-bg: #ffffff;
   --color-surface: #ffffff;
   --color-text: #000000;
@@ -39,6 +43,7 @@
 }
 
 html[data-theme="dark"] {
+  color-scheme: dark;
   --color-bg: #121212;
   --color-surface: #121212;
   --color-text: #f0f0f0;

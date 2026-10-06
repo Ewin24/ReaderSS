@@ -1,7 +1,6 @@
 import type { RefObject } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { EntryListItem, type EntryListItemData } from "../EntryListItem/EntryListItem";
-import { isAtViewportEnd } from "../../../domain/visual/pagination";
 
 export interface EntryListProps {
   entries: EntryListItemData[];
@@ -16,14 +15,12 @@ export interface EntryListProps {
   onToggleRead?: (entryId: string) => void;
   onToggleStar?: (entryId: string) => void;
   /** Fixed-viewport pagination (navMode=paginated). When `page`/`pageCount`
-   * are supplied a footer nav renders and `onScrollEnd` advances at the
-   * viewport end; when absent the list renders exactly as before (infinite
+   * are supplied a footer nav renders; when absent the list renders exactly as before (infinite
    * scroll, no footer) — backward compatible. */
   page?: number;
   pageCount?: number;
   onPrevPage?: () => void;
   onNextPage?: () => void;
-  onScrollEnd?: () => void;
 }
 
 export function EntryList({
@@ -38,7 +35,6 @@ export function EntryList({
   pageCount,
   onPrevPage,
   onNextPage,
-  onScrollEnd,
 }: EntryListProps) {
   if (entries.length === 0) {
     return (
@@ -70,21 +66,6 @@ export function EntryList({
     }
   }, [page]);
 
-  const handleScroll = (event: Event) => {
-    if (!onScrollEnd) return;
-    const el = event.currentTarget as HTMLUListElement;
-    // BUG A: only advance when the container actually overflows AND the user is
-    // at the real end. A short page that does not fill the viewport has
-    // scrollHeight <= clientHeight; without this guard any scroll event (or a
-    // mount-triggered one) would spuriously jump pages.
-    if (
-      el.scrollHeight > el.clientHeight &&
-      isAtViewportEnd(el.scrollTop, el.clientHeight, el.scrollHeight)
-    ) {
-      onScrollEnd();
-    }
-  };
-
   return (
     // The list and its pagination footer share ONE placed container.
     //
@@ -100,7 +81,6 @@ export function EntryList({
         aria-label="Entries"
         tabIndex={-1}
         ref={setListRef}
-        onScroll={onScrollEnd ? handleScroll : undefined}
       >
         {entries.map((entry) => (
           <EntryListItem
@@ -114,7 +94,7 @@ export function EntryList({
         ))}
       </ul>
       {showPagination && (
-        <nav class="entry-list__pagination" aria-label="Pagination">
+        <nav class="entry-list__pagination" aria-label="Entry pages">
           <span class="entry-list__pagination-page">
             Page {page} of {pageCount}
           </span>

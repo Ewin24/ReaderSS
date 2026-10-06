@@ -77,65 +77,7 @@ describe("EntryList", () => {
     expect(onToggleStar).toHaveBeenCalledWith("entry-2");
   });
 
-  describe("pagination footer and scroll-end", () => {
-    it("fires onScrollEnd when a scroll reaches the viewport end", () => {
-      const onScrollEnd = vi.fn();
-      const { container } = render(
-        <EntryList entries={entries} selectedEntryId={null} onSelectEntry={vi.fn()} onScrollEnd={onScrollEnd} />,
-      );
-
-      const list = container.querySelector("ul.entry-list") as HTMLElement;
-      Object.defineProperty(list, "clientHeight", { value: 50, configurable: true });
-      Object.defineProperty(list, "scrollHeight", { value: 100, configurable: true });
-
-      fireEvent.scroll(list, { target: { scrollTop: 50 } });
-      expect(onScrollEnd).toHaveBeenCalledTimes(1);
-    });
-
-    it("does not fire onScrollEnd when the scroll is not at the end", () => {
-      const onScrollEnd = vi.fn();
-      const { container } = render(
-        <EntryList entries={entries} selectedEntryId={null} onSelectEntry={vi.fn()} onScrollEnd={onScrollEnd} />,
-      );
-
-      const list = container.querySelector("ul.entry-list") as HTMLElement;
-      Object.defineProperty(list, "clientHeight", { value: 50, configurable: true });
-      Object.defineProperty(list, "scrollHeight", { value: 100, configurable: true });
-
-      fireEvent.scroll(list, { target: { scrollTop: 10 } });
-      expect(onScrollEnd).not.toHaveBeenCalled();
-    });
-
-    it("does NOT auto-advance on scroll when the page does not overflow the container (short page)", () => {
-      const onScrollEnd = vi.fn();
-      const { container } = render(
-        <EntryList entries={entries} selectedEntryId={null} onSelectEntry={vi.fn()} onScrollEnd={onScrollEnd} />,
-      );
-
-      const list = container.querySelector("ul.entry-list") as HTMLElement;
-      // Content fits (or is shorter than) the viewport → no real overflow to scroll.
-      Object.defineProperty(list, "clientHeight", { value: 50, configurable: true });
-      Object.defineProperty(list, "scrollHeight", { value: 50, configurable: true });
-
-      fireEvent.scroll(list, { target: { scrollTop: 0 } });
-      expect(onScrollEnd).not.toHaveBeenCalled();
-    });
-
-    it("advances at the real end of a long overflowing page", () => {
-      const onScrollEnd = vi.fn();
-      const { container } = render(
-        <EntryList entries={entries} selectedEntryId={null} onSelectEntry={vi.fn()} onScrollEnd={onScrollEnd} />,
-      );
-
-      const list = container.querySelector("ul.entry-list") as HTMLElement;
-      // Long page: content overflows the viewport and the user is at the bottom.
-      Object.defineProperty(list, "clientHeight", { value: 50, configurable: true });
-      Object.defineProperty(list, "scrollHeight", { value: 100, configurable: true });
-
-      fireEvent.scroll(list, { target: { scrollTop: 50 } });
-      expect(onScrollEnd).toHaveBeenCalledTimes(1);
-    });
-
+  describe("pagination footer", () => {
     it("resets scrollTop to 0 when the page changes", () => {
       const { container, rerender } = render(
         <EntryList

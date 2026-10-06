@@ -538,6 +538,31 @@ describe("App", () => {
     });
   });
 
+  describe("toggle error banner", () => {
+    it("shows a failed toggle, clears it on the next successful toggle, and can be dismissed", async () => {
+      stubMatchMedia(true);
+      const localStore = makeLocalStore(feeds.map(toDomainFeed), entries.map(toDomainEntry));
+      vi.mocked(localStore.putEntry)
+        .mockRejectedValueOnce(new Error("disk full"))
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new Error("disk full"));
+      renderApp({ feeds, entries }, localStore);
+      const toggle = () =>
+        fireEvent.click(screen.getByRole("button", { name: /mark "indexeddb in practice" as read/i }));
+
+      toggle();
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+      toggle();
+      await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+
+      toggle();
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Dismiss error" }));
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+  });
+
   describe("settings panel", () => {
     it("shows the settings row with controls when the settings toggle is opened, and hides it when closed", () => {
       stubMatchMedia(true);

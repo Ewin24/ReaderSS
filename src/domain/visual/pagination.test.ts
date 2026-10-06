@@ -4,7 +4,7 @@
  * query). Pure functions, no DOM, no store.
  */
 import { describe, expect, it } from "vitest";
-import { clampPage, isAtViewportEnd, pageCount, paginate, PAGINATED_PAGE_SIZE } from "./pagination";
+import { clampPage, pageCount, paginate, PAGINATED_PAGE_SIZE } from "./pagination";
 
 describe("paginate", () => {
   it("slices by PAGINATED_PAGE_SIZE", () => {
@@ -43,24 +43,3 @@ describe("clampPage", () => {
   });
 });
 
-describe("isAtViewportEnd", () => {
-  it("is true within the threshold of the end and false below it (default threshold 8)", () => {
-    // scrollHeight=100, clientHeight=50 → bottom at scrollTop=50;
-    // threshold 8 means true when scrollTop >= 50 - 8 = 42.
-    expect(isAtViewportEnd(50, 50, 100)).toBe(true); // exactly at the end
-    expect(isAtViewportEnd(42, 50, 100)).toBe(true); // within threshold
-    expect(isAtViewportEnd(41, 50, 100)).toBe(false); // below threshold
-    expect(isAtViewportEnd(0, 50, 100)).toBe(false); // far from the end
-  });
-
-  it("honors a custom threshold", () => {
-    expect(isAtViewportEnd(42, 50, 100, 8)).toBe(true); // 50-42=8 within threshold
-    expect(isAtViewportEnd(41, 50, 100, 8)).toBe(false);
-    expect(isAtViewportEnd(41, 50, 100, 9)).toBe(true); // wider threshold
-  });
-
-  it("is true when there is no scrollable overflow", () => {
-    expect(isAtViewportEnd(0, 50, 50)).toBe(true); // content fits exactly
-    expect(isAtViewportEnd(0, 50, 40)).toBe(true); // content shorter than viewport
-  });
-});
