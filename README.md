@@ -20,7 +20,18 @@ Worker (`/api/feed`) that fetches on the app's behalf and hands the result
 back. This is not optional plumbing — it is the reason the app needs a
 server component at all, small as it is.
 
+### The two pages
+
+`/` presents the app; the reader itself is at `/app/`. Once you have used the
+reader, or installed it, `/` takes you straight to it. "About ReaderSS" in the
+settings brings you back to the first page.
+
 ### Adding your first feed
+
+Nothing in mind? **Explore** offers about 130 feeds by topic, in English and
+Spanish, and opens by itself while your library is empty. One click subscribes
+and puts the feed in a collection named after its topic. The list ships with the
+app, so browsing it contacts nobody.
 
 Type a site's address (`example.com`) or a feed's own URL and submit. For a
 site, the relay looks for the feeds its page advertises and the app subscribes
@@ -39,6 +50,7 @@ every possible outcome and what to do about it.
 | Refresh | Runs on its own when you open the app or come back to it, for feeds not checked in the last 30 minutes; the button does all of them now. Re-fetches using conditional GET (`ETag`/`If-Modified-Since`), so unchanged feeds cost near-nothing. Each feed's outcome is reported on its own. |
 | All unread / Starred | Lists every unread, or every starred, article across all your feeds. Newest first; starred ones by when you starred them. |
 | Mark all read | Marks every article in the current list read, not only the visible page. |
+| Explore | Feeds by topic, each one click away. |
 | Save / Restore backup | In the settings. See [Backups](#backups). |
 | `J` `K` `S` `M` | Next article, previous article, star, read/unread. Ignored while you type; can be turned off in the settings. |
 | Search | Searches feed titles, your notes, article titles, and article text across **every** feed, previews each match, and takes you to it. See [Searching your library](#searching-your-library). |

@@ -1,0 +1,622 @@
+/*
+ * Landing page. Loaded only here: the app has its own styles. System fonts only
+ * (the CSP allows no others). One accent, the orange of the RSS icon; the other
+ * colors exist just inside the "noise", which is the thing the app takes away.
+ */
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#f4f6f9, #10131a);
+  --sheet: light-dark(#ffffff, #1a1f2a);
+  --ink: light-dark(#161a22, #eef1f6);
+  --soft: light-dark(#586174, #a0a9ba);
+  --line: light-dark(#dde2ea, #2b3240);
+  --signal: #f26522;
+  /* The accent where it carries text. */
+  --signal-text: light-dark(#b8410a, #ff9257);
+  --settle: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* The noise reaches past the edges; both, or a phone zooms out to fit it. */
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font:
+    1.0625rem/1.6 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+}
+
+html:not(.js) .js-only {
+  display: none;
+}
+
+.top,
+main,
+.foot {
+  width: min(72rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1.25rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.top__link {
+  padding-block: 0.5rem;
+  text-underline-offset: 0.25em;
+}
+
+/* ---- Hero ------------------------------------------------------------- */
+
+.hero {
+  display: grid;
+  gap: 2.25rem;
+  align-items: center;
+  padding-block: 1rem 6rem;
+}
+
+h1 {
+  max-width: 12ch;
+  font-size: clamp(2.6rem, 1.6rem + 4.2vw, 4.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 34rem;
+  margin-top: 1.5rem;
+  color: var(--soft);
+  font-size: 1.1875rem;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.cta {
+  display: inline-block;
+  padding: 0.85rem 1.3rem;
+  border-radius: 0.6rem;
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 650;
+  text-decoration: none;
+  transition: background 160ms ease;
+}
+
+.cta:hover {
+  background: var(--signal-text);
+}
+
+.quiet {
+  padding: 0.75rem 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.quiet:hover {
+  color: var(--ink);
+}
+
+/* ---- Sample reader ---------------------------------------------------- */
+
+.demo {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--sheet);
+}
+
+.demo__row {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0.7rem 1.1rem 0.7rem 2.1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  text-align: left;
+  line-height: 1.35;
+}
+
+.demo__list {
+  padding: 0.6rem;
+}
+
+.demo__list li {
+  position: relative;
+  /* Out of the noise and into place, one after another. */
+  transition:
+    transform 900ms var(--settle),
+    background-color 500ms ease,
+    color 500ms ease;
+}
+
+/* Unread mark. */
+.demo__list li::before {
+  content: "";
+  position: absolute;
+  top: 1.2rem;
+  left: 0.95rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+.demo__list li:has(.is-read)::before {
+  opacity: 0;
+}
+
+.demo__title {
+  font-weight: 650;
+}
+
+.is-read .demo__title {
+  font-weight: 450;
+}
+
+.is-starred .demo__title::after {
+  content: " ★";
+  color: var(--signal-text);
+}
+
+.demo__site,
+.demo__byline {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.demo__row:hover {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.demo__row[aria-current="true"] {
+  background: color-mix(in srgb, var(--signal) 13%, transparent);
+}
+
+.demo__body {
+  padding: 0 1.1rem 0.8rem 2.1rem;
+}
+
+.js .demo__body {
+  display: none;
+}
+
+.demo__pane {
+  min-height: 11.5rem;
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.demo__pane h2 {
+  font-size: 1.35rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.demo__byline {
+  margin-bottom: 0.6rem;
+}
+
+.demo__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.demo__keys button {
+  min-height: 2.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.75rem;
+  margin-right: 0.25rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 0.35rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  text-align: center;
+}
+
+.is-pressed kbd,
+.demo__keys button:active kbd {
+  border-bottom-width: 1px;
+  transform: translateY(2px);
+}
+
+/* ---- The noise: every site shouting in its own voice ------------------- */
+
+.demo__list li:nth-child(1) {
+  --move: translate(-7%, -5%) rotate(-5deg) scale(1.04);
+  --shout: #1b2a6b;
+  --voice: #ffe14d;
+  --face: Georgia, serif;
+}
+
+.demo__list li:nth-child(2) {
+  --move: translate(9%, -30%) rotate(6deg) scale(1.08);
+  --shout: #ffd9e2;
+  --voice: #9c1138;
+  --face: "Comic Sans MS", "Chalkboard SE", cursive;
+}
+
+.demo__list li:nth-child(3) {
+  --move: translate(-20%, 30%) rotate(5deg) scale(1.04);
+  --shout: #06140a;
+  --voice: #4dff88;
+  --face: ui-monospace, Consolas, monospace;
+}
+
+.demo__list li:nth-child(4) {
+  --move: translate(12%, 45%) rotate(-6deg) scale(1.15);
+  --shout: #ff7a1a;
+  --voice: #1f0d00;
+  --face: Impact, "Arial Narrow", sans-serif;
+}
+
+.demo__list li:nth-child(5) {
+  --move: translate(-9%, 120%) rotate(10deg) scale(1.06);
+  --shout: #d5f0dc;
+  --voice: #0d4a2a;
+  --face: "Times New Roman", serif;
+}
+
+.demo__list li:nth-child(2) {
+  transition-delay: 70ms;
+}
+
+.demo__list li:nth-child(3) {
+  transition-delay: 140ms;
+}
+
+.demo__list li:nth-child(4) {
+  transition-delay: 210ms;
+}
+
+.demo__list li:nth-child(5) {
+  transition-delay: 280ms;
+}
+
+.noisy .demo__list li {
+  z-index: 1;
+  transform: var(--move);
+  border-radius: 0.5rem;
+  background: var(--shout);
+  color: var(--voice);
+  font-family: var(--face);
+}
+
+.noisy .demo__list li .demo__row {
+  background: none;
+}
+
+.noisy .demo__list li :is(.demo__title, .demo__site) {
+  color: inherit;
+  text-transform: uppercase;
+}
+
+.noisy .demo__list li::before {
+  opacity: 0;
+}
+
+/* ---- Points ----------------------------------------------------------- */
+
+.points {
+  display: grid;
+  gap: 3.5rem 2.5rem;
+  padding-block: 4rem;
+  border-top: 1px solid var(--line);
+}
+
+.point h2,
+.topics h2,
+.last h2 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.point p {
+  max-width: 34rem;
+  margin-top: 0.6rem;
+  color: var(--soft);
+}
+
+.scene {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  height: 5.5rem;
+  margin-bottom: 1rem;
+}
+
+.scene__box {
+  width: 13rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--sheet);
+  font:
+    0.95rem ui-monospace,
+    Consolas,
+    monospace;
+}
+
+.scene__typed {
+  display: inline-block;
+  width: 11ch;
+  overflow: hidden;
+  border-right: 2px solid var(--signal);
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.scene__found {
+  color: var(--signal-text);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.scene__signal {
+  width: 4.5rem;
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.scene__signal path {
+  opacity: 0.2;
+}
+
+.scene__lines {
+  display: grid;
+  gap: 0.5rem;
+  width: 8.5rem;
+}
+
+.scene__lines i {
+  height: 0.5rem;
+  border-radius: 1rem;
+  background: var(--ink);
+}
+
+.scene__lines i:nth-child(2) {
+  width: 80%;
+}
+
+.scene__lines i:nth-child(3) {
+  width: 55%;
+}
+
+.scene__device {
+  display: grid;
+  gap: 0.4rem;
+  align-content: end;
+  width: 6.5rem;
+  height: 5rem;
+  padding: 0.6rem;
+  border: 3px solid var(--ink);
+  border-radius: 0.6rem;
+}
+
+.scene__device b {
+  height: 0.75rem;
+  border-radius: 0.2rem;
+  background: var(--signal);
+}
+
+.scene__device b:nth-child(2) {
+  opacity: 0.65;
+}
+
+.scene__device b:nth-child(3) {
+  opacity: 0.35;
+}
+
+/* ---- Topics, last call, footer ----------------------------------------- */
+
+.topics {
+  padding-block: 4rem;
+  border-top: 1px solid var(--line);
+}
+
+.topics ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.topics a {
+  display: block;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: var(--sheet);
+  text-decoration: none;
+  transition: border-color 160ms ease;
+}
+
+.topics a:hover {
+  border-color: var(--signal);
+}
+
+.last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 4rem;
+  border-top: 1px solid var(--line);
+}
+
+.last h2 {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  letter-spacing: -0.025em;
+}
+
+.foot {
+  padding-block: 1.5rem 2.5rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 60rem) {
+  .hero {
+    grid-template-columns: 1fr 1.05fr;
+    gap: 3rem;
+    padding-block: clamp(2rem, 6vh, 5rem) 6rem;
+  }
+
+  /* Room above the list here; on a phone that is where the buttons are. */
+  .demo__list li:nth-child(1) {
+    --move: translate(-20%, -70%) rotate(-9deg) scale(1.08);
+  }
+
+  .demo__list li:nth-child(2) {
+    --move: translate(12%, -95%) rotate(7deg) scale(1.12);
+  }
+
+  .points {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---- Motion: scenes play once, when they are reached -------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .is-in .scene__typed {
+    animation: type 1.1s steps(11) backwards 200ms;
+  }
+
+  .js [data-reveal]:not(.is-in) .scene__found {
+    opacity: 0;
+  }
+
+  .js .is-in .scene__found {
+    animation: pop 400ms var(--settle) backwards 1.4s;
+  }
+
+  .js .is-in .scene__signal path {
+    animation: fade-signal 1.4s ease backwards 400ms;
+  }
+
+  .js .is-in .scene__device b {
+    animation: drop 700ms var(--settle) backwards;
+  }
+
+  .js .is-in .scene__device b:nth-child(2) {
+    animation-delay: 180ms;
+  }
+
+  .js .is-in .scene__device b:nth-child(1) {
+    animation-delay: 360ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+@keyframes type {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+}
+
+@keyframes fade-signal {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-3.5rem);
+  }
+}

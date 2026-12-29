@@ -35,7 +35,10 @@ export default defineConfig({
         name: "ReaderSS",
         short_name: "ReaderSS",
         description: "A lightweight, offline-capable RSS reader",
-        start_url: "/",
+        // The identity of apps installed when the reader lived at "/".
+        id: "/",
+        start_url: "/app/",
+        scope: "/",
         display: "standalone",
         theme_color: "#111111",
         background_color: "#111111",
@@ -49,6 +52,11 @@ export default defineConfig({
   ],
   build: {
     outDir: "dist",
+  },
+  // Two pages: the landing at "/" and the reader at "/app/". Client only, the
+  // Worker has its own entry.
+  environments: {
+    client: { build: { rollupOptions: { input: ["index.html", "app/index.html"] } } },
   },
   test: {
     // The coverage threshold is enforced here, not merely documented, so
@@ -78,7 +86,7 @@ export default defineConfig({
           name: "app",
           environment: "jsdom",
           setupFiles: ["src/test/setup.ts"],
-          include: ["src/{adapters,services,ui,app,styles}/**/*.test.{ts,tsx}"],
+          include: ["src/{adapters,services,ui,app,styles,landing}/**/*.test.{ts,tsx}"],
         },
       },
       {

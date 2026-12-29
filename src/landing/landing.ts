@@ -1,0 +1,82 @@
+/**
+ * Behaviour of the landing page. The page is plain HTML and reads fine without
+ * this: the script only makes the sample reader playable and starts the scenes
+ * when they are scrolled to.
+ */
+/** `DB_NAME` of the store, repeated so this page does not load the store. */
+export const DATABASE_NAME = "readerss";
+
+/** `public/enter.js` sends returning readers in. This covers those whose library
+ * is older than its mark. */
+export async function enterIfKnown(go = (url: string) => location.replace(url)): Promise<void> {
+  if (location.hash === "#about") return;
+  try {
+    const databases = await indexedDB.databases();
+    if (databases.some(({ name }) => name === DATABASE_NAME)) go("/app/");
+  } catch {
+    // Not supported, or storage is blocked: the page's own button is there.
+  }
+}
+
+export function startDemo(root: Document): void {
+  const rows = [...root.querySelectorAll<HTMLElement>(".demo__row")];
+  const part = (name: string) => root.querySelector<HTMLElement>(`.demo__pane [data-${name}]`)!;
+  let current = 0;
+
+  function open(index: number) {
+    const row = rows[index];
+    if (row === undefined) return;
+    current = index;
+    rows.forEach((other) => other.toggleAttribute("aria-current", false));
+    row.setAttribute("aria-current", "true");
+    row.classList.add("is-read");
+    part("title").textContent = row.querySelector(".demo__title")!.textContent;
+    part("site").textContent = row.querySelector(".demo__site")!.textContent;
+    part("body").textContent = row.nextElementSibling!.textContent!.trim();
+  }
+
+  const actions: Record<string, () => void> = {
+    j: () => open(current + 1),
+    k: () => open(current - 1),
+    s: () => void rows[current].classList.toggle("is-starred"),
+    m: () => void rows[current].classList.toggle("is-read"),
+  };
+  function press(key: string) {
+    actions[key]();
+    const button = root.querySelector(`[data-key="${key}"]`);
+    button?.classList.add("is-pressed");
+    setTimeout(() => button?.classList.remove("is-pressed"), 160);
+  }
+
+  rows.forEach((row, index) => row.addEventListener("click", () => open(index)));
+  root.querySelectorAll<HTMLElement>("[data-key]").forEach((button) => {
+    button.addEventListener("click", () => press(button.dataset.key!));
+  });
+  root.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    const key = event.key.toLowerCase();
+    if (Object.hasOwn(actions, key)) press(key);
+  });
+
+  const noise = root.querySelector<HTMLElement>("[data-noise]")!;
+  noise.addEventListener("click", () => {
+    const noisy = root.documentElement.classList.toggle("noisy");
+    noise.setAttribute("aria-pressed", String(noisy));
+  });
+
+  open(0);
+}
+
+export function startReveals(root: Document): void {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add("is-in");
+        observer.unobserve(target);
+      }
+    },
+    { threshold: 0.35 },
+  );
+  root.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
+}
