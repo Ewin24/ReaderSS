@@ -90,9 +90,7 @@ export function SearchContainer({ onSelectResult, refreshSignal }: SearchContain
     }, SEARCH_DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
-    // `services` is a stable object for the provider's lifetime (see the
-    // effects in App.tsx for the same note).
-  }, [query, feedListVersion, entryStateVersion]);
+  }, [services, query, feedListVersion, entryStateVersion]);
 
   const handleClear = useCallback(() => setQuery(""), []);
 
