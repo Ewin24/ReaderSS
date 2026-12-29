@@ -10,6 +10,7 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listFeeds: vi.fn(),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn(),
+    mergeLibrary: vi.fn(),
     updateFeed: vi.fn().mockResolvedValue(true),
     addFeedWithEntries: vi.fn(),
     deleteFeed: vi.fn(),
@@ -34,6 +35,7 @@ const fullSettings: VisualSettings = {
   fontSize: "lg",
   navMode: "paginated",
   visualTheme: "classic",
+  shortcuts: "on",
 };
 
 describe("loadVisualSettings", () => {
@@ -71,6 +73,7 @@ describe("loadVisualSettings", () => {
       fontSize: "base",
       navMode: "auto",
       visualTheme: "flat",
+      shortcuts: "on",
     });
   });
 

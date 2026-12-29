@@ -246,8 +246,26 @@ async function refreshOneFeed(deps: RefreshFeedsDeps, feed: Feed): Promise<FeedR
   };
 }
 
-export async function refreshFeeds(deps: RefreshFeedsDeps): Promise<RefreshFeedsResult> {
-  const feeds = await deps.localStore.listFeeds();
+/** Feeds not fetched in the last `maxAgeMs`. A failed attempt counts as one, so
+ * a dead feed is not retried on every visit. */
+export async function listStaleFeeds(
+  deps: Pick<RefreshFeedsDeps, "localStore" | "clock">,
+  maxAgeMs: number,
+): Promise<Feed[]> {
+  const now = Date.parse(deps.clock.now());
+  return (await deps.localStore.listFeeds()).filter(
+    // Absolute: a date in the future (the clock was wrong) is no reason to wait.
+    ({ lastFetchedAt }) =>
+      lastFetchedAt === null || !(Math.abs(now - Date.parse(lastFetchedAt)) < maxAgeMs),
+  );
+}
+
+/** Refreshes `only` those feeds, or every one. */
+export async function refreshFeeds(
+  deps: RefreshFeedsDeps,
+  only?: readonly Feed[],
+): Promise<RefreshFeedsResult> {
+  const feeds = only ?? (await deps.localStore.listFeeds());
   const concurrency = deps.concurrency ?? DEFAULT_CONCURRENCY;
   const outcomes: FeedRefreshOutcome[] = [];
 

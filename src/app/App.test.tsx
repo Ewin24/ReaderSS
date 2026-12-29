@@ -1,6 +1,6 @@
 import { feedsmithOpmlCodec } from "../adapters/opml/feedsmithOpmlCodec";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, act } from "@testing-library/preact";
+import { fireEvent, render, screen, waitFor, within, act } from "@testing-library/preact";
 import { App } from "./App";
 import type { AppEntry, AppFeed } from "./types";
 import type { ClockPort } from "../ports/ClockPort";
@@ -107,6 +107,7 @@ function makeLocalStore(domainFeeds: Feed[], domainEntries: Entry[]): LocalStore
     listFeeds: vi.fn(async () => domainFeeds),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn(),
+    mergeLibrary: vi.fn(),
     updateFeed: vi.fn().mockResolvedValue(true),
     addFeedWithEntries: vi.fn().mockResolvedValue("created"),
     deleteFeed: vi.fn(),
@@ -869,6 +870,7 @@ describe("App", () => {
         putFeed: vi.fn(async (feed: Feed) => {
           feedsState = [...feedsState.filter((f) => f.id !== feed.id), feed];
         }),
+        mergeLibrary: vi.fn(),
         updateFeed: vi.fn(
           async (id: string, patch: Partial<Feed>, entries: readonly Entry[] = []) => {
             if (!feedsState.some((f) => f.id === id)) return false;
@@ -1566,5 +1568,73 @@ describe("App — views, reloads and placement of the non-list states", () => {
     fireEvent.click(toggle);
     fireEvent.pointerDown(document.body);
     expect(panel).toHaveAttribute("hidden");
+  });
+
+  function press(key: string, init: KeyboardEventInit = {}, target: Element = document.body) {
+    fireEvent.keyDown(target, { key, ...init });
+  }
+  const openTitle = () => document.querySelector(".reading-pane__title")?.textContent;
+
+  it("moves with j and k, and stops at both ends", async () => {
+    stubMatchMedia(true);
+    renderApp({}, liveStore(manyEntries(2)));
+    await screen.findByRole("button", { name: /^article 1,/i });
+
+    press("j");
+    await waitFor(() => expect(openTitle()).toBe("Article 1"));
+    press("J");
+    await waitFor(() => expect(openTitle()).toBe("Article 2"));
+    press("j");
+    press("k");
+    await waitFor(() => expect(openTitle()).toBe("Article 1"));
+    press("k");
+    expect(openTitle()).toBe("Article 1");
+  });
+
+  it("turns the list page when j goes past its end", async () => {
+    stubMatchMedia(true);
+    renderApp({}, liveStore(manyEntries(25), "paginated"));
+    await screen.findByText(/page 1 of 2/i);
+    fireEvent.click(screen.getByRole("button", { name: /^article 20,/i }));
+
+    press("j");
+
+    expect(await screen.findByText(/page 2 of 2/i)).toBeInTheDocument();
+    expect(openTitle()).toBe("Article 21");
+  });
+
+  it("stars with s and toggles read with m", async () => {
+    stubMatchMedia(true);
+    const store = liveStore([{ ...entries[0], starred: 0 }]);
+    renderApp({}, store);
+    await screen.findByRole("button", { name: /^indexeddb in practice/i });
+    press("j");
+    await screen.findByRole("button", { name: /^mark as unread$/i });
+
+    press("s");
+    await waitFor(async () => expect((await store.getEntry("entry-1"))?.starred).toBe(1));
+    press("m");
+    await waitFor(async () => expect((await store.getEntry("entry-1"))?.read).toBe(0));
+  });
+
+  it("leaves the keys alone while typing, with a modifier, or when turned off", async () => {
+    stubMatchMedia(true);
+    renderApp({}, liveStore());
+    await screen.findByRole("button", { name: /^indexeddb in practice/i });
+
+    press("j", {}, screen.getByRole("searchbox"));
+    press("j", { ctrlKey: true });
+    press("j", { repeat: true });
+    fireEvent.click(screen.getByRole("button", { name: /^settings$/i }));
+    press("j");
+    fireEvent.click(
+      within(screen.getByRole("group", { name: /keyboard shortcuts/i })).getByRole("radio", {
+        name: /^off$/i,
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /close settings/i }));
+    press("j");
+
+    expect(openTitle()).toBeUndefined();
   });
 });

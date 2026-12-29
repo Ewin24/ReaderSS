@@ -11,13 +11,20 @@
  * `getFeed` call after the batch settles, rather than loading every feed up
  * front only to discard the successful ones.
  */
-import { useCallback, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { useServices } from "../../app/providers/ServicesContext";
-import { refreshFeeds } from "../../services/refreshFeeds";
+import type { Feed } from "../../domain/models/Feed";
+import { listStaleFeeds, refreshFeeds } from "../../services/refreshFeeds";
 import { describeError } from "../../domain/errors/describeError";
 import { RefreshErrorChip } from "../components/RefreshErrorChip";
 
+/** How old a feed has to be to be refreshed without being asked. */
+const AUTO_REFRESH_AGE_MS = 30 * 60 * 1000;
+
 export interface RefreshContainerProps {
+  /** Also refresh on open and on coming back to the app, only the feeds that
+   * have not been checked for a while. */
+  autoRefresh?: boolean;
   /** Called after a refresh pass completes, successful or not, so a parent
    * can reload the data it owns (e.g. the currently displayed entry list
    * and the sidebar's unread counts). */
@@ -30,36 +37,60 @@ interface FailedFeed {
   readonly errorMessage: string;
 }
 
-export function RefreshContainer({ onRefreshed }: RefreshContainerProps) {
+export function RefreshContainer({ autoRefresh = false, onRefreshed }: RefreshContainerProps) {
   const services = useServices();
   const [refreshing, setRefreshing] = useState(false);
   const [failedFeeds, setFailedFeeds] = useState<readonly FailedFeed[]>([]);
 
-  const handleRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      const result = await refreshFeeds(services);
-      const failed = result.outcomes.filter((outcome) => outcome.status === "failed");
-      const withTitles = await Promise.all(
-        failed.map(async (outcome) => {
-          const feed = await services.localStore.getFeed(outcome.feedId);
-          return {
-            feedId: outcome.feedId,
-            feedTitle: feed?.title ?? outcome.feedId,
-            errorMessage: outcome.errorMessage ?? "Refresh failed for an unknown reason.",
-          };
-        }),
-      );
-      setFailedFeeds(withTitles);
-    } catch (error) {
-      setFailedFeeds([
-        { feedId: "refresh", feedTitle: "Refresh", errorMessage: describeError(error) },
-      ]);
-    } finally {
-      setRefreshing(false);
-      onRefreshed?.();
+  /** One pass at a time, whoever asked for it. */
+  const runningRef = useRef(false);
+
+  const refresh = useCallback(
+    async (only?: readonly Feed[]) => {
+      if (runningRef.current) return;
+      runningRef.current = true;
+      setRefreshing(true);
+      try {
+        const result = await refreshFeeds(services, only);
+        const failed = result.outcomes.filter((outcome) => outcome.status === "failed");
+        const withTitles = await Promise.all(
+          failed.map(async (outcome) => {
+            const feed = await services.localStore.getFeed(outcome.feedId);
+            return {
+              feedId: outcome.feedId,
+              feedTitle: feed?.title ?? outcome.feedId,
+              errorMessage: outcome.errorMessage ?? "Refresh failed for an unknown reason.",
+            };
+          }),
+        );
+        setFailedFeeds(withTitles);
+      } catch (error) {
+        setFailedFeeds([
+          { feedId: "refresh", feedTitle: "Refresh", errorMessage: describeError(error) },
+        ]);
+      } finally {
+        runningRef.current = false;
+        setRefreshing(false);
+        onRefreshed?.();
+      }
+    },
+    [services, onRefreshed],
+  );
+
+  useEffect(() => {
+    if (!autoRefresh) return;
+    function refreshStale() {
+      // Offline, every feed would fail and be marked as checked.
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
+      listStaleFeeds(services, AUTO_REFRESH_AGE_MS)
+        .then((stale) => (stale.length > 0 ? refresh(stale) : undefined))
+        // Nobody asked for this pass; the Refresh button reports the same problem.
+        .catch(() => {});
     }
-  }, [services, onRefreshed]);
+    refreshStale();
+    document.addEventListener("visibilitychange", refreshStale);
+    return () => document.removeEventListener("visibilitychange", refreshStale);
+  }, [autoRefresh, services, refresh]);
 
   return (
     <div class="refresh-container">
@@ -68,7 +99,7 @@ export function RefreshContainer({ onRefreshed }: RefreshContainerProps) {
         class="btn refresh-container__button"
         aria-busy={refreshing}
         disabled={refreshing}
-        onClick={() => void handleRefresh()}
+        onClick={() => void refresh()}
       >
         {refreshing ? "Refreshing…" : "Refresh"}
       </button>

@@ -18,6 +18,7 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listFeeds: vi.fn().mockResolvedValue([]),
     listFeedsByFolder: vi.fn().mockResolvedValue([]),
     putFeed: vi.fn().mockResolvedValue(undefined),
+    mergeLibrary: vi.fn(),
     updateFeed: vi.fn().mockResolvedValue(true),
     addFeedWithEntries: vi.fn().mockResolvedValue("created"),
     deleteFeed: vi.fn().mockResolvedValue(undefined),
@@ -102,6 +103,75 @@ describe("subscribeToFeed", () => {
 
     expect(result.status).toBe("not-a-feed");
     expect(localStore.addFeedWithEntries).not.toHaveBeenCalled();
+  });
+
+  it("completes a plain address, and subscribes to the first feed its page advertises", async () => {
+    const localStore = makeLocalStore();
+    const fetchFeed = vi.fn(async (url: string): Promise<FeedFetchResult> =>
+      url === "https://example.com"
+        ? {
+            status: "error",
+            code: "UNSUPPORTED_CONTENT_TYPE",
+            message: "html",
+            feedUrls: ["https://example.com/feed.xml", "https://example.com/comments.xml"],
+          }
+        : {
+            status: "updated",
+            body: VALID_RSS_BODY,
+            contentType: "application/rss+xml",
+            etag: null,
+            lastModified: null,
+          },
+    );
+
+    const result = await subscribeToFeed(
+      { feedSource: { fetchFeed }, feedParser, localStore, clock: makeClock() },
+      { url: "example.com", folder: "Tech" },
+    );
+
+    expect(result).toMatchObject({
+      status: "subscribed",
+      feed: { id: "https://example.com/feed.xml", folder: "Tech" },
+    });
+    expect(fetchFeed.mock.calls.map(([url]) => url)).toEqual([
+      "https://example.com",
+      "https://example.com/feed.xml",
+    ]);
+  });
+
+  it("does not follow a page that advertises another page", async () => {
+    const feedSource = makeFeedSource({
+      status: "error",
+      code: "UNSUPPORTED_CONTENT_TYPE",
+      message: "html",
+      feedUrls: ["https://example.com/other"],
+    });
+
+    const result = await subscribeToFeed(
+      { feedSource, feedParser, localStore: makeLocalStore(), clock: makeClock() },
+      { url: "https://example.com" },
+    );
+
+    expect(result.status).toBe("not-a-feed");
+    expect(feedSource.fetchFeed).toHaveBeenCalledTimes(2);
+  });
+
+  it("says there is no feed when the page advertises none", async () => {
+    const result = await subscribeToFeed(
+      {
+        feedSource: makeFeedSource({
+          status: "error",
+          code: "UNSUPPORTED_CONTENT_TYPE",
+          message: "html",
+        }),
+        feedParser,
+        localStore: makeLocalStore(),
+        clock: makeClock(),
+      },
+      { url: "https://example.com" },
+    );
+
+    expect(result.status).toBe("not-a-feed");
   });
 
   it("reports an unreachable feed, and persists nothing", async () => {

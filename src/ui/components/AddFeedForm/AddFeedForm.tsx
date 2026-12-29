@@ -49,7 +49,10 @@ function describeStatus(status: AddFeedFormStatus): { text: string; isError: boo
         isError: true,
       };
     case "invalid-url":
-      return { text: "Enter an absolute http:// or https:// URL.", isError: true };
+      return {
+        text: "Enter a web address, like example.com or https://example.com/feed.xml.",
+        isError: true,
+      };
     case "not-a-feed":
       return { text: status.message, isError: true };
     case "unreachable":
@@ -92,7 +95,7 @@ export function AddFeedForm({ status, onSubmit }: AddFeedFormProps) {
   return (
     <form class="add-feed-form" onSubmit={handleSubmit}>
       <label class="add-feed-form__label" for="add-feed-url">
-        Feed URL
+        Site or feed URL
       </label>
       <input
         id="add-feed-url"
@@ -108,7 +111,7 @@ export function AddFeedForm({ status, onSubmit }: AddFeedFormProps) {
         // the ones the browser's own heuristic considers well-formed.
         type="text"
         name="url"
-        placeholder="https://example.com/feed.xml"
+        placeholder="example.com"
         disabled={submitting}
         required
       />

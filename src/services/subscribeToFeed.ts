@@ -34,6 +34,7 @@ import { describeError } from "../domain/errors/describeError";
 import { createFeed, type Feed } from "../domain/models/Feed";
 import { normalizeFeedUrl } from "../domain/url/normalizeFeedUrl";
 import { toSafeHref } from "../domain/url/safeUrl";
+import { withHttpsScheme } from "../domain/url/withHttpsScheme";
 import type { ClockPort } from "../ports/ClockPort";
 import type { FeedParserPort } from "../ports/FeedParserPort";
 import type { FeedSourcePort } from "../ports/FeedSourcePort";
@@ -82,10 +83,26 @@ export type SubscribeToFeedResult =
   // outcome instead of letting the exception escape this function.
   | { readonly status: "persist-failed"; readonly message: string };
 
+/** Accepts a feed's URL or a site's plain address. For a site, subscribes to the
+ * first feed its page advertises, which by convention is the main one. */
 export async function subscribeToFeed(
   deps: SubscribeToFeedDeps,
   input: SubscribeToFeedInput,
 ): Promise<SubscribeToFeedResult> {
+  const typed = { ...input, url: withHttpsScheme(input.url) };
+  const result = await subscribeToUrl(deps, typed);
+  if (result.status !== "is-a-page") return result;
+
+  // Once only: a page that advertises another page is not followed further.
+  const found = await subscribeToUrl(deps, { ...typed, url: result.feedUrl });
+  if (found.status !== "is-a-page") return found;
+  return { status: "not-a-feed", message: "The feed it links to is another web page." };
+}
+
+async function subscribeToUrl(
+  deps: SubscribeToFeedDeps,
+  input: SubscribeToFeedInput,
+): Promise<SubscribeToFeedResult | { readonly status: "is-a-page"; readonly feedUrl: string }> {
   // "Malformed URL": rejected client-side, before
   // any network request. `toSafeHref` (domain/url/safeUrl.ts) already
   // implements exactly this check -- parse as an absolute URL, allow only
@@ -118,6 +135,12 @@ export async function subscribeToFeed(
     }
     if (fetchResult.code === "PAYLOAD_TOO_LARGE") {
       return { status: "too-large", message: fetchResult.message };
+    }
+    if (fetchResult.code === "UNSUPPORTED_CONTENT_TYPE") {
+      const feedUrl = fetchResult.feedUrls?.[0];
+      return feedUrl === undefined
+        ? { status: "not-a-feed", message: "That address is not a feed and does not link to one." }
+        : { status: "is-a-page", feedUrl };
     }
     return { status: "unreachable", message: fetchResult.message };
   }

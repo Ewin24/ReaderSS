@@ -18,10 +18,13 @@ import { EntryListContainer } from "../ui/containers/EntryListContainer";
 import { ReadingPaneContainer } from "../ui/containers/ReadingPaneContainer";
 import { FeedSidebarContainer } from "../ui/containers/FeedSidebarContainer";
 import { AddFeedContainer } from "../ui/containers/AddFeedContainer";
+import { BackupContainer } from "../ui/containers/BackupContainer";
 import { OpmlContainer } from "../ui/containers/OpmlContainer";
 import { FeedNoteContainer } from "../ui/containers/FeedNoteContainer";
 import { RefreshContainer } from "../ui/containers/RefreshContainer";
 import { SearchContainer } from "../ui/containers/SearchContainer";
+import { useEntryToggles } from "../ui/containers/useEntryToggles";
+import { requestPersistentStorage } from "../ui/requestPersistentStorage";
 import { SettingsPanel } from "../ui/components/SettingsPanel";
 import type { ReadingPaneEntry } from "../ui/components/ReadingPane";
 import { useSanitizer } from "../ui/components/SafeHtml";
@@ -40,6 +43,7 @@ import { useLibraryData } from "./useLibraryData";
 import { DESKTOP_QUERY, useMediaQuery } from "./useMediaQuery";
 import { usePageMemory } from "./usePageMemory";
 import { useRefreshSignals } from "./useRefreshSignals";
+import { useShortcuts } from "./useShortcuts";
 import { useViewportPageSize } from "./useViewportPageSize";
 import "../styles/grid.css";
 import "../styles/visual.css";
@@ -51,6 +55,9 @@ export interface AppProps {
    * (`main.tsx`) never pass these. */
   feeds?: AppFeed[];
   entries?: AppEntry[];
+  /** Refresh old feeds on open and on return. On in production; off by default
+   * so a test only sees the requests it makes. */
+  autoRefresh?: boolean;
 }
 
 type MobileView = "list" | "reading";
@@ -65,7 +72,11 @@ function emptyMessageFor(selection: string | null): string {
   return EMPTY_MESSAGES[selection] ?? "This feed has no entries yet.";
 }
 
-export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps = {}) {
+export function App({
+  feeds: feedsOverride,
+  entries: entriesOverride,
+  autoRefresh = false,
+}: AppProps = {}) {
   const services = useServices();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const usingOverride = feedsOverride !== undefined;
@@ -320,11 +331,12 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
   );
 
   /**
-   * An OPML import adds feeds in bulk. Unlike a single subscribe it does NOT
+   * An OPML import or a restored backup adds feeds in bulk. Unlike a single subscribe it does NOT
    * select anything: picking one of forty imported feeds for the user would be
    * an arbitrary jump away from wherever they were.
    */
   const handleFeedsImported = useCallback(() => {
+    requestPersistentStorage();
     bumpFeedList();
     bumpEntries();
   }, [bumpFeedList, bumpEntries]);
@@ -334,6 +346,7 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
   // without an extra click.
   const handleFeedSubscribed = useCallback(
     (feedId: string) => {
+      requestPersistentStorage();
       bumpFeedList();
       setSelectedFeedId(feedId);
       setSelectedEntryId(null);
@@ -385,6 +398,47 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
       (selectedItem ?? entryListRef.current)?.focus();
     }
   }, [mobileView, isDesktop]);
+
+  const { setRead, setStarred } = useEntryToggles({
+    onEntryChanged: handleEntryChanged,
+    onToggleError: handleToggleError,
+  });
+
+  /** Set by a shortcut, so the list follows the selection once it has rendered. */
+  const followSelectionRef = useRef(false);
+
+  function openNeighbour(step: 1 | -1) {
+    const current = feedEntries.findIndex((entry) => entry.id === selectedEntryId);
+    // With nothing open, the first one on screen.
+    const start = paginated ? (listPage - 1) * PAGINATED_PAGE_SIZE : 0;
+    const index = current < 0 ? start : current + step;
+    const next = feedEntries[index];
+    if (next === undefined) return;
+    followSelectionRef.current = true;
+    if (paginated) goToListPage(Math.floor(index / PAGINATED_PAGE_SIZE) + 1);
+    handleSelectEntry(next.id);
+  }
+
+  useEffect(() => {
+    if (!followSelectionRef.current) return;
+    followSelectionRef.current = false;
+    const list = entryListRef.current;
+    const item = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    item?.scrollIntoView?.({ block: "nearest" });
+    // Focus left on the previous article would reopen it on Enter.
+    if (list?.contains(document.activeElement)) item?.focus();
+  }, [selectedEntryId, listPage]);
+
+  useShortcuts(settings.shortcuts === "on" && !settingsOpen, {
+    j: () => openNeighbour(1),
+    k: () => openNeighbour(-1),
+    s: () => {
+      if (selectedEntry) setStarred(selectedEntry.id, selectedEntry.starred === 1 ? 0 : 1);
+    },
+    m: () => {
+      if (selectedEntry) setRead(selectedEntry.id, selectedEntry.read === 1 ? 0 : 1);
+    },
+  });
 
   const showList = isDesktop || mobileView === "list";
   const showReadingPane = isDesktop || mobileView === "reading";
@@ -468,7 +522,7 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
       )}
       <div class="app-shell__actions">
         <AddFeedContainer onSubscribed={handleFeedSubscribed} />
-        <RefreshContainer onRefreshed={handleRefreshCompleted} />
+        <RefreshContainer autoRefresh={autoRefresh} onRefreshed={handleRefreshCompleted} />
         <button
           ref={settingsToggleRef}
           type="button"
@@ -505,6 +559,7 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
          * is a child of this row's div, NOT of `.app-shell` -- adding a
          * direct `.app-shell` child would need its own grid area (see
          * grid.css's placement contract and `grid.test.ts`'s guard). */}
+        <BackupContainer onRestored={handleFeedsImported} />
         <OpmlContainer onImported={handleFeedsImported} />
       </div>
       {/* Its own full-width row (see grid.css's placement contract): the note

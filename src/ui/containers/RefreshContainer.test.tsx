@@ -36,6 +36,7 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listFeeds: vi.fn().mockResolvedValue([]),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn().mockResolvedValue(undefined),
+    mergeLibrary: vi.fn(),
     updateFeed: vi.fn().mockResolvedValue(true),
     deleteFeed: vi.fn(),
     getEntry: vi.fn(),
@@ -141,5 +142,66 @@ describe("RefreshContainer", () => {
     expect(screen.getByText("Feed B")).toBeInTheDocument();
     expect(screen.getByText(/timed out/i)).toBeInTheDocument();
     expect(screen.getByText(/returned 500/i)).toBeInTheDocument();
+  });
+});
+
+describe("RefreshContainer — refreshing on its own", () => {
+  const fresh = makeFeed({
+    id: "https://fresh.example/f",
+    title: "Fresh",
+    lastFetchedAt: "2026-08-19T09:45:00.000Z",
+  });
+  const stale = makeFeed({
+    id: "https://stale.example/f",
+    title: "Stale",
+    lastFetchedAt: "2026-08-19T09:00:00.000Z",
+  });
+  const never = makeFeed({ id: "https://never.example/f", title: "Never" });
+
+  function renderAuto(feeds: Feed[]) {
+    const fetchFeed = vi.fn(async (): Promise<FeedFetchResult> => ({ status: "not-modified" }));
+    const onRefreshed = vi.fn();
+    const localStore = makeLocalStore({ listFeeds: vi.fn().mockResolvedValue(feeds) });
+    render(
+      <ServicesProvider
+        services={{
+          localStore,
+          clock,
+          feedSource: { fetchFeed },
+          feedParser,
+          opmlCodec: opmlCodecStub,
+        }}
+      >
+        <RefreshContainer autoRefresh onRefreshed={onRefreshed} />
+      </ServicesProvider>,
+    );
+    return { fetchFeed, onRefreshed, localStore };
+  }
+
+  it("fetches only the feeds not checked for a while when the app opens", async () => {
+    const { fetchFeed, onRefreshed } = renderAuto([fresh, stale, never]);
+
+    await waitFor(() => expect(onRefreshed).toHaveBeenCalledTimes(1));
+    expect(fetchFeed.mock.calls.map(([url]: unknown[]) => url)).toEqual([stale.url, never.url]);
+  });
+
+  it("checks again on coming back, and does nothing while everything is fresh", async () => {
+    const { fetchFeed, onRefreshed, localStore } = renderAuto([fresh]);
+    await waitFor(() => expect(localStore.listFeeds).toHaveBeenCalledTimes(1));
+
+    document.dispatchEvent(new Event("visibilitychange"));
+
+    await waitFor(() => expect(localStore.listFeeds).toHaveBeenCalledTimes(2));
+    expect(fetchFeed).not.toHaveBeenCalled();
+    expect(onRefreshed).not.toHaveBeenCalled();
+  });
+
+  it("does not try while offline", async () => {
+    const onLine = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const { localStore } = renderAuto([stale]);
+
+    await Promise.resolve();
+    expect(localStore.listFeeds).not.toHaveBeenCalled();
+    onLine.mockRestore();
   });
 });

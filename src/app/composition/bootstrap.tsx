@@ -95,7 +95,7 @@ export async function bootstrapApp(root: HTMLElement): Promise<void> {
         <ServicesProvider services={services}>
           <SettingsProvider initialSettings={initialSettings}>
             <SanitizerContext.Provider value={sanitize}>
-              <App />
+              <App autoRefresh />
             </SanitizerContext.Provider>
           </SettingsProvider>
         </ServicesProvider>

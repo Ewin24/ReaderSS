@@ -19,6 +19,7 @@ const settings: VisualSettings = {
   fontSize: "base",
   navMode: "auto",
   visualTheme: "flat",
+  shortcuts: "on",
 };
 
 describe("SettingsPanel", () => {

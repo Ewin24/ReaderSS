@@ -21,6 +21,8 @@ export interface VisualSettings {
    * `data-visual="classic"|"clean"` (see `src/styles/visual.css`).
    */
   readonly visualTheme: "flat" | "classic" | "clean";
+  /** Single-key shortcuts (`src/app/useShortcuts.ts`). */
+  readonly shortcuts: "on" | "off";
 }
 
 export const THEME_OPTIONS = ["light", "dark", "auto"] as const;
@@ -38,6 +40,8 @@ export type NavMode = (typeof NAV_MODE_OPTIONS)[number];
 export const VISUAL_THEME_OPTIONS = ["flat", "classic", "clean"] as const;
 export type VisualTheme = (typeof VISUAL_THEME_OPTIONS)[number];
 
+export const SHORTCUT_OPTIONS = ["on", "off"] as const;
+
 /** Human-readable labels for the design-theme control group (SettingsPanel). */
 export const VISUAL_THEME_LABELS: Record<VisualTheme, string> = {
   flat: "Flat",
@@ -51,6 +55,7 @@ export const DEFAULT_VISUAL_SETTINGS: VisualSettings = {
   fontSize: "base",
   navMode: "auto",
   visualTheme: "flat",
+  shortcuts: "on",
 };
 
 /** Key under which the settings record is stored in the `config` store. */
@@ -98,5 +103,6 @@ export function normalizeVisualSettings(raw: unknown): VisualSettings {
     visualTheme: isVisualTheme(raw.visualTheme)
       ? raw.visualTheme
       : DEFAULT_VISUAL_SETTINGS.visualTheme,
+    shortcuts: raw.shortcuts === "off" ? "off" : DEFAULT_VISUAL_SETTINGS.shortcuts,
   };
 }

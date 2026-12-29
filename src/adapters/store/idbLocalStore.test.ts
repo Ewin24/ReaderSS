@@ -378,3 +378,54 @@ describe("config — key/value store", () => {
     expect(value).toBeUndefined();
   });
 });
+
+describe("mergeLibrary — restoring a backup", () => {
+  const id = "https://merge.example/feed.xml";
+
+  it("adds what is missing, updates only newer states, and deletes nothing", async () => {
+    const kept = entry({ id: "kept", feedId: id });
+    const old = entry({ id: "old", feedId: id });
+    await store.putFeed(feed({ id, note: "mine" }));
+    await store.putEntry(kept);
+    await store.putEntry(old);
+    const starred = {
+      ...old,
+      starred: 1 as const,
+      starredChangedAt: "2026-08-20T00:00:00.000Z",
+    };
+    const other = feed({ id: "https://new.example/feed.xml" });
+
+    const backup = [
+      [feed({ id, note: "theirs" }), other],
+      [starred, entry({ id: "new", feedId: other.id }), entry({ id: "lost", feedId: "nowhere" })],
+    ] as const;
+
+    expect(await store.mergeLibrary(...backup)).toEqual({
+      feedsAdded: 1,
+      entriesAdded: 1,
+      entriesUpdated: 1,
+    });
+    expect((await store.getFeed(id))?.note).toBe("mine");
+    expect(await store.getEntry("kept")).toEqual(kept);
+    expect(await store.listStarredEntries()).toEqual([starred]);
+    expect(await store.getEntry("lost")).toBeUndefined();
+
+    // The same backup again changes nothing.
+    expect(await store.mergeLibrary(...backup)).toEqual({
+      feedsAdded: 0,
+      entriesAdded: 0,
+      entriesUpdated: 0,
+    });
+  });
+
+  it("restores nothing when any of it cannot be written", async () => {
+    const broken = { ...entry({ id: "bad", feedId: id }), starred: 1 as const };
+
+    await expect(
+      store.mergeLibrary([feed({ id })], [entry({ id: "good", feedId: id }), broken]),
+    ).rejects.toThrow();
+
+    expect(await store.getFeed(id)).toBeUndefined();
+    expect(await store.getEntry("good")).toBeUndefined();
+  });
+});
