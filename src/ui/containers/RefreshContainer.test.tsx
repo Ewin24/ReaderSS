@@ -36,7 +36,7 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listFeeds: vi.fn().mockResolvedValue([]),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn().mockResolvedValue(undefined),
-    putFeedWithEntries: vi.fn().mockResolvedValue(undefined),
+    updateFeed: vi.fn().mockResolvedValue(true),
     deleteFeed: vi.fn(),
     getEntry: vi.fn(),
     getEntryByFeedAndGuid: vi.fn(),

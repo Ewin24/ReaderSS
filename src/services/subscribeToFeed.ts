@@ -77,7 +77,7 @@ export type SubscribeToFeedResult =
   // the feed WAS reached, it was just too large to relay.
   | { readonly status: "too-large"; readonly message: string }
   // The fetch and parse both
-  // succeeded, but the atomic local-store write (`putFeedWithEntries`)
+  // succeeded, but the atomic local-store write (`addFeedWithEntries`)
   // rejected -- e.g. an IndexedDB quota error. Surfaced as a defined
   // outcome instead of letting the exception escape this function.
   | { readonly status: "persist-failed"; readonly message: string };

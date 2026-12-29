@@ -19,25 +19,25 @@ export interface LocalStorePort {
   putEntry(entry: Entry): Promise<void>;
   deleteEntry(id: string): Promise<void>;
   /**
-   * Writes a feed and all of its entries atomically, in one IndexedDB
-   * transaction. `subscribeToFeed`
-   * uses this instead of calling `putFeed` + `putEntry` in a loop, so a
-   * write failure partway through never leaves the feed persisted with
-   * only some of its entries, or entries persisted with no owning feed.
+   * Applies `patch` to the feed AS IT IS NOW in the store and writes
+   * `entries` with it, in one transaction. Resolves `false`, writing nothing,
+   * when the feed no longer exists.
+   *
+   * `refreshFeeds` depends on both halves. A refresh holds its copy of the
+   * feed across a slow network request; writing that whole copy back would
+   * undo a note or collection the reader changed meanwhile, and would bring
+   * back a feed they removed.
    */
-  putFeedWithEntries(feed: Feed, entries: readonly Entry[]): Promise<void>;
+  updateFeed(id: string, patch: Partial<Feed>, entries?: readonly Entry[]): Promise<boolean>;
   /**
    * Atomically creates a feed and its entries ONLY if no feed with this id
    * already exists, resolving `"duplicate"` instead of silently overwriting
    * when it does. `subscribeToFeed`
-   * uses this for its create path instead of `putFeedWithEntries`: a
-   * `getFeed` existence check followed by a separate write is two
+   * uses this for its create path: a `getFeed` existence check followed by a separate write is two
    * non-atomic steps, so two same-origin tabs submitting the same feed URL
    * in the same moment could both pass the check and the second would
    * silently win, overwriting the first's data while reporting `subscribed`
-   * instead of `duplicate`. `refreshFeeds` keeps using `putFeedWithEntries`
-   * unchanged -- a refresh is always an update to an already-existing feed,
-   * where "duplicate" would be meaningless.
+   * instead of `duplicate`.
    */
   addFeedWithEntries(
     feed: Feed,

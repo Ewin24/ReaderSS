@@ -107,7 +107,7 @@ function makeLocalStore(domainFeeds: Feed[], domainEntries: Entry[]): LocalStore
     listFeeds: vi.fn(async () => domainFeeds),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn(),
-    putFeedWithEntries: vi.fn(),
+    updateFeed: vi.fn().mockResolvedValue(true),
     addFeedWithEntries: vi.fn().mockResolvedValue("created"),
     deleteFeed: vi.fn(),
     getEntry: vi.fn(async (id: string) => domainEntries.find((entry) => entry.id === id)),
@@ -834,7 +834,7 @@ describe("App", () => {
   /**
    * `AddFeedContainer` and `RefreshContainer` mounted
    * inside `App.tsx`. Uses a stateful fake `LocalStorePort` (mutated by
-   * `putFeedWithEntries`/`putEntry`/`deleteFeed`, the same way the real
+   * `updateFeed`/`putEntry`/`deleteFeed`, the same way the real
    * `idbLocalStore` would be) rather than the shared static-array
    * `makeLocalStore` helper, since these flows genuinely change which feeds
    * and entries exist.
@@ -850,10 +850,14 @@ describe("App", () => {
         putFeed: vi.fn(async (feed: Feed) => {
           feedsState = [...feedsState.filter((f) => f.id !== feed.id), feed];
         }),
-        putFeedWithEntries: vi.fn(async (feed: Feed, entries: readonly Entry[]) => {
-          feedsState = [...feedsState.filter((f) => f.id !== feed.id), feed];
-          entriesState = [...entriesState, ...entries];
-        }),
+        updateFeed: vi.fn(
+          async (id: string, patch: Partial<Feed>, entries: readonly Entry[] = []) => {
+            if (!feedsState.some((f) => f.id === id)) return false;
+            feedsState = feedsState.map((f) => (f.id === id ? { ...f, ...patch } : f));
+            entriesState = [...entriesState, ...entries];
+            return true;
+          },
+        ),
         addFeedWithEntries: vi.fn(async (feed: Feed, entries: readonly Entry[]) => {
           if (feedsState.some((f) => f.id === feed.id)) {
             return "duplicate" as const;

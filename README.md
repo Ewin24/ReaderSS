@@ -264,6 +264,8 @@ browser's IndexedDB, scoped to the app's origin. Practically, this means:
   are dropped once they cross a 90-day age cap or a feed exceeds its
   per-feed cap, and this tightens further if the browser's storage quota is
   under pressure. **Starred entries are never pruned**, regardless of age.
+  Neither is anything the feed itself still serves: deleting it would only make
+  the next refresh bring it back as unread.
 
 ### What removal destroys
 

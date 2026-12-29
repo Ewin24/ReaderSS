@@ -51,7 +51,7 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listFeeds: vi.fn().mockResolvedValue([]),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn().mockResolvedValue(undefined),
-    putFeedWithEntries: vi.fn().mockResolvedValue(undefined),
+    updateFeed: vi.fn().mockResolvedValue(true),
     deleteFeed: vi.fn(),
     getEntry: vi.fn(),
     getEntryByFeedAndGuid: vi.fn(),
@@ -135,9 +135,10 @@ describe("refreshFeeds", () => {
     const okOutcome = result.outcomes.find((o) => o.feedId === "feed-ok");
     expect(okOutcome).toEqual(expect.objectContaining({ status: "unchanged" }));
 
-    const putFeedCalls = vi.mocked(localStore.putFeed).mock.calls.map(([f]) => f);
-    const persistedBadFeed = putFeedCalls.find((f) => f.id === "feed-bad");
-    expect(persistedBadFeed?.lastSuccessAt).toBe("2024-05-01T00:00:00.000Z"); // unchanged
+    const persistedBadFeed = vi
+      .mocked(localStore.updateFeed)
+      .mock.calls.find(([id]) => id === "feed-bad")?.[1];
+    expect(persistedBadFeed).not.toHaveProperty("lastSuccessAt"); // unchanged
     expect(persistedBadFeed?.lastFetchedAt).toBe("2024-06-01T00:00:00.000Z"); // attempt recorded
     expect(persistedBadFeed?.lastError).toEqual({ code: "UPSTREAM_TIMEOUT", at: "2024-06-01T00:00:00.000Z" });
   });
@@ -189,8 +190,8 @@ describe("refreshFeeds", () => {
       clock: makeClock(),
     });
 
-    expect(localStore.putFeedWithEntries).toHaveBeenCalledTimes(1);
-    const [, writtenEntries] = vi.mocked(localStore.putFeedWithEntries).mock.calls[0];
+    expect(localStore.updateFeed).toHaveBeenCalledTimes(1);
+    const [, , writtenEntries = []] = vi.mocked(localStore.updateFeed).mock.calls[0];
     expect(writtenEntries.find((e) => e.id === existing.id)).toBeUndefined();
   });
 
@@ -230,7 +231,7 @@ describe("refreshFeeds", () => {
       clock: { now: clockNow },
     });
 
-    const [, writtenEntries] = vi.mocked(localStore.putFeedWithEntries).mock.calls[0];
+    const [, , writtenEntries = []] = vi.mocked(localStore.updateFeed).mock.calls[0];
     const written = writtenEntries.find((e) => e.id === existing.id);
     expect(written).toEqual(
       expect.objectContaining({
@@ -289,7 +290,7 @@ describe("refreshFeeds", () => {
     });
 
     expect(localStore.getEntry).toHaveBeenCalledWith(staleExisting.id);
-    const [, writtenEntries] = vi.mocked(localStore.putFeedWithEntries).mock.calls[0];
+    const [, , writtenEntries = []] = vi.mocked(localStore.updateFeed).mock.calls[0];
     const written = writtenEntries.find((e) => e.id === staleExisting.id);
     expect(written).toEqual(
       expect.objectContaining({
@@ -374,7 +375,7 @@ describe("refreshFeeds", () => {
       clock: makeClock(),
     });
 
-    const [writtenFeed] = vi.mocked(localStore.putFeedWithEntries).mock.calls[0];
+    const [, writtenFeed] = vi.mocked(localStore.updateFeed).mock.calls[0];
     expect(writtenFeed.unstableGuid).toBe(1);
   });
 
@@ -410,6 +411,83 @@ describe("refreshFeeds", () => {
     });
 
     expect(localStore.deleteEntry).toHaveBeenCalledWith("feed-1:old-read");
+  });
+
+  it("never prunes an entry the feed still serves, so it cannot come back as unread", async () => {
+    const feed = makeFeed();
+    const stillServed = makeEntry({
+      id: "feed-1:still-served",
+      read: 1,
+      starred: 0,
+      publishedAt: "2020-01-01T00:00:00.000Z",
+      contentHash: "unchanged",
+    });
+    const localStore = makeLocalStore({
+      listFeeds: vi.fn().mockResolvedValue([feed]),
+      listEntriesByFeed: vi.fn().mockResolvedValue([stillServed]),
+    });
+
+    await refreshFeeds({
+      feedSource: makeFeedSource(async (): Promise<FeedFetchResult> => ({
+        status: "updated",
+        body: "<rss></rss>",
+        contentType: "application/rss+xml",
+        etag: null,
+        lastModified: null,
+      })),
+      feedParser: makeFeedParser(() => ({
+        status: "parsed",
+        feed: { title: feed.title, siteUrl: null, entries: [{ ...stillServed, read: 0 }] },
+      })),
+      localStore,
+      clock: makeClock("2024-06-01T00:00:00.000Z"),
+    });
+
+    expect(localStore.deleteEntry).not.toHaveBeenCalled();
+  });
+
+  it("writes only fetch bookkeeping, never the note or collection it read before fetching", async () => {
+    const localStore = makeLocalStore({
+      listFeeds: vi.fn().mockResolvedValue([makeFeed({ note: "stale", folder: "Stale" })]),
+    });
+
+    for (const result of [
+      { status: "not-modified" },
+      { status: "error", code: "UPSTREAM_TIMEOUT", message: "slow" },
+    ] as FeedFetchResult[]) {
+      await refreshFeeds({
+        feedSource: makeFeedSource(async () => result),
+        feedParser: makeFeedParser(() => EMPTY_PARSE_RESULT),
+        localStore,
+        clock: makeClock(),
+      });
+    }
+
+    expect(localStore.putFeed).not.toHaveBeenCalled();
+    const patches = vi.mocked(localStore.updateFeed).mock.calls.map(([, patch]) => patch);
+    expect(patches).toHaveLength(2);
+    for (const patch of patches) {
+      expect(patch).not.toHaveProperty("note");
+      expect(patch).not.toHaveProperty("folder");
+    }
+  });
+
+  it("does not prune anything for a feed that was removed while it was being fetched", async () => {
+    const localStore = makeLocalStore({
+      listFeeds: vi.fn().mockResolvedValue([makeFeed()]),
+      listEntriesByFeed: vi.fn().mockResolvedValue([]),
+      updateFeed: vi.fn().mockResolvedValue(false),
+    });
+
+    const result = await refreshFeeds({
+      feedSource: makeFeedSource(async () => ({ status: "not-modified" })),
+      feedParser: makeFeedParser(() => EMPTY_PARSE_RESULT),
+      localStore,
+      clock: makeClock(),
+    });
+
+    expect(result.failedCount).toBe(0);
+    expect(localStore.deleteEntry).not.toHaveBeenCalled();
   });
 
   it("reports a partial refresh: how many feeds failed, distinctly per feed", async () => {
