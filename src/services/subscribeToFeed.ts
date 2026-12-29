@@ -30,6 +30,7 @@
  * apply on that feed's next `refreshFeeds` pass. This remains a stated,
  * deliberate scope boundary, not an oversight.
  */
+import { describeError } from "../domain/errors/describeError";
 import { createFeed, type Feed } from "../domain/models/Feed";
 import { normalizeFeedUrl } from "../domain/url/normalizeFeedUrl";
 import { toSafeHref } from "../domain/url/safeUrl";
@@ -153,8 +154,7 @@ export async function subscribeToFeed(
   try {
     writeResult = await deps.localStore.addFeedWithEntries(feed, parseResult.feed.entries);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return { status: "persist-failed", message };
+    return { status: "persist-failed", message: describeError(error) };
   }
 
   if (writeResult === "duplicate") {

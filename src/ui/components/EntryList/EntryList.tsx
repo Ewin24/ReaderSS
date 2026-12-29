@@ -37,14 +37,6 @@ export function EntryList({
   onPrevPage,
   onNextPage,
 }: EntryListProps) {
-  if (entries.length === 0) {
-    return (
-      <div class="entry-list entry-list--empty">
-        <p class="empty-state">{emptyMessage ?? "This feed has no entries yet."}</p>
-      </div>
-    );
-  }
-
   const paginated = page !== undefined && pageCount !== undefined && pageCount > 0;
   // Improvement C: a single page (or fewer) has nothing to paginate, so hide
   // the footer instead of showing a "Page 1 of 1" bar with two dead buttons.
@@ -64,6 +56,16 @@ export function EntryList({
       listRefInternal.current.scrollTop = 0;
     }
   }, [page]);
+
+  // After the hooks, never before them: an early return above would make this
+  // component call a different number of hooks once entries arrive.
+  if (entries.length === 0) {
+    return (
+      <div class="entry-list entry-list--empty">
+        <p class="empty-state">{emptyMessage ?? "This feed has no entries yet."}</p>
+      </div>
+    );
+  }
 
   return (
     // The list and its pagination footer share ONE placed container.

@@ -107,6 +107,7 @@ input {
 }
 
 .app-shell__toggle-error,
+.feed-sidebar__move-error,
 .feed-sidebar__remove-error {
   margin: 0;
   padding: var(--space-2) var(--space-4);
@@ -953,20 +954,9 @@ html[data-visual="clean"] .app-shell__actions {
 }
 
 /* Clean Pane Hierarchy (Sidebar & List clean separators, Reading card) */
-html[data-visual="clean"] .feed-sidebar {
-  background: var(--color-bg);
-  border-right: 1px solid var(--color-border);
-  border-left: none;
-  border-top: none;
-  border-bottom: none;
-}
-
+html[data-visual="clean"] .feed-sidebar,
 html[data-visual="clean"] .entry-list {
   background: var(--color-bg);
-  border-right: 1px solid var(--color-border);
-  border-left: none;
-  border-top: none;
-  border-bottom: none;
 }
 
 html[data-visual="clean"] .reading-pane {
@@ -1070,7 +1060,7 @@ html[data-visual="clean"] .add-feed-form__input {
 .opml-panel__hint {
   margin: 0 0 var(--space-2);
   font-size: var(--text-md);
-  color: var(--color-text-muted, var(--color-text));
+  color: var(--color-text-muted);
 }
 
 .opml-panel__actions {
@@ -1225,7 +1215,9 @@ html[data-visual="clean"] .add-feed-form__input {
   justify-content: space-between;
   gap: var(--space-2);
   margin: 0;
-  padding: var(--space-1) var(--space-2);
+  /* No padding here: it sits on the toggle button, so the whole strip is
+   * clickable, not just the words. */
+  padding: 0;
   font-size: var(--text-sm);
   font-weight: 700;
   text-transform: uppercase;
@@ -1309,21 +1301,6 @@ html[data-visual="clean"] .add-feed-form__input {
 
 .feed-sidebar__move-actions button {
   font-size: var(--text-md);
-}
-
-.feed-sidebar__move-error {
-  margin: 0;
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-accent);
-  color: var(--color-text);
-}
-
-/* The heading is now a full-width toggle. Its own padding moves onto the
- * button so the whole strip is clickable, not just the words. */
-.feed-sidebar__group-title {
-  padding: 0;
 }
 
 .feed-sidebar__group-toggle {

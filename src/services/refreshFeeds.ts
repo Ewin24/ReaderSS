@@ -24,6 +24,7 @@
  *      reporting that as a failure would be exactly the dishonesty this
  *      rule exists to prevent, just inverted.
  */
+import { describeError } from "../domain/errors/describeError";
 import { detectsUnstableGuid } from "../domain/identity/entryIdentity";
 import type { Entry } from "../domain/models/Entry";
 import type { Feed } from "../domain/models/Feed";
@@ -238,8 +239,11 @@ export async function refreshFeeds(deps: RefreshFeedsDeps): Promise<RefreshFeeds
         outcomes.push(result.value);
         return;
       }
-      const message = result.reason instanceof Error ? result.reason.message : String(result.reason);
-      outcomes.push({ feedId: batch[index].id, status: "failed", errorMessage: message });
+      outcomes.push({
+        feedId: batch[index].id,
+        status: "failed",
+        errorMessage: describeError(result.reason),
+      });
     });
   }
 

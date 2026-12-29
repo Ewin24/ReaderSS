@@ -25,8 +25,7 @@ body {
  * The UA stylesheet's `[hidden] { display: none }` is a type-level rule, so
  * ANY class that sets its own `display` outranks it — and then an element
  * carrying the `hidden` attribute stays on screen. This has now bitten the
- * project twice: the settings panel (patched below with its own `[hidden]`
- * rule) and the collapsible feed collections, whose `.feed-sidebar__list` is
+ * project twice: the settings panel and the collapsible feed collections, whose `.feed-sidebar__list` is
  * `display: flex`. Collapsing a collection flipped the caret and set the
  * attribute, and the feeds just sat there.
  *
@@ -129,10 +128,6 @@ body {
   grid-area: settings;
 }
 
-.app-shell__settings[hidden] {
-  display: none;
-}
-
 /* Your own note about the selected feed, full width above the panes: it is
  * about the whole feed, not about any one entry, so it does not belong inside
  * either the list or the reading pane. Its row is `auto`, so it takes no space
@@ -205,14 +200,6 @@ body {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.entry-list-item__button {
-  width: 100%;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
 }
 
 .entry-list-item--selected .entry-list-item__button {

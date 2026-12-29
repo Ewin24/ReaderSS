@@ -7,8 +7,8 @@
  * `services.localStore.listFeeds()` call (used for entry-list/selection
  * purposes) rather than receiving `feeds` as a prop -- a deliberate split,
  * not an oversight: this container also needs every feed's unread count,
- * which requires its own `listEntriesByFeed` call per feed regardless of
- * who owns the base feed list. A shared feed-list cache is a reasonable
+ * which it reads in one pass with `countUnreadByFeed` regardless of who owns
+ * the base feed list. A shared feed-list cache is a reasonable
  * follow-up, not built here to keep this container's scope focused.
  *
  * Distinguishes three states honestly (per the standing "no false empty

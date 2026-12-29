@@ -13,6 +13,7 @@
  * reader always mounts with a valid settings object (spec "Defaults on first
  * run" / "Partial/corrupt record recovers").
  */
+import { describeError } from "../domain/errors/describeError";
 import type { LocalStorePort } from "../ports/LocalStorePort";
 import type { VisualSettings } from "../domain/visual/visualSettings";
 import {
@@ -52,6 +53,6 @@ export async function saveVisualSettings(
     await deps.localStore.putConfigValue(VISUAL_SETTINGS_CONFIG_KEY, settings);
     return { status: "saved" };
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : String(error) };
+    return { status: "error", message: describeError(error) };
   }
 }

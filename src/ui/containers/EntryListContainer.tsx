@@ -9,7 +9,7 @@
  * A failed write is reported through `onToggleError`, never left as a
  * silent no-op. `toggleRead`/`toggleStar` already catch their own store
  * failures and resolve to a `status: "error"` result instead of rejecting,
- * but `handleResult` below still branches on a rejected promise too, so a
+ * but `useEntryToggles` still branches on a rejected promise too, so a
  * genuinely unexpected throw elsewhere in the chain is not silently
  * swallowed either.
  *
@@ -18,57 +18,34 @@
  * works end-to-end against the real services.
  */
 import { useCallback } from "preact/hooks";
-import { useServices } from "../../app/providers/ServicesContext";
-import { toggleRead } from "../../services/toggleRead";
-import { toggleStar } from "../../services/toggleStar";
-import type { ToggleFieldResult } from "../../services/toggleEntryField";
-import { describeError } from "../../domain/errors/describeError";
 import { EntryList, type EntryListProps } from "../components/EntryList";
+import { useEntryToggles, type EntryToggleCallbacks } from "./useEntryToggles";
 
-export type EntryListContainerProps = Omit<EntryListProps, "onToggleRead" | "onToggleStar"> & {
-  /** Called after a toggle's write settles, so the parent can refresh its
-   * copy of `entries` from the store. */
-  onEntryChanged?: (entryId: string) => void;
-  /** Called instead of `onEntryChanged` when a toggle's write fails, so the
-   * failure is visible rather than a click that silently did nothing. */
-  onToggleError?: (entryId: string, message: string) => void;
-};
+export type EntryListContainerProps = Omit<EntryListProps, "onToggleRead" | "onToggleStar"> &
+  EntryToggleCallbacks;
 
-export function EntryListContainer({ onEntryChanged, onToggleError, ...listProps }: EntryListContainerProps) {
-  const services = useServices();
+export function EntryListContainer({
+  onEntryChanged,
+  onToggleError,
+  ...listProps
+}: EntryListContainerProps) {
   const { entries } = listProps;
-
-  const handleResult = useCallback(
-    (entryId: string, result: { status: ToggleFieldResult["status"]; message?: string }) => {
-      if (result.status === "error") {
-        onToggleError?.(entryId, result.message ?? "Failed to save change");
-        return;
-      }
-      onEntryChanged?.(entryId);
-    },
-    [onEntryChanged, onToggleError],
-  );
+  const { setRead, setStarred } = useEntryToggles({ onEntryChanged, onToggleError });
 
   const handleToggleRead = useCallback(
     (entryId: string) => {
       const current = entries.find((entry) => entry.id === entryId);
-      if (current === undefined) return;
-      toggleRead(services, entryId, current.read === 1 ? 0 : 1)
-        .then((result) => handleResult(entryId, result))
-        .catch((error: unknown) => onToggleError?.(entryId, describeError(error)));
+      if (current !== undefined) setRead(entryId, current.read === 1 ? 0 : 1);
     },
-    [services, entries, handleResult, onToggleError],
+    [entries, setRead],
   );
 
   const handleToggleStar = useCallback(
     (entryId: string) => {
       const current = entries.find((entry) => entry.id === entryId);
-      if (current === undefined) return;
-      toggleStar(services, entryId, current.starred === 1 ? 0 : 1)
-        .then((result) => handleResult(entryId, result))
-        .catch((error: unknown) => onToggleError?.(entryId, describeError(error)));
+      if (current !== undefined) setStarred(entryId, current.starred === 1 ? 0 : 1);
     },
-    [services, entries, handleResult, onToggleError],
+    [entries, setStarred],
   );
 
   return <EntryList {...listProps} onToggleRead={handleToggleRead} onToggleStar={handleToggleStar} />;

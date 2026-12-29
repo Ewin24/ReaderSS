@@ -58,7 +58,7 @@ export function EntryListItem({
         </span>
         <span class="entry-list-item__meta" aria-hidden="true">
           <span>{entry.feedTitle}</span>
-          <time dateTime={entry.publishedAt}>{formatPublished(entry.publishedAt)}</time>
+          <time dateTime={entry.publishedAt}>{publishedLabel}</time>
         </span>
         {entry.starred === 1 && (
           <span class="entry-list-item__star" aria-hidden="true">
