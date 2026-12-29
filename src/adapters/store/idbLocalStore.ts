@@ -202,7 +202,12 @@ export function createIdbLocalStore(db: ReaderSSDatabase): LocalStorePort {
         const incoming = entries.filter((entry) => known.has(entry.feedId));
         const stored = await Promise.all(incoming.map((entry) => entriesStore.get(entry.id)));
 
-        const counts = { feedsAdded: 0, entriesAdded: 0, entriesUpdated: 0 };
+        const counts = {
+          feedsAdded: 0,
+          entriesAdded: 0,
+          entriesUpdated: 0,
+          entriesSkipped: entries.length - incoming.length,
+        };
         for (const feed of feeds) {
           const current = storedFeeds.get(feed.id);
           const next = current === undefined ? feed : mergeFeed(current, feed);

@@ -204,4 +204,39 @@ describe("RefreshContainer — refreshing on its own", () => {
     expect(localStore.listFeeds).not.toHaveBeenCalled();
     onLine.mockRestore();
   });
+
+  it("keeps showing the errors of feeds an automatic pass did not retry", async () => {
+    let checked = false;
+    const broken = makeFeed({ id: "https://broken.example/f", title: "Broken" });
+    const fetchFeed = vi.fn(async (url: string): Promise<FeedFetchResult> =>
+      url === broken.url
+        ? { status: "error", code: "UPSTREAM_ERROR", message: "down" }
+        : { status: "not-modified" },
+    );
+    const localStore = makeLocalStore({
+      getFeed: vi.fn().mockResolvedValue(broken),
+      listFeeds: vi.fn(async () => (checked ? [fresh, stale] : [broken])),
+    });
+    const onRefreshed = vi.fn();
+    render(
+      <ServicesProvider
+        services={{
+          localStore,
+          clock,
+          feedSource: { fetchFeed },
+          feedParser,
+          opmlCodec: opmlCodecStub,
+        }}
+      >
+        <RefreshContainer autoRefresh onRefreshed={onRefreshed} />
+      </ServicesProvider>,
+    );
+    await screen.findByText(/broken/i);
+
+    checked = true;
+    document.dispatchEvent(new Event("visibilitychange"));
+
+    await waitFor(() => expect(onRefreshed).toHaveBeenCalledTimes(2));
+    expect(screen.getByText(/broken/i)).toBeInTheDocument();
+  });
 });

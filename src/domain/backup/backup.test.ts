@@ -39,6 +39,14 @@ describe("backup file", () => {
     expect(parsed).toEqual({ status: "ok", feeds: [feed], entries: [entry], skippedCount: 0 });
   });
 
+  it("stores dates in the one form the indexes sort by, and keeps one record per id", () => {
+    const parsed = parseBackup(
+      file([feed, feed], [entry, { ...entry, publishedAt: "Thu, 01 Jan 2026 00:00:00 GMT" }]),
+    );
+
+    expect(parsed).toMatchObject({ feeds: [feed], entries: [entry] });
+  });
+
   it("drops the fetch validators, so the first refresh after a restore is a full one", () => {
     const parsed = parseBackup(
       file([{ ...feed, etag: "x", lastFetchedAt: "2026-01-09T00:00:00.000Z" }], []),
@@ -81,12 +89,16 @@ describe("backup file", () => {
 });
 
 describe("merging a backup into what is stored", () => {
-  it("fills in a missing note or collection, and never replaces one", () => {
-    expect(mergeFeed({ ...feed, note: null, folder: "Mine" }, feed)).toEqual({
-      ...feed,
-      note: "why",
-      folder: "Mine",
-    });
+  it("fills in the note and collection of a feed added again, and never replaces one", () => {
+    const again = { ...feed, addedAt: "2026-03-01T00:00:00.000Z", note: null, folder: "Mine" };
+
+    expect(mergeFeed(again, feed)).toEqual({ ...again, note: "why" });
+  });
+
+  it("does not bring back a note or collection you cleared", () => {
+    const cleared = { ...feed, note: null, folder: null };
+
+    expect(mergeFeed(cleared, feed)).toBe(cleared);
   });
 
   it("takes each state from whichever side changed it last, and keeps the stored content", () => {

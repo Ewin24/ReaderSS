@@ -280,8 +280,9 @@ collections, articles, read state and stars. It is not encrypted, and nothing
 makes it for you: it is as recent as the last time you saved one.
 
 "Restore backup" **adds to what you have and deletes nothing**. Where both sides
-know an article, read and starred follow whichever changed last; a note or
-collection you already have is kept. Feeds you removed after making the backup
+know an article, read and starred follow whichever changed last. Notes and
+collections of feeds you already have are kept as they are, including ones you
+cleared. Feeds you removed after making the backup
 come back. Damaged records are left out and counted. Appearance settings are not
 part of a backup.
 

@@ -404,6 +404,7 @@ describe("mergeLibrary — restoring a backup", () => {
       feedsAdded: 1,
       entriesAdded: 1,
       entriesUpdated: 1,
+      entriesSkipped: 1,
     });
     expect((await store.getFeed(id))?.note).toBe("mine");
     expect(await store.getEntry("kept")).toEqual(kept);
@@ -415,6 +416,7 @@ describe("mergeLibrary — restoring a backup", () => {
       feedsAdded: 0,
       entriesAdded: 0,
       entriesUpdated: 0,
+      entriesSkipped: 1,
     });
   });
 

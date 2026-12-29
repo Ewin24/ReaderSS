@@ -63,7 +63,12 @@ export function RefreshContainer({ autoRefresh = false, onRefreshed }: RefreshCo
             };
           }),
         );
-        setFailedFeeds(withTitles);
+        // A partial pass says nothing about the feeds it did not try.
+        const tried = new Set(["refresh", ...result.outcomes.map((outcome) => outcome.feedId)]);
+        setFailedFeeds((current) => [
+          ...(only ? current.filter((failed) => !tried.has(failed.feedId)) : []),
+          ...withTitles,
+        ]);
       } catch (error) {
         setFailedFeeds([
           { feedId: "refresh", feedTitle: "Refresh", errorMessage: describeError(error) },

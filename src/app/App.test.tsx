@@ -1637,4 +1637,18 @@ describe("App — views, reloads and placement of the non-list states", () => {
 
     expect(openTitle()).toBeUndefined();
   });
+
+  it("does not change an article that is no longer on screen on a narrow viewport", async () => {
+    stubMatchMedia(false);
+    const store = liveStore([{ ...entries[0], starred: 0, read: 1 }]);
+    renderApp({}, store);
+    fireEvent.click(await screen.findByRole("button", { name: /^indexeddb in practice/i }));
+    fireEvent.click(screen.getByRole("button", { name: /back/i }));
+
+    press("s");
+    press("m");
+
+    await act(async () => {});
+    expect(store.putEntry).not.toHaveBeenCalled();
+  });
 });

@@ -53,7 +53,7 @@ export function AddFeedContainer({ onSubscribed }: AddFeedContainerProps) {
   const handleSubmit = useCallback(
     (url: string) => {
       setStatus({ kind: "submitting" });
-      subscribeToFeed(services, { url })
+      subscribeToFeed(services, { url, discover: true })
         .then((result) => {
           setStatus(toFormStatus(url, result));
           if (result.status === "subscribed") {

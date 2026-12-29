@@ -162,3 +162,35 @@ describe.each(BINDINGS)("toggleEntryField ($name)", ({ binding }) => {
     expect(result).toEqual({ status: "error", message: "IndexedDB quota exceeded" });
   });
 });
+
+describe("two changes to the same entry at once", () => {
+  it("keeps both: starring an article while it is being marked read", async () => {
+    let stored = {
+      ...createEntry({
+        id: "e",
+        feedId: "f",
+        contentHash: "h",
+        title: "t",
+        link: "https://a.example",
+        publishedAt: "2026-01-01T00:00:00.000Z",
+        fetchedAt: "2026-01-01T00:00:00.000Z",
+      }),
+    };
+    const deps = {
+      localStore: {
+        getEntry: async () => stored,
+        putEntry: async (next: typeof stored) => {
+          stored = next;
+        },
+      } as unknown as LocalStorePort,
+      clock: { now: () => "2026-01-02T00:00:00.000Z" },
+    };
+
+    await Promise.all([
+      toggleEntryField(deps, "e", 1, { valueField: "read", timestampField: "readChangedAt" }),
+      toggleEntryField(deps, "e", 1, { valueField: "starred", timestampField: "starredChangedAt" }),
+    ]);
+
+    expect(stored).toMatchObject({ read: 1, starred: 1 });
+  });
+});

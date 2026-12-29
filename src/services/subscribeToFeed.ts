@@ -49,6 +49,13 @@ export interface SubscribeToFeedInput {
    * a note is the reader's own text, never the publisher's.
    */
   readonly note?: string | null;
+  /**
+   * The URL was typed by a person: complete a plain address, and look for the
+   * feed when it turns out to be a web page. An OPML import leaves this off: a
+   * listed feed that died and now answers with some other page must be reported,
+   * not replaced by whatever that page advertises.
+   */
+  readonly discover?: boolean;
 }
 
 export interface SubscribeToFeedDeps {
@@ -83,13 +90,13 @@ export type SubscribeToFeedResult =
   // outcome instead of letting the exception escape this function.
   | { readonly status: "persist-failed"; readonly message: string };
 
-/** Accepts a feed's URL or a site's plain address. For a site, subscribes to the
- * first feed its page advertises, which by convention is the main one. */
+/** Subscribes to a feed's URL or, with `discover`, to a site: the first feed its
+ * page advertises, which by convention is the main one. */
 export async function subscribeToFeed(
   deps: SubscribeToFeedDeps,
   input: SubscribeToFeedInput,
 ): Promise<SubscribeToFeedResult> {
-  const typed = { ...input, url: withHttpsScheme(input.url) };
+  const typed = input.discover ? { ...input, url: withHttpsScheme(input.url) } : input;
   const result = await subscribeToUrl(deps, typed);
   if (result.status !== "is-a-page") return result;
 
@@ -137,7 +144,7 @@ async function subscribeToUrl(
       return { status: "too-large", message: fetchResult.message };
     }
     if (fetchResult.code === "UNSUPPORTED_CONTENT_TYPE") {
-      const feedUrl = fetchResult.feedUrls?.[0];
+      const feedUrl = input.discover ? fetchResult.feedUrls?.[0] : undefined;
       return feedUrl === undefined
         ? { status: "not-a-feed", message: "That address is not a feed and does not link to one." }
         : { status: "is-a-page", feedUrl };

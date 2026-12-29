@@ -40,7 +40,10 @@ export async function exportBackup(deps: {
 }
 
 export type RestoreBackupResult =
-  | ({ readonly status: "restored"; readonly skippedCount: number } & MergeLibraryCounts)
+  | ({ readonly status: "restored"; readonly skippedCount: number } & Omit<
+      MergeLibraryCounts,
+      "entriesSkipped"
+    >)
   | { readonly status: "error"; readonly message: string };
 
 export async function restoreBackup(
@@ -50,8 +53,11 @@ export async function restoreBackup(
   const parsed = parseBackup(text);
   if (parsed.status === "invalid") return { status: "error", message: parsed.message };
   try {
-    const counts = await deps.localStore.mergeLibrary(parsed.feeds, parsed.entries);
-    return { status: "restored", skippedCount: parsed.skippedCount, ...counts };
+    const { entriesSkipped, ...counts } = await deps.localStore.mergeLibrary(
+      parsed.feeds,
+      parsed.entries,
+    );
+    return { status: "restored", skippedCount: parsed.skippedCount + entriesSkipped, ...counts };
   } catch (error: unknown) {
     return { status: "error", message: `Nothing was restored. ${describeError(error)}` };
   }

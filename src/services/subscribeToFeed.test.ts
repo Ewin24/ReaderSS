@@ -126,7 +126,7 @@ describe("subscribeToFeed", () => {
 
     const result = await subscribeToFeed(
       { feedSource: { fetchFeed }, feedParser, localStore, clock: makeClock() },
-      { url: "example.com", folder: "Tech" },
+      { url: "example.com", folder: "Tech", discover: true },
     );
 
     expect(result).toMatchObject({
@@ -149,11 +149,30 @@ describe("subscribeToFeed", () => {
 
     const result = await subscribeToFeed(
       { feedSource, feedParser, localStore: makeLocalStore(), clock: makeClock() },
-      { url: "https://example.com" },
+      { url: "https://example.com", discover: true },
     );
 
     expect(result.status).toBe("not-a-feed");
     expect(feedSource.fetchFeed).toHaveBeenCalledTimes(2);
+  });
+
+  it("never swaps the listed URL for another feed unless asked to look for one", async () => {
+    const localStore = makeLocalStore();
+    const feedSource = makeFeedSource({
+      status: "error",
+      code: "UNSUPPORTED_CONTENT_TYPE",
+      message: "html",
+      feedUrls: ["https://parked.example/rss"],
+    });
+    const deps = { feedSource, feedParser, localStore, clock: makeClock() };
+
+    const dead = await subscribeToFeed(deps, { url: "https://dead.example/feed.xml" });
+    const bare = await subscribeToFeed(deps, { url: "example.com" });
+
+    expect(dead.status).toBe("not-a-feed");
+    expect(bare.status).toBe("invalid-url");
+    expect(feedSource.fetchFeed).toHaveBeenCalledTimes(1);
+    expect(localStore.addFeedWithEntries).not.toHaveBeenCalled();
   });
 
   it("says there is no feed when the page advertises none", async () => {

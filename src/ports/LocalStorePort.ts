@@ -11,6 +11,8 @@ export interface MergeLibraryCounts {
   readonly entriesAdded: number;
   /** Stored entries whose read or starred state the backup had newer. */
   readonly entriesUpdated: number;
+  /** Entries left out because their feed is neither stored nor in the backup. */
+  readonly entriesSkipped: number;
 }
 
 export interface LocalStorePort {

@@ -47,6 +47,15 @@ function isDate(value: unknown): value is string {
   return typeof value === "string" && !Number.isNaN(Date.parse(value));
 }
 
+/** The store sorts dates as text, which only works in this one form. */
+function toIso(date: string): string {
+  return new Date(date).toISOString();
+}
+
+function byId<T extends { id: string }>(records: readonly T[]): T[] {
+  return [...new Map(records.map((record) => [record.id, record])).values()];
+}
+
 function isFlag(value: unknown): value is 0 | 1 {
   return value === 0 || value === 1;
 }
@@ -100,17 +109,17 @@ function readEntry(raw: unknown): Entry | null {
       title,
       link,
       author,
-      publishedAt,
-      fetchedAt,
+      publishedAt: toIso(publishedAt),
+      fetchedAt: toIso(fetchedAt),
       summaryHtml,
       contentHtml,
       hasFullContent: hasFullContent === 1 ? 1 : 0,
     }),
     read,
-    readChangedAt: readChangedAt ?? null,
+    readChangedAt: readChangedAt ? toIso(readChangedAt) : null,
     starred,
-    starredChangedAt: starredChangedAt ?? null,
-    updatedAt: isDate(updatedAt) ? updatedAt : fetchedAt,
+    starredChangedAt: starredChangedAt ? toIso(starredChangedAt) : null,
+    updatedAt: toIso(isDate(updatedAt) ? updatedAt : fetchedAt),
   };
 }
 
@@ -138,15 +147,21 @@ export function parseBackup(text: string): ParseBackupResult {
   const entries = raw.entries.map(readEntry).filter((entry) => entry !== null);
   return {
     status: "ok",
-    feeds,
-    entries,
+    feeds: byId(feeds),
+    entries: byId(entries),
     skippedCount: raw.feeds.length + raw.entries.length - feeds.length - entries.length,
   };
 }
 
-/** What you wrote here stays; the backup only fills in what is missing.
- * Returns `stored` itself when there is nothing to change. */
+/**
+ * What you wrote here stays. For a feed you removed and added again, the backup
+ * fills in the note and collection; for the same subscription (same `addedAt`),
+ * an empty one means you cleared it, so it stays empty.
+ *
+ * Returns `stored` itself when there is nothing to change.
+ */
 export function mergeFeed(stored: Feed, incoming: Feed): Feed {
+  if (stored.addedAt === incoming.addedAt) return stored;
   const note = stored.note ?? incoming.note;
   const folder = stored.folder ?? incoming.folder;
   return note === (stored.note ?? null) && folder === stored.folder

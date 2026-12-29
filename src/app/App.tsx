@@ -404,6 +404,11 @@ export function App({
     onToggleError: handleToggleError,
   });
 
+  const showList = isDesktop || mobileView === "list";
+  const showReadingPane = isDesktop || mobileView === "reading";
+  /** The article actually on screen: the only one a shortcut may change. */
+  const openEntry = showReadingPane ? selectedEntry : null;
+
   /** Set by a shortcut, so the list follows the selection once it has rendered. */
   const followSelectionRef = useRef(false);
 
@@ -433,15 +438,12 @@ export function App({
     j: () => openNeighbour(1),
     k: () => openNeighbour(-1),
     s: () => {
-      if (selectedEntry) setStarred(selectedEntry.id, selectedEntry.starred === 1 ? 0 : 1);
+      if (openEntry) setStarred(openEntry.id, openEntry.starred === 1 ? 0 : 1);
     },
     m: () => {
-      if (selectedEntry) setRead(selectedEntry.id, selectedEntry.read === 1 ? 0 : 1);
+      if (openEntry) setRead(openEntry.id, openEntry.read === 1 ? 0 : 1);
     },
   });
-
-  const showList = isDesktop || mobileView === "list";
-  const showReadingPane = isDesktop || mobileView === "reading";
 
   /** Loading and failure states for the list column, or `null` when there is
    * a list to show. */
