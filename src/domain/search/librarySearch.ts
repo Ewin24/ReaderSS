@@ -231,8 +231,20 @@ function snippetAt(
   return { before, match: source.slice(start, end), after };
 }
 
+/**
+ * A fold of the whole string at once: many times faster than `fold`, which
+ * builds a position map character by character. Only good for ruling a text
+ * OUT, which is what nearly every text in a search is. Lowercasing a whole
+ * word can end it in a final sigma where `fold` never does, so both forms are
+ * made equal here.
+ */
+function quickFold(text: string): string {
+  return text.normalize("NFD").replace(DIACRITICS, "").toLowerCase().replaceAll("ς", "σ");
+}
+
 /** Finds `query` in `source`, folded, and returns the preview around it. */
 function findMatch(source: string, foldedQuery: string): SearchSnippet | null {
+  if (!quickFold(source).includes(quickFold(foldedQuery))) return null;
   const folded = fold(source);
   const index = folded.text.indexOf(foldedQuery);
   if (index === -1) return null;

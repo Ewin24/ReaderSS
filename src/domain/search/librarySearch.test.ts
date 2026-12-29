@@ -321,3 +321,20 @@ describe("emptySearchOutcome", () => {
     expect(emptySearchOutcome("  hi  ")).toEqual({ query: "hi", results: [], totalCount: 0 });
   });
 });
+
+describe("searchCorpus — the fast rejection never hides a real match", () => {
+  it.each([
+    ["ΟΔΟΣ ΑΘΗΝΑ", "οδοσ"],
+    ["CAFÉ con leche", "cafe"],
+    ["cafe\u0301 con leche", "café"],
+    ["İstanbul", "istanbul"],
+    ["한국어 뉴스", "한국"],
+  ])("finds %s by %s", (title, query) => {
+    const outcome = searchCorpus(
+      { feeds: [{ id: "f", title, note: null }], entries: [] },
+      query,
+    );
+
+    expect(outcome.totalCount).toBe(1);
+  });
+});
