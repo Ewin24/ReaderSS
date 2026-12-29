@@ -1203,6 +1203,7 @@ describe("App — every direct child of the shell has a placement", () => {
     "app-shell__search",
     "app-shell__feed-note",
     "feed-sidebar",
+    "feed-sidebar-pane",
     "entry-list-pane",
     "reading-pane",
   ];
@@ -1353,5 +1354,174 @@ describe("App — opening a search result", () => {
     expect(
       screen.getByRole("button", { name: /^deep buried needle, .*unread/i }),
     ).toBeInTheDocument();
+  });
+});
+
+/** Behavior of the store-driven shell that only shows up across reloads. */
+describe("App — views, reloads and placement of the non-list states", () => {
+  /** A store whose reads reflect its writes, over the shared fixtures. */
+  function liveStore(initial: AppEntry[] = entries, navMode?: "paginated") {
+    let state = initial.map(toDomainEntry);
+    const store = makeLocalStore(feeds.map(toDomainFeed), []);
+    const newestFirst = (items: Entry[]) =>
+      [...items].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+    Object.assign(store, {
+      getEntry: vi.fn(async (id: string) => state.find((entry) => entry.id === id)),
+      putEntry: vi.fn(async (next: Entry) => {
+        state = state.map((entry) => (entry.id === next.id ? next : entry));
+      }),
+      listEntriesByFeed: vi.fn(async (id: string) => state.filter((e) => e.feedId === id)),
+      listEntriesByFeedPublished: vi.fn(async (id: string) =>
+        newestFirst(state.filter((entry) => entry.feedId === id)),
+      ),
+      listUnreadEntries: vi.fn(async () => newestFirst(state.filter((e) => e.read === 0))),
+      listStarredEntries: vi.fn(async () => newestFirst(state.filter((e) => e.starred === 1))),
+      countUnreadByFeed: vi.fn(async () => unreadCounts(state)),
+      getConfigValue: vi.fn(async (key: string) =>
+        key === "visual" && navMode ? { navMode } : undefined,
+      ),
+    });
+    return store;
+  }
+
+  function manyEntries(count: number): AppEntry[] {
+    return Array.from({ length: count }, (_, i) => ({
+      ...entries[0],
+      id: `e-${i + 1}`,
+      title: `Article ${i + 1}`,
+      publishedAt: new Date(Date.UTC(2026, 0, 1, 0, 0, count - i)).toISOString(),
+    }));
+  }
+
+  it("lists unread articles from every feed, and keeps the open one when it becomes read", async () => {
+    stubMatchMedia(true);
+    renderApp({}, liveStore());
+    fireEvent.click(await screen.findByRole("button", { name: /^all unread, 2 articles$/i }));
+
+    fireEvent.click(await screen.findByRole("button", { name: /^service worker gotchas/i }));
+    expect(screen.getByRole("button", { name: /^indexeddb in practice/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /mark all read/i }));
+
+    await screen.findByRole("button", { name: /^all unread, 0 articles$/i });
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: /^indexeddb in practice/i }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("heading", { name: "Service worker gotchas" })).toBeInTheDocument();
+  });
+
+  it("lists starred articles only", async () => {
+    stubMatchMedia(true);
+    renderApp({}, liveStore());
+
+    fireEvent.click(await screen.findByRole("button", { name: /^starred$/i }));
+
+    await waitFor(() =>
+      expect(document.querySelector(".entry-list-header__title")).toHaveTextContent("Starred"),
+    );
+    expect(await screen.findByRole("button", { name: /^indexeddb in practice/i })).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^service worker/i })).not.toBeInTheDocument();
+  });
+
+  it("marks every article of the feed read, not only the visible page", async () => {
+    stubMatchMedia(true);
+    const store = liveStore(manyEntries(25), "paginated");
+    renderApp({}, store);
+    await screen.findByText(/page 1 of 2/i);
+
+    fireEvent.click(screen.getByRole("button", { name: /mark all read/i }));
+
+    await screen.findByRole("button", { name: /^all unread, 0 articles$/i });
+    expect(store.putEntry).toHaveBeenCalledTimes(25);
+  });
+
+  it("stays on the current page when an article on it is opened and marked read", async () => {
+    stubMatchMedia(true);
+    renderApp({}, liveStore(manyEntries(25), "paginated"));
+    await screen.findByText(/page 1 of 2/i);
+    fireEvent.click(screen.getByRole("button", { name: /next page/i }));
+
+    fireEvent.click(await screen.findByRole("button", { name: /^article 25,/i }));
+
+    await screen.findByRole("button", { name: /^all unread, 24 articles$/i });
+    expect(screen.getByText(/page 2 of 2/i)).toBeInTheDocument();
+  });
+
+  it("keeps the same list element, and so its scroll, while a refresh reloads it", async () => {
+    stubMatchMedia(true);
+    const store = liveStore();
+    renderApp({}, store);
+    await screen.findByRole("button", { name: /^indexeddb in practice/i });
+    const list = screen.getByRole("list", { name: "Entries" });
+    const loads = vi.mocked(store.listEntriesByFeedPublished).mock.calls.length;
+    vi.mocked(feedSource.fetchFeed).mockResolvedValue({ status: "not-modified" });
+
+    fireEvent.click(screen.getByRole("button", { name: /^refresh/i }));
+
+    await waitFor(() =>
+      expect(vi.mocked(store.listEntriesByFeedPublished).mock.calls.length).toBeGreaterThan(loads),
+    );
+    await act(async () => {});
+    expect(screen.getByRole("list", { name: "Entries" })).toBe(list);
+  });
+
+  it("places the loading, empty and error states in the list's own area", async () => {
+    stubMatchMedia(true);
+    const store = liveStore([]);
+    const { container, unmount } = renderApp({}, store);
+    expect(container.querySelector(".app-shell > .entry-list-pane .entry-list--loading")).not.toBeNull();
+    await screen.findByText(/no entries yet/i);
+    expect(container.querySelector(".app-shell > .entry-list-pane .entry-list--empty")).not.toBeNull();
+    unmount();
+
+    store.listEntriesByFeedPublished = vi.fn().mockRejectedValue(new Error("disk"));
+    const failed = renderApp({}, store);
+    expect(await screen.findByText(/could not load these entries.*disk/i)).toBeInTheDocument();
+    expect(
+      failed.container.querySelector(".app-shell > .entry-list-pane .entry-list--error"),
+    ).not.toBeNull();
+  });
+
+  it("starts each article at its top", async () => {
+    stubMatchMedia(true);
+    renderApp({}, liveStore(manyEntries(2)));
+    fireEvent.click(await screen.findByRole("button", { name: /^article 1,/i }));
+    const pane = screen.getByRole("region", { name: "Reading pane" });
+    pane.scrollTop = 300;
+
+    fireEvent.click(screen.getByRole("button", { name: /^article 2,/i }));
+
+    await waitFor(() => expect(pane.scrollTop).toBe(0));
+  });
+
+  it("says so when the settings could not be saved", async () => {
+    stubMatchMedia(true);
+    const store = liveStore();
+    store.putConfigValue = vi.fn().mockRejectedValue(new Error("quota"));
+    renderApp({}, store);
+    fireEvent.click(await screen.findByRole("button", { name: /^settings$/i }));
+
+    fireEvent.click(screen.getByRole("radio", { name: /^dark$/i }));
+
+    expect(await screen.findByText(/settings could not be saved.*quota/i)).toBeInTheDocument();
+  });
+
+  it("closes the settings on Escape and on a press outside, not inside", async () => {
+    stubMatchMedia(true);
+    renderApp({}, liveStore());
+    const toggle = await screen.findByRole("button", { name: /^settings$/i });
+    const panel = document.getElementById("app-settings-panel") as HTMLElement;
+
+    fireEvent.click(toggle);
+    fireEvent.pointerDown(panel);
+    expect(panel).not.toHaveAttribute("hidden");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(panel).toHaveAttribute("hidden");
+    expect(document.activeElement).toBe(toggle);
+
+    fireEvent.click(toggle);
+    fireEvent.pointerDown(document.body);
+    expect(panel).toHaveAttribute("hidden");
   });
 });

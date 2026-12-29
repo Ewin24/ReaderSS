@@ -26,6 +26,7 @@ import { ServicesProvider } from "../providers/ServicesContext";
 import { SettingsProvider } from "../providers/SettingsProvider";
 import { SanitizerContext } from "../../ui/components/SafeHtml";
 import { describeError } from "../../domain/errors/describeError";
+import { loadVisualSettings } from "../../services/visualSettings";
 import { buildServices } from "./buildServices";
 
 /**
@@ -85,11 +86,14 @@ export function renderStartupFailure(root: HTMLElement, error: unknown): void {
 export async function bootstrapApp(root: HTMLElement): Promise<void> {
   try {
     const { services, sanitize } = await buildServices();
+    // Before the first render, so the app never paints in the default theme and
+    // then jumps to the saved one. Never rejects: a bad record means defaults.
+    const initialSettings = await loadVisualSettings(services);
 
     render(
       <ErrorBoundary>
         <ServicesProvider services={services}>
-          <SettingsProvider>
+          <SettingsProvider initialSettings={initialSettings}>
             <SanitizerContext.Provider value={sanitize}>
               <App />
             </SanitizerContext.Provider>

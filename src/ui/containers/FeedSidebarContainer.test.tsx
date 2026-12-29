@@ -266,7 +266,7 @@ describe("FeedSidebarContainer", () => {
       fireEvent.click(await screen.findByRole("button", { name: /^remove hacker news$/i }));
 
       expect(screen.getByText(/saved entries/i)).toBeInTheDocument();
-      expect(screen.getByText(/starred/i)).toBeInTheDocument();
+      expect(screen.getByText(/including any starred/i)).toBeInTheDocument();
     });
 
     it("cancelling the confirmation never calls deleteFeed and leaves the feed in the list", async () => {

@@ -30,6 +30,18 @@ describe("AddFeedForm", () => {
     expect(onSubmit).toHaveBeenCalledWith("https://example.com/feed.xml");
   });
 
+  it("clears the URL once the feed was added, and keeps it after a failure", () => {
+    const { rerender } = render(<AddFeedForm status={{ kind: "idle" }} onSubmit={vi.fn()} />);
+    const input = screen.getByRole("textbox", { name: /feed url/i }) as HTMLInputElement;
+    fireEvent.input(input, { target: { value: "https://example.com/feed.xml" } });
+
+    rerender(<AddFeedForm status={{ kind: "not-a-feed" } as AddFeedFormStatus} onSubmit={vi.fn()} />);
+    expect(input.value).toBe("https://example.com/feed.xml");
+
+    rerender(<AddFeedForm status={{ kind: "subscribed" } as AddFeedFormStatus} onSubmit={vi.fn()} />);
+    expect(input.value).toBe("");
+  });
+
   it("disables the input and submit button, and shows an in-progress label, while submitting", () => {
     render(<AddFeedForm status={{ kind: "submitting" }} onSubmit={vi.fn()} />);
 

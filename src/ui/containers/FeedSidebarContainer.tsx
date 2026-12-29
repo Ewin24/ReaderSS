@@ -191,7 +191,9 @@ export function FeedSidebarContainer({
   }
 
   return (
-    <>
+    // One placed container: a bare Fragment would make the error messages direct
+    // children of the shell's grid, with no area of their own.
+    <div class="feed-sidebar-pane">
       {moveErrorMessage && (
         <p class="feed-sidebar__move-error" role="alert">
           Could not change this feed's collection. {moveErrorMessage}
@@ -208,7 +210,8 @@ export function FeedSidebarContainer({
         onSelectFeed={onSelectFeed}
         onRemoveFeed={handleRemoveFeed}
         onMoveFeed={handleMoveFeed}
+        showViews
       />
-    </>
+    </div>
   );
 }

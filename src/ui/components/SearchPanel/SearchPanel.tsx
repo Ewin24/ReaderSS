@@ -159,7 +159,7 @@ export function SearchPanel({
           onInput={(event) => onQueryChange((event.currentTarget as HTMLInputElement).value)}
         />
         {query.length > 0 && (
-          <button type="button" class="search-panel__clear" onClick={onClear}>
+          <button type="button" class="btn search-panel__clear" onClick={onClear}>
             Clear
           </button>
         )}

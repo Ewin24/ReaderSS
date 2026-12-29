@@ -1,4 +1,4 @@
-import { useRef } from "preact/hooks";
+import { useEffect, useRef } from "preact/hooks";
 
 /**
  * Presentational form for subscribing to a feed by URL. Props in, callback
@@ -77,6 +77,11 @@ export function AddFeedForm({ status, onSubmit }: AddFeedFormProps) {
   const submitting = status.kind === "submitting";
   const statusMessage = describeStatus(status);
 
+  // Ready for the next one. Any failure keeps the text, so it can be fixed.
+  useEffect(() => {
+    if (status.kind === "subscribed" && inputRef.current) inputRef.current.value = "";
+  }, [status]);
+
   function handleSubmit(event: Event) {
     event.preventDefault();
     const url = inputRef.current?.value.trim() ?? "";
@@ -107,7 +112,7 @@ export function AddFeedForm({ status, onSubmit }: AddFeedFormProps) {
         disabled={submitting}
         required
       />
-      <button type="submit" class="add-feed-form__submit" disabled={submitting}>
+      <button type="submit" class="btn add-feed-form__submit" disabled={submitting}>
         {submitting ? "Adding…" : "Add feed"}
       </button>
       {statusMessage && (

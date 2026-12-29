@@ -1,5 +1,7 @@
 import { useState } from "preact/hooks";
 import { collectionNames, groupFeedsByFolder } from "../../../domain/feeds/feedGrouping";
+import { STARRED_VIEW, UNREAD_VIEW, VIEW_LABELS } from "../../../domain/feeds/libraryViews";
+import { Icon } from "../Icon";
 
 export interface FeedSidebarItem {
   id: string;
@@ -37,6 +39,9 @@ export interface FeedSidebarProps {
    * livelier and works for fewer people.
    */
   onMoveFeed?: (feedId: string, folder: string | null) => void;
+  /** Shows the library-wide views (all unread, starred) above the feeds. They
+   * are selected through `onSelectFeed`, like a feed. */
+  showViews?: boolean;
 }
 
 /** Sentinel `value`s for the two picker options that are not a collection name. */
@@ -45,11 +50,6 @@ const NEW_COLLECTION = "__new__";
 
 /** Heading shown over feeds that are in no collection. */
 export const UNGROUPED_LABEL = "No collection";
-
-/** A stable DOM id per collection, for the heading's `aria-controls`. */
-function listIdFor(label: string): string {
-  return `feed-collection-${label.replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase()}`;
-}
 
 interface MoveFormProps {
   feed: FeedSidebarItem;
@@ -109,10 +109,10 @@ function MoveForm({ feed, collections, onCancel, onMove }: MoveFormProps) {
       )}
 
       <span class="feed-sidebar__move-actions">
-        <button type="submit" class="feed-sidebar__move-save">
+        <button type="submit" class="btn feed-sidebar__move-save">
           Save
         </button>
-        <button type="button" class="feed-sidebar__move-cancel" onClick={onCancel}>
+        <button type="button" class="btn feed-sidebar__move-cancel" onClick={onCancel}>
           Cancel
         </button>
       </span>
@@ -126,6 +126,7 @@ export function FeedSidebar({
   onSelectFeed,
   onRemoveFeed,
   onMoveFeed,
+  showViews = false,
 }: FeedSidebarProps) {
   const [confirmingFeedId, setConfirmingFeedId] = useState<string | null>(null);
   const [movingFeedId, setMovingFeedId] = useState<string | null>(null);
@@ -159,7 +160,7 @@ export function FeedSidebar({
 
   function renderFeed(feed: FeedSidebarItem) {
     return (
-      <li key={feed.id}>
+      <li key={feed.id} class="feed-sidebar__row">
         <button
           type="button"
           class="feed-sidebar__item"
@@ -199,7 +200,7 @@ export function FeedSidebar({
                 setMovingFeedId(feed.id);
               }}
             >
-              <span aria-hidden="true">🗂</span>
+              <Icon name="folder" />
             </button>
           ))}
 
@@ -212,7 +213,7 @@ export function FeedSidebar({
               </span>
               <button
                 type="button"
-                class="feed-sidebar__confirm-remove-yes"
+                class="btn feed-sidebar__confirm-remove-yes"
                 onClick={() => {
                   setConfirmingFeedId(null);
                   onRemoveFeed(feed.id);
@@ -222,7 +223,7 @@ export function FeedSidebar({
               </button>
               <button
                 type="button"
-                class="feed-sidebar__confirm-remove-cancel"
+                class="btn feed-sidebar__confirm-remove-cancel"
                 onClick={() => setConfirmingFeedId(null)}
               >
                 Cancel
@@ -239,21 +240,55 @@ export function FeedSidebar({
                 setConfirmingFeedId(feed.id);
               }}
             >
-              <span aria-hidden="true">🗑</span>
+              <Icon name="trash" />
             </button>
           ))}
       </li>
     );
   }
 
+  function renderView(id: string, count?: number) {
+    const label = VIEW_LABELS[id];
+    return (
+      <li class="feed-sidebar__row">
+        <button
+          type="button"
+          class="feed-sidebar__item"
+          aria-current={id === selectedFeedId ? "true" : undefined}
+          aria-label={count === undefined ? label : `${label}, ${count} articles`}
+          onClick={() => onSelectFeed(id)}
+        >
+          <span class="feed-sidebar__item-title" aria-hidden="true">
+            {label}
+          </span>
+          {count !== undefined && count > 0 && (
+            <span class="feed-sidebar__item-count" aria-hidden="true">
+              {count}
+            </span>
+          )}
+        </button>
+      </li>
+    );
+  }
+
   return (
     <nav class="feed-sidebar" aria-label="Feeds">
+      {showViews && feeds.length > 0 && (
+        <ul class="feed-sidebar__list feed-sidebar__views" aria-label="Views">
+          {renderView(
+            UNREAD_VIEW,
+            feeds.reduce((total, feed) => total + feed.unreadCount, 0),
+          )}
+          {renderView(STARRED_VIEW)}
+        </ul>
+      )}
       {feeds.length === 0 ? (
         <p class="empty-state">No feeds yet. Add a feed to get started.</p>
       ) : (
-        groups.map((group) => {
+        groups.map((group, index) => {
           const label = group.folder ?? UNGROUPED_LABEL;
-          const listId = listIdFor(label);
+          // By position: names in other scripts would all collapse to one id.
+          const listId = `feed-collection-${index}`;
           // A flat list has no headings, so it has nothing to collapse with:
           // it can never be hidden behind a control that is not rendered.
           const isCollapsed = showHeadings && collapsed.has(label);
@@ -281,7 +316,7 @@ export function FeedSidebar({
                     onClick={() => toggleCollapsed(label)}
                   >
                     <span class="feed-sidebar__group-caret" aria-hidden="true">
-                      {isCollapsed ? "▸" : "▾"}
+                      ▸
                     </span>
                     <span class="feed-sidebar__group-name" aria-hidden="true">
                       {label}

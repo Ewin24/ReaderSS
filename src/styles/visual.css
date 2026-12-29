@@ -43,7 +43,13 @@
   /* Plain action buttons (raw-HTML look; the skins restyle them). */
   --color-control-bg: #efefef;
   --color-control-text: #000000;
-  --color-star: #f59e0b;
+  /* Dark enough to read on white; the dark themes lift it. */
+  --color-star: #b45309;
+  /* The selected feed and article. */
+  --color-selected-bg: var(--color-text);
+  --color-selected-text: var(--color-bg);
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.18);
+  --transition: 150ms ease;
   /* Row hover tint. Derived from the accent on <html>, so every theme and
    * light/dark variant gets its own without redefining it. */
   --color-hover: color-mix(in srgb, var(--color-accent) 8%, transparent);
@@ -73,6 +79,17 @@ html[data-theme="dark"] {
   --color-border: #777777;
   --color-control-bg: #2a2a2a;
   --color-control-text: #ffffff;
+  --color-star: #f59e0b;
+}
+
+/* Before the app has applied the saved theme: follow the system, so a dark
+ * system never gets a white flash while the page starts. */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    color-scheme: dark;
+    --color-bg: #121212;
+    --color-text: #f0f0f0;
+  }
 }
 
 /* ============================================================================
@@ -84,6 +101,8 @@ html[data-visual="classic"] {
   --color-text: #000000;
   --color-text-muted: #444444;
   --color-accent: #0a246a;
+  --color-selected-bg: #0a246a;
+  --color-selected-text: #ffffff;
   --color-border: #7f9db9;
   --font-family: Tahoma, "Segoe UI", -apple-system, system-ui, sans-serif;
   --radius: 3px;
@@ -93,8 +112,11 @@ html[data-visual="classic"][data-theme="dark"] {
   --color-bg: #202225;
   --color-surface: #2f3136;
   --color-text: #f2f2f2;
-  --color-text-muted: #96989d;
-  --color-accent: #5865f2;
+  --color-text-muted: #a9abb0;
+  /* Light enough to read as link text on the surface; the selection keeps the
+   * saturated blue behind white text. */
+  --color-accent: #a3adff;
+  --color-selected-bg: #4752c4;
   --color-border: #4f545c;
 }
 
@@ -107,6 +129,10 @@ html[data-visual="clean"] {
   --color-text: #1a1915;
   --color-text-muted: #6e6b63;
   --color-accent: #0f766e;
+  --color-selected-bg: var(--color-accent);
+  --color-selected-text: var(--color-bg);
+  --color-control-bg: #ffffff;
+  --color-control-text: var(--color-text);
   --color-border: #e6e3db;
   --font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --radius: 6px;
@@ -118,6 +144,7 @@ html[data-visual="clean"][data-theme="dark"] {
   --color-text: #f3f3f0;
   --color-text-muted: #95989e;
   --color-accent: #2dd4bf;
+  --color-control-bg: #1f2225;
   --color-border: #26292d;
 }
 

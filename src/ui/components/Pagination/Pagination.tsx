@@ -15,11 +15,18 @@ export function Pagination({ label, page, pageCount, onPrevPage, onNextPage }: P
       <span class="pagination__page">
         Page {page} of {pageCount}
       </span>
-      <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={onPrevPage}>
+      <button
+        type="button"
+        class="btn"
+        aria-label="Previous page"
+        disabled={page <= 1}
+        onClick={onPrevPage}
+      >
         Prev
       </button>
       <button
         type="button"
+        class="btn"
         aria-label="Next page"
         disabled={page >= pageCount}
         onClick={onNextPage}

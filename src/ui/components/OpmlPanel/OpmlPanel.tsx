@@ -186,14 +186,14 @@ export function OpmlPanel({
         </label>
 
         {busy && onCancelImport && (
-          <button type="button" class="opml-panel__cancel" onClick={onCancelImport}>
+          <button type="button" class="btn opml-panel__cancel" onClick={onCancelImport}>
             Cancel import
           </button>
         )}
 
         <button
           type="button"
-          class="opml-panel__export"
+          class="btn opml-panel__export"
           disabled={busy || exportState.kind === "exporting"}
           onClick={onExport}
         >

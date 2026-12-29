@@ -44,7 +44,7 @@ export function EntryListItem({
 
   return (
     <li
-      class={`entry-list-item${selected ? " entry-list-item--selected" : ""}`}
+      class={`entry-list-item entry-list-item--${readLabel}${selected ? " entry-list-item--selected" : ""}`}
     >
       <button
         type="button"
@@ -57,14 +57,9 @@ export function EntryListItem({
           {entry.title}
         </span>
         <span class="entry-list-item__meta" aria-hidden="true">
-          <span>{entry.feedTitle}</span>
+          <span class="entry-list-item__feed">{entry.feedTitle}</span>
           <time dateTime={entry.publishedAt}>{publishedLabel}</time>
         </span>
-        {entry.starred === 1 && (
-          <span class="entry-list-item__star" aria-hidden="true">
-            ★
-          </span>
-        )}
       </button>
       {/* Siblings of the select button, not nested inside it -- a <button>
           cannot legally contain another interactive control. */}
