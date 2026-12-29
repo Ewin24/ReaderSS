@@ -1,0 +1,644 @@
+[
+  {
+    "name": "Technology",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Ars Technica",
+        "url": "https://feeds.arstechnica.com/arstechnica/index"
+      },
+      {
+        "title": "The Verge",
+        "url": "https://www.theverge.com/rss/index.xml"
+      },
+      {
+        "title": "Hacker News",
+        "url": "https://news.ycombinator.com/rss"
+      },
+      {
+        "title": "TechCrunch",
+        "url": "https://techcrunch.com/feed/"
+      },
+      {
+        "title": "Engadget",
+        "url": "https://www.engadget.com/rss.xml"
+      },
+      {
+        "title": "CNET News",
+        "url": "https://www.cnet.com/rss/news/"
+      },
+      {
+        "title": "Lifehacker",
+        "url": "https://lifehacker.com/rss"
+      },
+      {
+        "title": "The Next Web",
+        "url": "https://thenextweb.com/feed/"
+      },
+      {
+        "title": "Stratechery",
+        "url": "https://stratechery.com/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Programming",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Martin Fowler",
+        "url": "https://martinfowler.com/feed.atom"
+      },
+      {
+        "title": "Coding Horror",
+        "url": "https://feeds.feedburner.com/codinghorror"
+      },
+      {
+        "title": "InfoQ",
+        "url": "https://feed.infoq.com"
+      },
+      {
+        "title": "Engineering at Meta",
+        "url": "https://engineering.fb.com/feed/"
+      },
+      {
+        "title": "Engineering at Slack",
+        "url": "https://slack.engineering/feed"
+      },
+      {
+        "title": "GitHub Blog",
+        "url": "https://github.blog/feed/"
+      },
+      {
+        "title": "CSS-Tricks",
+        "url": "https://css-tricks.com/feed/"
+      },
+      {
+        "title": "Simon Willison",
+        "url": "https://simonwillison.net/atom/everything/"
+      }
+    ]
+  },
+  {
+    "name": "Design",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Smashing Magazine",
+        "url": "https://www.smashingmagazine.com/feed"
+      },
+      {
+        "title": "Nielsen Norman Group",
+        "url": "https://www.nngroup.com/feed/rss/"
+      },
+      {
+        "title": "UX Collective",
+        "url": "https://uxdesign.cc/feed"
+      },
+      {
+        "title": "UX Movement",
+        "url": "https://uxmovement.com/feed/"
+      },
+      {
+        "title": "Dezeen Architecture",
+        "url": "https://www.dezeen.com/architecture/feed/"
+      },
+      {
+        "title": "Design Milk",
+        "url": "https://design-milk.com/category/architecture/feed/"
+      },
+      {
+        "title": "ArchDaily",
+        "url": "https://feeds.feedburner.com/Archdaily"
+      },
+      {
+        "title": "Designboom",
+        "url": "https://www.designboom.com/architecture/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Security",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Schneier on Security",
+        "url": "https://www.schneier.com/feed/atom/"
+      },
+      {
+        "title": "The Hacker News",
+        "url": "https://feeds.feedburner.com/TheHackersNews"
+      },
+      {
+        "title": "Security Affairs",
+        "url": "https://securityaffairs.com/feed"
+      },
+      {
+        "title": "BleepingComputer",
+        "url": "https://www.bleepingcomputer.com/feed/"
+      },
+      {
+        "title": "TechCrunch Cybersecurity",
+        "url": "https://techcrunch.com/tag/cybersecurity/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Science",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "BBC Science & Environment",
+        "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"
+      },
+      {
+        "title": "ScienceDaily",
+        "url": "https://www.sciencedaily.com/rss/all.xml"
+      },
+      {
+        "title": "Phys.org",
+        "url": "https://phys.org/rss-feed/"
+      },
+      {
+        "title": "Quanta Magazine",
+        "url": "https://www.quantamagazine.org/feed/"
+      },
+      {
+        "title": "Popular Science",
+        "url": "https://www.popsci.com/arcio/rss/"
+      },
+      {
+        "title": "FlowingData",
+        "url": "https://flowingdata.com/feed"
+      },
+      {
+        "title": "Wired Science",
+        "url": "https://www.wired.com/feed/category/science/latest/rss"
+      },
+      {
+        "title": "NYT Science",
+        "url": "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml"
+      }
+    ]
+  },
+  {
+    "name": "Space",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "NASA",
+        "url": "https://www.nasa.gov/rss/dyn/breaking_news.rss"
+      },
+      {
+        "title": "Space.com",
+        "url": "https://www.space.com/feeds/all"
+      },
+      {
+        "title": "New Scientist Space",
+        "url": "https://www.newscientist.com/subject/space/feed/"
+      },
+      {
+        "title": "The Guardian Space",
+        "url": "https://www.theguardian.com/science/space/rss"
+      },
+      {
+        "title": "Universe Today",
+        "url": "https://www.universetoday.com/feed/"
+      }
+    ]
+  },
+  {
+    "name": "World news",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "BBC World",
+        "url": "https://feeds.bbci.co.uk/news/world/rss.xml"
+      },
+      {
+        "title": "The Guardian World",
+        "url": "https://www.theguardian.com/world/rss"
+      },
+      {
+        "title": "NYT World",
+        "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+      },
+      {
+        "title": "Al Jazeera",
+        "url": "https://www.aljazeera.com/xml/rss/all.xml"
+      },
+      {
+        "title": "DW English",
+        "url": "https://rss.dw.com/xml/rss-en-all"
+      },
+      {
+        "title": "France 24",
+        "url": "https://www.france24.com/en/rss"
+      },
+      {
+        "title": "NPR News",
+        "url": "https://feeds.npr.org/1001/rss.xml"
+      }
+    ]
+  },
+  {
+    "name": "Business",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "CNBC Top News",
+        "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html"
+      },
+      {
+        "title": "Fortune",
+        "url": "https://fortune.com/feed"
+      },
+      {
+        "title": "Forbes Business",
+        "url": "https://www.forbes.com/business/feed/"
+      },
+      {
+        "title": "Inc.",
+        "url": "https://www.inc.com/rss/"
+      },
+      {
+        "title": "Product Hunt",
+        "url": "https://www.producthunt.com/feed"
+      },
+      {
+        "title": "Steve Blank",
+        "url": "https://steveblank.com/feed/"
+      },
+      {
+        "title": "Tim Ferriss",
+        "url": "https://tim.blog/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Environment",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "The Guardian Environment",
+        "url": "https://www.theguardian.com/us/environment/rss"
+      },
+      {
+        "title": "NPR Environment",
+        "url": "https://feeds.npr.org/1025/rss.xml"
+      },
+      {
+        "title": "NYT Climate",
+        "url": "https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml"
+      },
+      {
+        "title": "Mongabay",
+        "url": "https://news.mongabay.com/feed/"
+      },
+      {
+        "title": "Good Good Good",
+        "url": "https://www.goodgoodgood.co/articles/rss.xml"
+      }
+    ]
+  },
+  {
+    "name": "Gaming",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Eurogamer",
+        "url": "https://www.eurogamer.net/?format=rss"
+      },
+      {
+        "title": "Rock Paper Shotgun",
+        "url": "https://www.rockpapershotgun.com/feed"
+      },
+      {
+        "title": "Polygon",
+        "url": "https://www.polygon.com/rss/index.xml"
+      },
+      {
+        "title": "GameSpot",
+        "url": "https://www.gamespot.com/feeds/mashup/"
+      },
+      {
+        "title": "IGN",
+        "url": "https://feeds.ign.com/ign/all"
+      },
+      {
+        "title": "PlayStation Blog",
+        "url": "https://feeds.feedburner.com/psblog"
+      },
+      {
+        "title": "Indie Games Plus",
+        "url": "https://indiegamesplus.com/feed"
+      }
+    ]
+  },
+  {
+    "name": "Film & TV",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "IndieWire",
+        "url": "https://www.indiewire.com/feed"
+      },
+      {
+        "title": "Variety",
+        "url": "https://variety.com/feed/"
+      },
+      {
+        "title": "Deadline",
+        "url": "https://deadline.com/feed/"
+      },
+      {
+        "title": "/Film",
+        "url": "https://feeds2.feedburner.com/slashfilm"
+      },
+      {
+        "title": "FirstShowing",
+        "url": "https://www.firstshowing.net/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Music & books",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Pitchfork News",
+        "url": "https://pitchfork.com/rss/news"
+      },
+      {
+        "title": "Consequence",
+        "url": "https://consequence.net/feed/"
+      },
+      {
+        "title": "Music Business Worldwide",
+        "url": "https://www.musicbusinessworldwide.com/feed/"
+      },
+      {
+        "title": "Book Riot",
+        "url": "https://bookriot.com/feed/"
+      },
+      {
+        "title": "A Year of Reading the World",
+        "url": "https://ayearofreadingtheworld.com/feed/"
+      },
+      {
+        "title": "Literary Hub",
+        "url": "https://lithub.com/feed/"
+      },
+      {
+        "title": "The Marginalian",
+        "url": "https://www.themarginalian.org/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Photography",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "PetaPixel",
+        "url": "https://petapixel.com/feed/"
+      },
+      {
+        "title": "Digital Photography School",
+        "url": "https://feeds.feedburner.com/DigitalPhotographySchool"
+      },
+      {
+        "title": "Light Stalking",
+        "url": "https://www.lightstalking.com/feed/"
+      },
+      {
+        "title": "500px ISO",
+        "url": "https://iso.500px.com/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Food",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Smitten Kitchen",
+        "url": "https://feeds.feedburner.com/smittenkitchen"
+      },
+      {
+        "title": "Love and Lemons",
+        "url": "https://www.loveandlemons.com/feed/"
+      },
+      {
+        "title": "David Lebovitz",
+        "url": "https://www.davidlebovitz.com/feed/"
+      },
+      {
+        "title": "The Kitchn",
+        "url": "https://www.thekitchn.com/main.rss"
+      },
+      {
+        "title": "How Sweet Eats",
+        "url": "https://www.howsweeteats.com/feed/"
+      },
+      {
+        "title": "Love and Olive Oil",
+        "url": "https://www.loveandoliveoil.com/feed"
+      }
+    ]
+  },
+  {
+    "name": "Travel",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Nomadic Matt",
+        "url": "https://www.nomadicmatt.com/travel-blog/feed/"
+      },
+      {
+        "title": "The Guardian Travel",
+        "url": "https://www.theguardian.com/uk/travel/rss"
+      },
+      {
+        "title": "NYT Travel",
+        "url": "https://rss.nytimes.com/services/xml/rss/nyt/Travel.xml"
+      },
+      {
+        "title": "Adventure.com",
+        "url": "https://adventure.com/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Making & DIY",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Hackaday",
+        "url": "https://hackaday.com/blog/feed/"
+      },
+      {
+        "title": "How-To Geek",
+        "url": "https://www.howtogeek.com/feed/"
+      },
+      {
+        "title": "IKEA Hackers",
+        "url": "https://www.ikeahackers.net/feed"
+      },
+      {
+        "title": "A Beautiful Mess",
+        "url": "https://abeautifulmess.com/feed"
+      },
+      {
+        "title": "Make:",
+        "url": "https://makezine.com/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Noticias",
+    "lang": "es",
+    "feeds": [
+      {
+        "title": "BBC Mundo",
+        "url": "https://feeds.bbci.co.uk/mundo/rss.xml"
+      },
+      {
+        "title": "DW Español",
+        "url": "https://rss.dw.com/xml/rss-sp-all"
+      },
+      {
+        "title": "France 24 Español",
+        "url": "https://www.france24.com/es/rss"
+      },
+      {
+        "title": "Noticias ONU",
+        "url": "https://news.un.org/feed/subscribe/es/news/all/rss.xml"
+      },
+      {
+        "title": "elDiario.es",
+        "url": "https://www.eldiario.es/rss/"
+      },
+      {
+        "title": "Infobae",
+        "url": "https://www.infobae.com/arc/outboundfeeds/rss/"
+      },
+      {
+        "title": "El Tiempo Colombia",
+        "url": "https://www.eltiempo.com/rss/colombia.xml"
+      },
+      {
+        "title": "Semana",
+        "url": "https://www.semana.com/arc/outboundfeeds/rss/?outputType=xml"
+      },
+      {
+        "title": "La Silla Vacía",
+        "url": "https://www.lasillavacia.com/feed/"
+      },
+      {
+        "title": "Cerosetenta",
+        "url": "https://cerosetenta.uniandes.edu.co/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Tecnología y ciencia",
+    "lang": "es",
+    "feeds": [
+      {
+        "title": "Xataka",
+        "url": "https://www.xataka.com/feedburner.xml"
+      },
+      {
+        "title": "Xataka México",
+        "url": "https://www.xataka.com.mx/feedburner.xml"
+      },
+      {
+        "title": "Genbeta",
+        "url": "https://www.genbeta.com/feedburner.xml"
+      },
+      {
+        "title": "Hipertextual",
+        "url": "https://hipertextual.com/feed"
+      },
+      {
+        "title": "Microsiervos",
+        "url": "https://www.microsiervos.com/index.xml"
+      },
+      {
+        "title": "ENTER.CO",
+        "url": "https://www.enter.co/feed/"
+      },
+      {
+        "title": "WIRED en Español",
+        "url": "https://es.wired.com/feed/rss"
+      },
+      {
+        "title": "Naukas",
+        "url": "https://naukas.com/feed/"
+      },
+      {
+        "title": "Eureka",
+        "url": "https://danielmarin.naukas.com/feed/"
+      },
+      {
+        "title": "Cuaderno de Cultura Científica",
+        "url": "https://culturacientifica.com/feed/"
+      },
+      {
+        "title": "Muy Interesante",
+        "url": "https://www.muyinteresante.com/feed/"
+      },
+      {
+        "title": "National Geographic España",
+        "url": "https://www.nationalgeographic.com.es/feeds/rss"
+      }
+    ]
+  },
+  {
+    "name": "Cultura y ocio",
+    "lang": "es",
+    "feeds": [
+      {
+        "title": "Jot Down",
+        "url": "https://www.jotdown.es/feed/"
+      },
+      {
+        "title": "Letras Libres",
+        "url": "https://letraslibres.com/feed/"
+      },
+      {
+        "title": "The Conversation",
+        "url": "https://theconversation.com/es/articles.atom"
+      },
+      {
+        "title": "Espinof",
+        "url": "https://www.espinof.com/feedburner.xml"
+      },
+      {
+        "title": "3DJuegos",
+        "url": "https://www.3djuegos.com/index.xml"
+      },
+      {
+        "title": "Vida Extra",
+        "url": "https://www.vidaextra.com/feedburner.xml"
+      },
+      {
+        "title": "Directo al Paladar",
+        "url": "https://www.directoalpaladar.com/feedburner.xml"
+      },
+      {
+        "title": "Vitónica",
+        "url": "https://www.vitonica.com/feedburner.xml"
+      },
+      {
+        "title": "Motorpasión",
+        "url": "https://www.motorpasion.com/feedburner.xml"
+      },
+      {
+        "title": "Marca",
+        "url": "https://www.marca.com/rss/portada.xml"
+      }
+    ]
+  }
+]

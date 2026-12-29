@@ -29,6 +29,15 @@ import { describeError } from "../../domain/errors/describeError";
 import { loadVisualSettings } from "../../services/visualSettings";
 import { buildServices } from "./buildServices";
 
+/** The topic in `/app/#explore=Space`, a link from the landing page. Used up, so
+ * a reload does not open Explore again. */
+export function takeExploreTopic(): string | undefined {
+  if (!location.hash.startsWith("#explore=")) return undefined;
+  const topic = new URLSearchParams(location.hash.slice(1)).get("explore") ?? undefined;
+  history.replaceState(null, "", location.pathname);
+  return topic;
+}
+
 /**
  * Renders a startup-failure fallback directly into `root`, replacing
  * whatever it currently contains. Built with `createElement`/`textContent`
@@ -90,12 +99,14 @@ export async function bootstrapApp(root: HTMLElement): Promise<void> {
     // then jumps to the saved one. Never rejects: a bad record means defaults.
     const initialSettings = await loadVisualSettings(services);
 
+    const exploreTopic = takeExploreTopic();
+
     render(
       <ErrorBoundary>
         <ServicesProvider services={services}>
           <SettingsProvider initialSettings={initialSettings}>
             <SanitizerContext.Provider value={sanitize}>
-              <App autoRefresh />
+              <App autoRefresh exploreTopic={exploreTopic} />
             </SanitizerContext.Provider>
           </SettingsProvider>
         </ServicesProvider>

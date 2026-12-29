@@ -292,4 +292,14 @@ describe("RefreshContainer — refreshing on its own", () => {
       </ServicesProvider>,
     );
   }
+
+  it("catches up when the connection comes back", async () => {
+    const onLine = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const { fetchFeed } = renderAuto([stale]);
+    onLine.mockReturnValue(true);
+    window.dispatchEvent(new Event("online"));
+
+    await waitFor(() => expect(fetchFeed).toHaveBeenCalledTimes(1));
+    onLine.mockRestore();
+  });
 });

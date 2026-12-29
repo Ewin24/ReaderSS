@@ -5,13 +5,171 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="description" content="A lightweight, offline-capable RSS reader" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
-    <title>ReaderSS</title>
+    <meta
+      name="description"
+      content="ReaderSS puts new articles from the sites you follow in one list, newest first. Free, no account, works offline."
+    />
+    <meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10131a" media="(prefers-color-scheme: dark)" />
+    <title>ReaderSS: the web you follow, in one quiet list</title>
+    <script src="/enter.js"></script>
+    <link rel="stylesheet" href="/src/landing/landing.css" />
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <header class="top">
+      <a class="brand" href="/#about">
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+        ReaderSS
+      </a>
+      <a class="top__link" href="/app/">Open the reader</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero__text">
+          <h1>The web you follow, in one quiet list.</h1>
+          <p class="lead">
+            ReaderSS gathers new articles from the sites you choose and shows them newest first. No
+            account, no ads, nobody deciding what you see.
+          </p>
+          <p class="hero__actions">
+            <a class="cta" href="/app/">Open the reader</a>
+            <button type="button" class="quiet js-only" data-noise aria-pressed="false">
+              Bring back the noise
+            </button>
+          </p>
+        </div>
+
+        <div class="demo" role="group" aria-label="Try the reader with sample articles">
+          <ul class="demo__list">
+            <li>
+              <button type="button" class="demo__row" aria-current="true">
+                <span class="demo__title">Saturn is easy to find this week</span>
+                <span class="demo__site">Night Sky Weekly</span>
+              </button>
+              <p class="demo__body">
+                Look south an hour after sunset. The bright point that does not twinkle is the
+                planet; any small telescope will show the rings.
+              </p>
+            </li>
+            <li>
+              <button type="button" class="demo__row">
+                <span class="demo__title">Bread that forgives you</span>
+                <span class="demo__site">Small Kitchen</span>
+              </button>
+              <p class="demo__body">
+                Four ingredients, one bowl and no kneading. If you forget it in the fridge for two
+                days, it only gets better.
+              </p>
+            </li>
+            <li>
+              <button type="button" class="demo__row">
+                <span class="demo__title">The bug was a time zone</span>
+                <span class="demo__site">Rubber Duck Log</span>
+              </button>
+              <p class="demo__body">
+                It failed every night at seven and nowhere else. We looked at the network, the disk
+                and the moon before we looked at the clock.
+              </p>
+            </li>
+            <li>
+              <button type="button" class="demo__row">
+                <span class="demo__title">Across the Andes by slow train</span>
+                <span class="demo__site">Window Seat</span>
+              </button>
+              <p class="demo__body">
+                Eleven hours for a trip the bus does in six. Nobody on board was in a hurry, and
+                that was the point.
+              </p>
+            </li>
+            <li>
+              <button type="button" class="demo__row">
+                <span class="demo__title">What crows remember</span>
+                <span class="demo__site">Field Notes</span>
+              </button>
+              <p class="demo__body">
+                They recognise faces for years and tell their young about them. Be polite to your
+                local crows.
+              </p>
+            </li>
+          </ul>
+          <article class="demo__pane js-only" aria-live="polite">
+            <h2 data-title></h2>
+            <p class="demo__byline" data-site></p>
+            <p data-body></p>
+          </article>
+          <div class="demo__keys js-only" role="group" aria-label="Keyboard shortcuts">
+            <button type="button" data-key="j"><kbd>J</kbd> Next</button>
+            <button type="button" data-key="k"><kbd>K</kbd> Previous</button>
+            <button type="button" data-key="s"><kbd>S</kbd> Star</button>
+            <button type="button" data-key="m"><kbd>M</kbd> Read</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="points" aria-label="What it does">
+        <article class="point" data-reveal>
+          <div class="scene scene--add" aria-hidden="true">
+            <span class="scene__box"><span class="scene__typed">example.com</span></span>
+            <span class="scene__found">Feed found</span>
+          </div>
+          <h2>Follow a site by typing its address</h2>
+          <p>
+            ReaderSS looks for the site’s feed and subscribes you. Coming from another reader? Bring
+            your list with an OPML file.
+          </p>
+        </article>
+        <article class="point" data-reveal>
+          <div class="scene scene--offline" aria-hidden="true">
+            <svg class="scene__signal" viewBox="0 0 48 32">
+              <path d="M4 12a28 28 0 0 1 40 0" />
+              <path d="M11 19a18 18 0 0 1 26 0" />
+              <path d="M18 26a8 8 0 0 1 12 0" />
+            </svg>
+            <span class="scene__lines"><i></i><i></i><i></i></span>
+          </div>
+          <h2>Keep reading without a connection</h2>
+          <p>
+            The text of every article is saved as it arrives, so it opens on the plane too. New ones
+            come in when you are back online.
+          </p>
+        </article>
+        <article class="point" data-reveal>
+          <div class="scene scene--yours" aria-hidden="true">
+            <span class="scene__device"><b></b><b></b><b></b></span>
+          </div>
+          <h2>Your library stays with you</h2>
+          <p>
+            Feeds, notes and stars live in this browser, not on a server. Save a backup file
+            whenever you want and restore it anywhere.
+          </p>
+        </article>
+      </section>
+
+      <section class="topics" data-reveal>
+        <h2>Nothing to follow yet? Start with a topic.</h2>
+        <ul>
+          <li><a href="/app/#explore=Technology">Technology</a></li>
+          <li><a href="/app/#explore=Science">Science</a></li>
+          <li><a href="/app/#explore=World%20news">World news</a></li>
+          <li><a href="/app/#explore=Design">Design</a></li>
+          <li><a href="/app/#explore=Space">Space</a></li>
+          <li><a href="/app/#explore=Food">Food</a></li>
+          <li><a href="/app/#explore=Gaming">Gaming</a></li>
+          <li><a href="/app/#explore=Photography">Photography</a></li>
+          <li lang="es"><a href="/app/#explore=Noticias">Noticias en español</a></li>
+        </ul>
+      </section>
+
+      <section class="last" data-reveal>
+        <h2>Your list is empty and ready.</h2>
+        <a class="cta" href="/app/">Open the reader</a>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Free and open source. <a href="https://github.com/Ewin24/ReaderSS">Code on GitHub</a></p>
+    </footer>
+    <script type="module" src="/src/landing/main.ts"></script>
   </body>
 </html>

@@ -20,4 +20,11 @@ if (!rootElement) {
   throw new Error("Root element #app not found");
 }
 
+try {
+  // The landing page sends whoever has this straight here (public/enter.js).
+  localStorage.setItem("readerss:entered", "1");
+} catch {
+  // Storage blocked: the landing page shows again next time.
+}
+
 void bootstrapApp(rootElement);

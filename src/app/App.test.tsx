@@ -1,11 +1,14 @@
 import { feedsmithOpmlCodec } from "../adapters/opml/feedsmithOpmlCodec";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within, act } from "@testing-library/preact";
+import { feedParser as realFeedParser } from "../adapters/feed/feedParser";
+import { createIdbLocalStore } from "../adapters/store/idbLocalStore";
+import { openReaderSSDatabase } from "../adapters/store/schema";
 import { App } from "./App";
 import type { AppEntry, AppFeed } from "./types";
 import type { ClockPort } from "../ports/ClockPort";
 import type { FeedParserPort } from "../ports/FeedParserPort";
-import type { FeedSourcePort } from "../ports/FeedSourcePort";
+import type { FeedFetchResult, FeedSourcePort } from "../ports/FeedSourcePort";
 import type { LocalStorePort } from "../ports/LocalStorePort";
 import { createEntry, type Entry } from "../domain/models/Entry";
 import { createFeed, type Feed } from "../domain/models/Feed";
@@ -1650,5 +1653,112 @@ describe("App — views, reloads and placement of the non-list states", () => {
 
     await act(async () => {});
     expect(store.putEntry).not.toHaveBeenCalled();
+  });
+});
+
+describe("App — Explore", () => {
+  const RSS = `<rss version="2.0"><channel><title>Real title</title><link>https://x.example</link>
+    <item><title>Hello</title><link>https://x.example/1</link><guid>1</guid></item></channel></rss>`;
+
+  /** The real store and parser: only the network is replaced. */
+  async function renderExplore(result: FeedFetchResult, exploreTopic?: string) {
+    const db = await openReaderSSDatabase();
+    const localStore = createIdbLocalStore(db);
+    for (const feed of await localStore.listFeeds()) await localStore.deleteFeed(feed.id);
+    const fetchFeed = vi.fn(async () => result);
+    render(
+      <ServicesProvider
+        services={{
+          localStore,
+          clock,
+          feedSource: { fetchFeed },
+          feedParser: realFeedParser,
+          opmlCodec: feedsmithOpmlCodec,
+        }}
+      >
+        <SettingsProvider>
+          <SanitizerContext.Provider value={identitySanitize}>
+            <App exploreTopic={exploreTopic} />
+          </SanitizerContext.Provider>
+        </SettingsProvider>
+      </ServicesProvider>,
+    );
+    return { localStore, fetchFeed, close: () => db.close() };
+  }
+  const ok: FeedFetchResult = {
+    status: "updated",
+    body: RSS,
+    contentType: "application/rss+xml",
+    etag: null,
+    lastModified: null,
+  };
+
+  it("welcomes an empty library, and one click adds a feed to the topic's collection", async () => {
+    stubMatchMedia(true);
+    const { localStore, close } = await renderExplore(ok);
+    fireEvent.click(await screen.findByRole("button", { name: "Space" }));
+    fireEvent.click(screen.getByRole("button", { name: "Subscribe: NASA" }));
+
+    expect(await screen.findByRole("button", { name: "Added: NASA" })).toBeInTheDocument();
+    expect(await localStore.listFeeds()).toMatchObject([{ title: "Real title", folder: "Space" }]);
+    // Still open, to keep choosing, with the new feed already behind it.
+    expect(await screen.findByRole("button", { name: /^hello/i })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /explore feeds/i })).toBeInTheDocument();
+    close();
+  });
+
+  it("says why a feed could not be added, and lets it be tried again", async () => {
+    stubMatchMedia(true);
+    const { fetchFeed, close } = await renderExplore(
+      { status: "error", code: "UPSTREAM_ERROR", message: "It is down." },
+      "Space",
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Subscribe: NASA" }));
+    expect(await screen.findByText(/could not be added. it is down/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Subscribe: NASA" }));
+    await waitFor(() => expect(fetchFeed).toHaveBeenCalledTimes(2));
+    close();
+  });
+
+  it("stays closed for a library with feeds, and swaps with the settings", async () => {
+    stubMatchMedia(true);
+    renderApp();
+    await screen.findByRole("button", { name: /^indexeddb in practice/i });
+    expect(screen.queryByRole("region", { name: /explore feeds/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Explore" }));
+    expect(screen.getByRole("region", { name: /explore feeds/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    expect(screen.queryByRole("region", { name: /explore feeds/i })).not.toBeInTheDocument();
+  });
+
+  it("keeps its topic and its errors while closed", async () => {
+    stubMatchMedia(true);
+    const { close } = await renderExplore(
+      { status: "error", code: "UPSTREAM_ERROR", message: "It is down." },
+      "Space",
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Subscribe: NASA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close Explore" }));
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Explore" }));
+
+    expect(await screen.findByText(/it is down/i)).toBeVisible();
+    close();
+  });
+
+  it("notices a feed that another tab already added", async () => {
+    stubMatchMedia(true);
+    const { localStore, close } = await renderExplore(ok, "Space");
+    await screen.findByRole("button", { name: "Subscribe: NASA" });
+    const url = "https://www.nasa.gov/rss/dyn/breaking_news.rss";
+    await localStore.putFeed(
+      createFeed({ id: url, url, normalizedUrl: url, title: "NASA", addedAt: clock.now() }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Subscribe: NASA" }));
+
+    expect(await screen.findByRole("button", { name: "Added: NASA" })).toBeInTheDocument();
+    close();
   });
 });

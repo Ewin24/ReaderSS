@@ -7,7 +7,7 @@ import type { FeedSourcePort } from "../../ports/FeedSourcePort";
 import type { LocalStorePort } from "../../ports/LocalStorePort";
 import type { Services } from "../providers/ServicesContext";
 import { buildServices } from "./buildServices";
-import { bootstrapApp, renderStartupFailure } from "./bootstrap";
+import { bootstrapApp, renderStartupFailure, takeExploreTopic } from "./bootstrap";
 
 vi.mock("./buildServices", () => ({
   buildServices: vi.fn(),
@@ -134,5 +134,14 @@ describe("renderStartupFailure", () => {
 
     expect(() => renderStartupFailure(root, "plain string rejection")).not.toThrow();
     expect(within(root).getByText(/plain string rejection/i)).toBeInTheDocument();
+  });
+});
+
+describe("takeExploreTopic", () => {
+  it("reads the landing page's topic link once", () => {
+    location.hash = "#explore=World%20news";
+    expect(takeExploreTopic()).toBe("World news");
+    expect(location.hash).toBe("");
+    expect(takeExploreTopic()).toBeUndefined();
   });
 });

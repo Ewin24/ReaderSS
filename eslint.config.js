@@ -150,6 +150,18 @@ export default tseslint.config(
     },
   },
   {
+    // Plain scripts outside TypeScript, which checks the other files' globals.
+    files: ["public/*.js", "scripts/*.mjs"],
+    languageOptions: {
+      globals: Object.fromEntries(
+        [
+          ...["document", "localStorage", "location", "matchMedia", "setTimeout"],
+          ...["URL", "Request", "process", "console"],
+        ].map((name) => [name, "readonly"]),
+      ),
+    },
+  },
+  {
     files: ["src/adapters/security/**"],
     rules: {
       "no-restricted-imports": "off",
