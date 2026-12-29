@@ -45,7 +45,13 @@ export type FeedFetchResult =
       readonly lastModified: string | null;
     }
   | { readonly status: "not-modified" }
-  | { readonly status: "error"; readonly code: FeedFetchErrorCode; readonly message: string };
+  | {
+      readonly status: "error";
+      readonly code: FeedFetchErrorCode;
+      readonly message: string;
+      /** Feeds the page advertises, when the URL was a web page and not a feed. */
+      readonly feedUrls?: readonly string[];
+    };
 
 export interface FeedSourcePort {
   fetchFeed(url: string, validators: FeedFetchValidators): Promise<FeedFetchResult>;
