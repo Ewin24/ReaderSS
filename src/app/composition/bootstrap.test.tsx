@@ -1,5 +1,6 @@
 import { feedsmithOpmlCodec } from "../../adapters/opml/feedsmithOpmlCodec";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { render } from "preact";
 import { within } from "@testing-library/preact";
 import type { ClockPort } from "../../ports/ClockPort";
 import type { FeedParserPort } from "../../ports/FeedParserPort";
@@ -57,8 +58,13 @@ function makeAttachedRoot(): HTMLElement {
   return root;
 }
 
-afterEach(() => {
+afterEach(async () => {
   vi.clearAllMocks();
+  // Unmounted, not just detached: the app is still loading when a test ends, and
+  // would render again after jsdom is gone, failing the run.
+  for (const root of document.body.children) render(null, root);
+  // And Preact may still have effects queued for the next frame.
+  await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
   document.body.replaceChildren();
 });
 
