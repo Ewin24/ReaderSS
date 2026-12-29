@@ -51,6 +51,7 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listFeeds: vi.fn().mockResolvedValue([]),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn().mockResolvedValue(undefined),
+    mergeLibrary: vi.fn(),
     updateFeed: vi.fn().mockResolvedValue(true),
     deleteFeed: vi.fn(),
     getEntry: vi.fn(),
@@ -491,6 +492,7 @@ describe("refreshFeeds", () => {
     const localStore = makeLocalStore({
       listFeeds: vi.fn().mockResolvedValue([makeFeed()]),
       listEntriesByFeed: vi.fn().mockResolvedValue([]),
+      mergeLibrary: vi.fn(),
       updateFeed: vi.fn().mockResolvedValue(false),
     });
 
@@ -532,4 +534,31 @@ describe("refreshFeeds", () => {
     expect(result.outcomes.find((o) => o.feedId === "f2")?.errorMessage).toBe("f2 is not a feed");
     expect(result.outcomes.find((o) => o.feedId === "f3")?.status).toBe("unchanged");
   });
+});
+
+describe("refreshFeeds — the relay was never reached", () => {
+  it.each(["NETWORK_ERROR", "RELAY_UNAVAILABLE", "CLIENT_TIMEOUT"] as const)(
+    "%s does not count as having checked the feed",
+    async (code) => {
+      const feed = makeFeed();
+      const localStore = makeLocalStore({ listFeeds: vi.fn().mockResolvedValue([feed]) });
+      const fetchFeed = async (): Promise<FeedFetchResult> => ({
+        status: "error",
+        code,
+        message: "no relay",
+      });
+
+      const result = await refreshFeeds({
+        localStore,
+        clock: makeClock(),
+        feedSource: { fetchFeed },
+        feedParser: { parse: vi.fn() },
+      });
+
+      expect(result.failedCount).toBe(1);
+      expect(localStore.updateFeed).toHaveBeenCalledExactlyOnceWith(feed.id, {
+        lastError: { code, at: FIXED_NOW },
+      });
+    },
+  );
 });

@@ -4,6 +4,7 @@ import type {
   FeedFetchValidators,
   FeedSourcePort,
 } from "../../ports/FeedSourcePort";
+import { toSafeHref } from "../../domain/url/safeUrl";
 import { FEED_FETCH_ERROR_CODES } from "../../ports/FeedSourcePort";
 
 const RELAY_ENDPOINT = "/api/feed";
@@ -64,15 +65,24 @@ function isKnownErrorCode(value: unknown): value is FeedFetchErrorCode {
 
 async function parseRelayError(
   response: Response,
-): Promise<{ code: FeedFetchErrorCode; message: string }> {
+): Promise<{ code: FeedFetchErrorCode; message: string; feedUrls?: string[] }> {
   try {
-    const parsed = (await response.json()) as { error?: { code?: unknown; message?: unknown } };
+    const parsed = (await response.json()) as {
+      error?: { code?: unknown; message?: unknown; feedUrls?: unknown };
+    };
     if (isKnownErrorCode(parsed.error?.code)) {
       const message =
         typeof parsed.error?.message === "string"
           ? parsed.error.message
           : `relay returned ${response.status}`;
-      return { code: parsed.error.code, message };
+      const { feedUrls } = parsed.error;
+      return {
+        code: parsed.error.code,
+        message,
+        ...(Array.isArray(feedUrls) && {
+          feedUrls: feedUrls.filter((url) => toSafeHref(url) !== null),
+        }),
+      };
     }
   } catch {
     // The relay's contract (worker/routes/feed.ts) always returns this JSON
@@ -134,8 +144,7 @@ export class RelayFeedSource implements FeedSourcePort {
       if (isHtmlContentType(response.headers.get("Content-Type"))) {
         return relayUnavailableResult();
       }
-      const { code, message } = await parseRelayError(response);
-      return { status: "error", code, message };
+      return { status: "error", ...(await parseRelayError(response)) };
     }
 
     if (looksLikeMissingRelay(response)) {

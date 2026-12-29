@@ -17,6 +17,8 @@ const RELAY_ACCEPT_HEADER = [
   "application/feed+json",
   "text/json",
   "text/plain",
+  // Last resort: a site's own page, read only for the feeds it advertises.
+  "text/html;q=0.1",
 ].join(", ");
 
 /**

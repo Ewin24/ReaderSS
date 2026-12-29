@@ -30,6 +30,7 @@ function makeLocalStore(entry: Entry, overrides: Partial<LocalStorePort> = {}): 
     listFeeds: vi.fn(),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn(),
+    mergeLibrary: vi.fn(),
     updateFeed: vi.fn().mockResolvedValue(true),
     deleteFeed: vi.fn(),
     getEntry: vi.fn().mockResolvedValue(entry),

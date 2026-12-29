@@ -62,7 +62,7 @@ describe("AddFeedForm", () => {
       status: { kind: "duplicate", feedTitle: "Example Blog" },
       mustContain: /already subscribed.*example blog/i,
     },
-    { status: { kind: "invalid-url" }, mustContain: /absolute http/i },
+    { status: { kind: "invalid-url" }, mustContain: /enter a web address/i },
     {
       status: {
         kind: "not-a-feed",

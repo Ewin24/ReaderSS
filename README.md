@@ -22,8 +22,9 @@ server component at all, small as it is.
 
 ### Adding your first feed
 
-Paste an absolute `http://` or `https://` feed URL into "Feed URL" and
-submit. The app reports exactly what happened — see the table below for
+Type a site's address (`example.com`) or a feed's own URL and submit. For a
+site, the relay looks for the feeds its page advertises and the app subscribes
+to the first one that works; the page itself is never sent to your browser. The app reports exactly what happened — see the table below for
 every possible outcome and what to do about it.
 
 ### What each action does
@@ -35,9 +36,11 @@ every possible outcome and what to do about it.
 | Open an entry | Marks it read automatically. |
 | Mark as unread | Explicit action in the reading pane; only shown on entries that are currently read. |
 | Star / unstar | Toggles independently of read state. Starred entries are exempt from the retention prune (see below). |
-| Refresh | Re-fetches every subscribed feed using conditional GET (`ETag`/`If-Modified-Since`), so unchanged feeds cost near-nothing. Each feed's outcome is reported on its own. |
+| Refresh | Runs on its own when you open the app or come back to it, for feeds not checked in the last 30 minutes; the button does all of them now. Re-fetches using conditional GET (`ETag`/`If-Modified-Since`), so unchanged feeds cost near-nothing. Each feed's outcome is reported on its own. |
 | All unread / Starred | Lists every unread, or every starred, article across all your feeds. Newest first; starred ones by when you starred them. |
 | Mark all read | Marks every article in the current list read, not only the visible page. |
+| Save / Restore backup | In the settings. See [Backups](#backups). |
+| `J` `K` `S` `M` | Next article, previous article, star, read/unread. Ignored while you type; can be turned off in the settings. |
 | Search | Searches feed titles, your notes, article titles, and article text across **every** feed, previews each match, and takes you to it. See [Searching your library](#searching-your-library). |
 
 Every read/unread and star/unstar change records its own timestamp
@@ -54,8 +57,8 @@ Adding a feed reports one of eight distinct outcomes — never a generic
 | --- | --- | --- |
 | Added | Subscribed successfully. | Nothing. |
 | Already subscribed | This feed URL is already in your list. | Nothing — check your feed list. |
-| Enter an absolute http(s) URL | The text you entered isn't a valid absolute URL. | Fix the URL and resubmit. |
-| No feed was found at `<url>` | The relay reached the URL, but the content isn't a feed it can parse. | Confirm the URL actually serves RSS/Atom/JSON Feed, not an HTML page. |
+| Enter a web address | The text you entered isn't an address. | Fix the URL and resubmit. |
+| No feed was found at `<url>` | The relay reached the URL, but it isn't a feed and doesn't advertise one. | Look for an RSS link on the site and use that URL. |
 | Could not reach `<url>` | The relay tried to reach the origin server and failed (DNS, connection refused, timeout, non-2xx status, blocked target). | Check the URL and that the site is up; try again later. |
 | Feed relay isn't responding | The `/api/feed` endpoint itself didn't answer as a relay should (most common in local dev when the Worker isn't wired in). | If self-hosting/developing: confirm you started the app with `npm run dev`, not `npx vite` alone. |
 | Feed is too large to fetch | The response body exceeded the relay's 5 MiB cap. | Nothing to fix client-side; this feed is rejected by design. |
@@ -258,9 +261,10 @@ Everything — subscriptions, entries, read state, stars — is stored in your
 browser's IndexedDB, scoped to the app's origin. Practically, this means:
 
 - **Clearing browser storage/site data for this app deletes everything.**
-  There is no server-side copy.
-- **There is no backup and no sync yet** (see below). One browser, one
-  machine.
+  There is no server-side copy. The app asks the browser not to evict its data
+  when the disk runs low, but the browser may refuse.
+- **There is no sync.** One browser, one machine. Save a [backup](#backups) now
+  and then.
 - To keep storage bounded, entries are pruned on a rolling basis: unread
   entries are never pruned inside a 30-day window, read+unstarred entries
   are dropped once they cross a 90-day age cap or a feed exceeds its
@@ -268,6 +272,19 @@ browser's IndexedDB, scoped to the app's origin. Practically, this means:
   under pressure. **Starred entries are never pruned**, regardless of age.
   Neither is anything the feed itself still serves: deleting it would only make
   the next refresh bring it back as unread.
+
+### Backups
+
+"Save backup" in the settings writes one JSON file with your feeds, notes,
+collections, articles, read state and stars. It is not encrypted, and nothing
+makes it for you: it is as recent as the last time you saved one.
+
+"Restore backup" **adds to what you have and deletes nothing**. Where both sides
+know an article, read and starred follow whichever changed last. Notes and
+collections of feeds you already have are kept as they are, including ones you
+cleared. Feeds you removed after making the backup
+come back. Damaged records are left out and counted. Appearance settings are not
+part of a backup.
 
 ### What removal destroys
 

@@ -15,6 +15,7 @@ describe("DEFAULT_VISUAL_SETTINGS", () => {
       fontSize: "base",
       navMode: "auto",
       visualTheme: "flat",
+      shortcuts: "on",
     });
   });
 });
@@ -48,6 +49,7 @@ describe("normalizeVisualSettings", () => {
       fontSize: "lg",
       navMode: "paginated",
       visualTheme: "classic",
+      shortcuts: "on",
     };
     expect(normalizeVisualSettings(settings)).toEqual(settings);
   });
@@ -73,6 +75,7 @@ describe("normalizeVisualSettings", () => {
       fontSize: "base",
       navMode: "auto",
       visualTheme: "flat",
+      shortcuts: "on",
     });
   });
 
@@ -83,6 +86,7 @@ describe("normalizeVisualSettings", () => {
       fontSize: "lg",
       navMode: "paginated",
       visualTheme: "neon",
+      shortcuts: "on",
     });
     expect(settings).toEqual({
       theme: "dark",
@@ -90,6 +94,7 @@ describe("normalizeVisualSettings", () => {
       fontSize: "lg",
       navMode: "paginated",
       visualTheme: "flat",
+      shortcuts: "on",
     });
   });
 
@@ -105,6 +110,7 @@ describe("normalizeVisualSettings", () => {
       fontSize: "lg",
       navMode: "scroll",
       visualTheme: "flat",
+      shortcuts: "on",
     });
     expect(settings).toEqual({
       theme: "auto",
@@ -112,6 +118,7 @@ describe("normalizeVisualSettings", () => {
       fontSize: "lg",
       navMode: "auto",
       visualTheme: "flat",
+      shortcuts: "on",
     });
   });
 
@@ -119,5 +126,13 @@ describe("normalizeVisualSettings", () => {
     expect(
       normalizeVisualSettings({ theme: "neon", fontFamily: "x", fontSize: "huge", navMode: "y" }),
     ).toEqual(DEFAULT_VISUAL_SETTINGS);
+  });
+});
+
+describe("shortcuts", () => {
+  it("stay off once turned off, and are on for anyone who never chose", () => {
+    expect(normalizeVisualSettings({ shortcuts: "off" }).shortcuts).toBe("off");
+    expect(normalizeVisualSettings({ shortcuts: "maybe" }).shortcuts).toBe("on");
+    expect(normalizeVisualSettings({}).shortcuts).toBe("on");
   });
 });

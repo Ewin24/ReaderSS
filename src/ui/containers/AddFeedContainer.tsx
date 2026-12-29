@@ -34,9 +34,15 @@ function toFormStatus(url: string, result: SubscribeToFeedResult): AddFeedFormSt
     case "invalid-url":
       return { kind: "invalid-url" };
     case "not-a-feed":
-      return { kind: "not-a-feed", message: `No feed was found at ${url}. ${result.message}` };
+      return {
+        kind: "not-a-feed",
+        message: `No feed was found at ${result.url ?? url}. ${result.message}`,
+      };
     case "unreachable":
-      return { kind: "unreachable", message: `Could not reach ${url}. ${result.message}` };
+      return {
+        kind: "unreachable",
+        message: `Could not reach ${result.url ?? url}. ${result.message}`,
+      };
     case "persist-failed":
       return { kind: "persist-failed", message: result.message };
     case "relay-unavailable":
@@ -53,7 +59,7 @@ export function AddFeedContainer({ onSubscribed }: AddFeedContainerProps) {
   const handleSubmit = useCallback(
     (url: string) => {
       setStatus({ kind: "submitting" });
-      subscribeToFeed(services, { url })
+      subscribeToFeed(services, { url, discover: true })
         .then((result) => {
           setStatus(toFormStatus(url, result));
           if (result.status === "subscribed") {

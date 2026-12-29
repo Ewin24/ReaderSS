@@ -85,6 +85,26 @@ describe("handleFeedRequest — content-type allow-list", () => {
     expect((await errorBody(response)).error.code).toBe("UNSUPPORTED_CONTENT_TYPE");
   });
 
+  test("refuses a web page without relaying it, but reports the feeds it advertises", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            '<script>secret</script><link rel="alternate" type="application/rss+xml" href="/rss">',
+            { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } },
+          ),
+      ),
+    );
+    const response = await handleFeedRequest(relayRequest("https://blog.example.com/"));
+    const text = await response.text();
+
+    expect(response.status).toBe(415);
+    expect(response.headers.get("Content-Type")).toBe("application/json");
+    expect(JSON.parse(text).error.feedUrls).toEqual(["https://blog.example.com/rss"]);
+    expect(text).not.toContain("secret");
+  });
+
   test("rejects application/octet-stream as UNSUPPORTED_CONTENT_TYPE 415", async () => {
     vi.stubGlobal(
       "fetch",

@@ -6,6 +6,15 @@ import type { Feed } from "../domain/models/Feed";
  * is the only production implementation; `domain` and `services` depend on this
  * interface only, never on `idb` directly.
  */
+export interface MergeLibraryCounts {
+  readonly feedsAdded: number;
+  readonly entriesAdded: number;
+  /** Stored entries whose read or starred state the backup had newer. */
+  readonly entriesUpdated: number;
+  /** Entries left out because their feed is neither stored nor in the backup. */
+  readonly entriesSkipped: number;
+}
+
 export interface LocalStorePort {
   getFeed(id: string): Promise<Feed | undefined>;
   listFeeds(): Promise<Feed[]>;
@@ -43,6 +52,13 @@ export interface LocalStorePort {
    * instead of `duplicate`.
    */
   addFeedWithEntries(feed: Feed, entries: readonly Entry[]): Promise<"created" | "duplicate">;
+
+  /**
+   * Merges a backup into the library, all or nothing, in one transaction. Adds
+   * what is missing and reconciles what exists (`domain/backup`); deletes
+   * nothing. Entries whose feed is neither stored nor in `feeds` are left out.
+   */
+  mergeLibrary(feeds: readonly Feed[], entries: readonly Entry[]): Promise<MergeLibraryCounts>;
 
   /** All entries for one feed, unordered (`by-feed`). */
   listEntriesByFeed(feedId: string): Promise<Entry[]>;

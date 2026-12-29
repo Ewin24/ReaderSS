@@ -306,3 +306,31 @@ describe("RelayFeedSource.fetchFeed", () => {
     }
   });
 });
+
+describe("RelayFeedSource — feeds advertised by a web page", () => {
+  test("passes them on, dropping anything that is not an http(s) URL", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json(
+          {
+            error: {
+              code: "UNSUPPORTED_CONTENT_TYPE",
+              message: "html",
+              feedUrls: ["https://a.example/rss", "javascript:alert(1)", 7],
+            },
+          },
+          { status: 415 },
+        ),
+      ),
+    );
+
+    const result = await new RelayFeedSource().fetchFeed("https://a.example", {
+      etag: null,
+      lastModified: null,
+    });
+
+    expect(result).toMatchObject({ status: "error", feedUrls: ["https://a.example/rss"] });
+    vi.unstubAllGlobals();
+  });
+});

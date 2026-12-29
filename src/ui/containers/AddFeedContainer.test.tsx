@@ -27,6 +27,7 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listFeeds: vi.fn().mockResolvedValue([]),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn(),
+    mergeLibrary: vi.fn(),
     updateFeed: vi.fn().mockResolvedValue(true),
     addFeedWithEntries: vi.fn().mockResolvedValue("created"),
     deleteFeed: vi.fn(),
@@ -138,7 +139,7 @@ describe("AddFeedContainer", () => {
     renderContainer({ localStore, feedSource, feedParser });
     submit("not-a-url");
 
-    expect(await screen.findByText(/absolute http/i)).toBeInTheDocument();
+    expect(await screen.findByText(/enter a web address/i)).toBeInTheDocument();
     expect(feedSource.fetchFeed).not.toHaveBeenCalled();
   });
 

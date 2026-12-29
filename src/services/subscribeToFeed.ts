@@ -34,6 +34,7 @@ import { describeError } from "../domain/errors/describeError";
 import { createFeed, type Feed } from "../domain/models/Feed";
 import { normalizeFeedUrl } from "../domain/url/normalizeFeedUrl";
 import { toSafeHref } from "../domain/url/safeUrl";
+import { withHttpsScheme } from "../domain/url/withHttpsScheme";
 import type { ClockPort } from "../ports/ClockPort";
 import type { FeedParserPort } from "../ports/FeedParserPort";
 import type { FeedSourcePort } from "../ports/FeedSourcePort";
@@ -48,6 +49,13 @@ export interface SubscribeToFeedInput {
    * a note is the reader's own text, never the publisher's.
    */
   readonly note?: string | null;
+  /**
+   * The URL was typed by a person: complete a plain address, and look for the
+   * feed when it turns out to be a web page. An OPML import leaves this off: a
+   * listed feed that died and now answers with some other page must be reported,
+   * not replaced by whatever that page advertises.
+   */
+  readonly discover?: boolean;
 }
 
 export interface SubscribeToFeedDeps {
@@ -61,8 +69,10 @@ export type SubscribeToFeedResult =
   | { readonly status: "subscribed"; readonly feed: Feed; readonly entryCount: number }
   | { readonly status: "duplicate"; readonly existing: Feed }
   | { readonly status: "invalid-url" }
-  | { readonly status: "not-a-feed"; readonly message: string }
-  | { readonly status: "unreachable"; readonly message: string }
+  // `url`, here and below: the feed that failed, when it is not the submitted
+  // URL but one its page advertises.
+  | { readonly status: "not-a-feed"; readonly message: string; readonly url?: string }
+  | { readonly status: "unreachable"; readonly message: string; readonly url?: string }
   // Found by real use: `fetchResult.code === "RELAY_UNAVAILABLE"` means the
   // fetch technically succeeded but did not reach the relay at all (e.g. a
   // dev server with no Worker wired in, answering with its own app shell).
@@ -82,10 +92,51 @@ export type SubscribeToFeedResult =
   // outcome instead of letting the exception escape this function.
   | { readonly status: "persist-failed"; readonly message: string };
 
+const NO_FEED = {
+  status: "not-a-feed",
+  message: "That address is not a feed and does not link to one.",
+} as const;
+
+/** Subscribes to a feed's URL or, with `discover`, to a site: the first feed its
+ * page advertises that works. By convention the main one comes first. */
 export async function subscribeToFeed(
   deps: SubscribeToFeedDeps,
   input: SubscribeToFeedInput,
 ): Promise<SubscribeToFeedResult> {
+  const typed = input.discover ? { ...input, url: withHttpsScheme(input.url) } : input;
+  const result = await subscribeToUrl(deps, typed);
+  if (result.status !== "is-a-page") return result;
+
+  let firstFailure: SubscribeToFeedResult | undefined;
+  for (const url of result.feedUrls) {
+    const found = await subscribeToUrl(deps, { ...typed, url });
+    switch (found.status) {
+      case "is-a-page": // Not followed further.
+        firstFailure ??= {
+          status: "not-a-feed",
+          message: "The feed it links to is another web page.",
+        };
+        break;
+      case "not-a-feed":
+      case "unreachable":
+        firstFailure ??= { ...found, url };
+        break;
+      case "too-large":
+        firstFailure ??= found;
+        break;
+      default:
+        return found;
+    }
+  }
+  return firstFailure ?? NO_FEED;
+}
+
+async function subscribeToUrl(
+  deps: SubscribeToFeedDeps,
+  input: SubscribeToFeedInput,
+): Promise<
+  SubscribeToFeedResult | { readonly status: "is-a-page"; readonly feedUrls: readonly string[] }
+> {
   // "Malformed URL": rejected client-side, before
   // any network request. `toSafeHref` (domain/url/safeUrl.ts) already
   // implements exactly this check -- parse as an absolute URL, allow only
@@ -118,6 +169,15 @@ export async function subscribeToFeed(
     }
     if (fetchResult.code === "PAYLOAD_TOO_LARGE") {
       return { status: "too-large", message: fetchResult.message };
+    }
+    if (fetchResult.code === "UNSUPPORTED_CONTENT_TYPE") {
+      const feedUrls = fetchResult.feedUrls ?? [];
+      if (feedUrls.length === 0) return NO_FEED;
+      if (input.discover) return { status: "is-a-page", feedUrls };
+      return {
+        status: "not-a-feed",
+        message: `That address is a web page. It links to a feed at ${feedUrls[0]}`,
+      };
     }
     return { status: "unreachable", message: fetchResult.message };
   }

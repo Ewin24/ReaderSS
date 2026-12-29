@@ -36,6 +36,7 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listFeeds: vi.fn().mockResolvedValue([]),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn().mockResolvedValue(undefined),
+    mergeLibrary: vi.fn(),
     updateFeed: vi.fn().mockResolvedValue(true),
     deleteFeed: vi.fn(),
     getEntry: vi.fn(),
@@ -142,4 +143,153 @@ describe("RefreshContainer", () => {
     expect(screen.getByText(/timed out/i)).toBeInTheDocument();
     expect(screen.getByText(/returned 500/i)).toBeInTheDocument();
   });
+});
+
+describe("RefreshContainer — refreshing on its own", () => {
+  const fresh = makeFeed({
+    id: "https://fresh.example/f",
+    title: "Fresh",
+    lastFetchedAt: "2026-08-19T09:45:00.000Z",
+  });
+  const stale = makeFeed({
+    id: "https://stale.example/f",
+    title: "Stale",
+    lastFetchedAt: "2026-08-19T09:00:00.000Z",
+  });
+  const never = makeFeed({ id: "https://never.example/f", title: "Never" });
+
+  function renderAuto(feeds: Feed[]) {
+    const fetchFeed = vi.fn(async (): Promise<FeedFetchResult> => ({ status: "not-modified" }));
+    const onRefreshed = vi.fn();
+    const localStore = makeLocalStore({ listFeeds: vi.fn().mockResolvedValue(feeds) });
+    render(
+      <ServicesProvider
+        services={{
+          localStore,
+          clock,
+          feedSource: { fetchFeed },
+          feedParser,
+          opmlCodec: opmlCodecStub,
+        }}
+      >
+        <RefreshContainer autoRefresh onRefreshed={onRefreshed} />
+      </ServicesProvider>,
+    );
+    return { fetchFeed, onRefreshed, localStore };
+  }
+
+  it("fetches only the feeds not checked for a while when the app opens", async () => {
+    const { fetchFeed, onRefreshed } = renderAuto([fresh, stale, never]);
+
+    await waitFor(() => expect(onRefreshed).toHaveBeenCalledTimes(1));
+    expect(fetchFeed.mock.calls.map(([url]: unknown[]) => url)).toEqual([stale.url, never.url]);
+  });
+
+  it("checks again on coming back, and does nothing while everything is fresh", async () => {
+    const { fetchFeed, onRefreshed, localStore } = renderAuto([fresh]);
+    await waitFor(() => expect(localStore.listFeeds).toHaveBeenCalledTimes(1));
+
+    document.dispatchEvent(new Event("visibilitychange"));
+
+    await waitFor(() => expect(localStore.listFeeds).toHaveBeenCalledTimes(2));
+    expect(fetchFeed).not.toHaveBeenCalled();
+    expect(onRefreshed).not.toHaveBeenCalled();
+  });
+
+  it("does not try while offline", async () => {
+    const onLine = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const { localStore } = renderAuto([stale]);
+
+    await Promise.resolve();
+    expect(localStore.listFeeds).not.toHaveBeenCalled();
+    onLine.mockRestore();
+  });
+
+  it("keeps showing the errors of feeds an automatic pass did not retry", async () => {
+    let checked = false;
+    const broken = makeFeed({ id: "https://broken.example/f", title: "Broken" });
+    const fetchFeed = vi.fn(async (url: string): Promise<FeedFetchResult> =>
+      url === broken.url
+        ? { status: "error", code: "UPSTREAM_ERROR", message: "down" }
+        : { status: "not-modified" },
+    );
+    const localStore = makeLocalStore({
+      getFeed: vi.fn().mockResolvedValue(broken),
+      listFeeds: vi.fn(async () =>
+        checked ? [stale, { ...broken, lastFetchedAt: fresh.lastFetchedAt }] : [broken],
+      ),
+    });
+    const onRefreshed = vi.fn();
+    render(
+      <ServicesProvider
+        services={{
+          localStore,
+          clock,
+          feedSource: { fetchFeed },
+          feedParser,
+          opmlCodec: opmlCodecStub,
+        }}
+      >
+        <RefreshContainer autoRefresh onRefreshed={onRefreshed} />
+      </ServicesProvider>,
+    );
+    await screen.findByText(/broken/i);
+
+    checked = true;
+    document.dispatchEvent(new Event("visibilitychange"));
+
+    await waitFor(() => expect(onRefreshed).toHaveBeenCalledTimes(2));
+    expect(screen.getByText(/broken/i)).toBeInTheDocument();
+  });
+
+  it("drops the error of a feed that was removed meanwhile", async () => {
+    let feeds: Feed[] = [never];
+    const fetchFeed = vi.fn(async (url: string): Promise<FeedFetchResult> =>
+      url === never.url
+        ? { status: "error", code: "UPSTREAM_ERROR", message: "down" }
+        : { status: "not-modified" },
+    );
+    const localStore = makeLocalStore({
+      getFeed: vi.fn().mockResolvedValue(never),
+      listFeeds: vi.fn(async () => feeds),
+    });
+    renderWith(localStore, fetchFeed);
+    await screen.findByText(/never/i);
+
+    feeds = [stale];
+    document.dispatchEvent(new Event("visibilitychange"));
+
+    await waitFor(() => expect(screen.queryByText(/never/i)).not.toBeInTheDocument());
+  });
+
+  it("shows one message, not one per feed, when nothing could be reached", async () => {
+    const localStore = makeLocalStore({
+      listFeeds: vi.fn().mockResolvedValue([stale, never]),
+      getFeed: vi.fn().mockResolvedValue(stale),
+    });
+    renderWith(localStore, async () => ({
+      status: "error",
+      code: "NETWORK_ERROR",
+      message: "the relay could not be reached",
+    }));
+
+    expect(await screen.findAllByText(/could not connect/i)).toHaveLength(1);
+    expect(screen.queryByText(/stale|never/i)).not.toBeInTheDocument();
+  });
+
+  function renderWith(localStore: LocalStorePort, fetchFeed: FeedSourcePort["fetchFeed"]) {
+    render(
+      <ServicesProvider
+        services={{
+          localStore,
+          clock,
+          feedSource: { fetchFeed },
+          feedParser,
+          opmlCodec: opmlCodecStub,
+        }}
+      >
+        <RefreshContainer autoRefresh />
+      </ServicesProvider>,
+    );
+  }
 });

@@ -1,3 +1,4 @@
+import { mergeEntry, mergeFeed } from "../../domain/backup/backup";
 import type { Feed } from "../../domain/models/Feed";
 import type { Entry } from "../../domain/models/Entry";
 import type { LocalStorePort } from "../../ports/LocalStorePort";
@@ -188,11 +189,61 @@ export function createIdbLocalStore(db: ReaderSSDatabase): LocalStorePort {
         throw error;
       }
     },
+    async mergeLibrary(feeds, entries) {
+      // Same shape as `updateFeed`: read everything inside the transaction,
+      // then queue the writes, and abort by hand if any of it fails.
+      const tx = db.transaction(["feeds", "entries"], "readwrite");
+      const feedsStore = tx.objectStore("feeds");
+      const entriesStore = tx.objectStore("entries");
+      const pending: Promise<unknown>[] = [];
+      try {
+        const storedFeeds = new Map((await feedsStore.getAll()).map((feed) => [feed.id, feed]));
+        const known = new Set([...storedFeeds.keys(), ...feeds.map((feed) => feed.id)]);
+        const incoming = entries.filter((entry) => known.has(entry.feedId));
+        const stored = await Promise.all(incoming.map((entry) => entriesStore.get(entry.id)));
+
+        const counts = {
+          feedsAdded: 0,
+          entriesAdded: 0,
+          entriesUpdated: 0,
+          entriesSkipped: entries.length - incoming.length,
+        };
+        for (const feed of feeds) {
+          const current = storedFeeds.get(feed.id);
+          const next = current === undefined ? feed : mergeFeed(current, feed);
+          if (next === current) continue;
+          if (current === undefined) counts.feedsAdded += 1;
+          pending.push(feedsStore.put(next));
+        }
+        for (const [index, entry] of incoming.entries()) {
+          const current = stored[index];
+          const next = current === undefined ? entry : mergeEntry(current, entry);
+          if (next === current) continue;
+          assertValidEntryState(next);
+          if (current === undefined) counts.entriesAdded += 1;
+          else counts.entriesUpdated += 1;
+          pending.push(entriesStore.put(next));
+        }
+        await Promise.all([...pending, tx.done]);
+        return counts;
+      } catch (error) {
+        try {
+          tx.abort();
+        } catch {
+          // Already aborted by the failed request itself; nothing further to do.
+        }
+        await Promise.allSettled([...pending, tx.done]);
+        throw error;
+      }
+    },
     async pruneEntry(id) {
       const tx = db.transaction("entries", "readwrite");
-      const entry = await tx.store.get(id);
-      if (entry?.starred === 0) await tx.store.delete(id);
-      await tx.done;
+      const remove = async () => {
+        const entry = await tx.store.get(id);
+        if (entry?.starred === 0) await tx.store.delete(id);
+      };
+      // Together, so a failed request does not leave `tx.done` unobserved.
+      await Promise.all([remove(), tx.done]);
     },
 
     async listEntriesByFeed(feedId) {

@@ -1,6 +1,6 @@
 /**
- * Presentational settings panel: five control groups (theme, font family,
- * font size, nav mode, design), props-in / callbacks-out. This component never
+ * Presentational settings panel: six control groups (theme, font family,
+ * font size, nav mode, design, shortcuts), props-in / callbacks-out. This component never
  * touches the store or the DOM — it renders the current `settings` and
  * reports each change via `onUpdateSettings` with the smallest partial patch.
  * Persistence is the SettingsProvider's job; this panel is pure UI.
@@ -10,6 +10,7 @@ import {
   FONT_FAMILY_OPTIONS,
   FONT_SIZE_OPTIONS,
   NAV_MODE_OPTIONS,
+  SHORTCUT_OPTIONS,
   THEME_OPTIONS,
   VISUAL_THEME_LABELS,
   VISUAL_THEME_OPTIONS,
@@ -48,6 +49,11 @@ const SIZE_LABELS: Record<string, string> = {
 const NAV_LABELS: Record<string, string> = {
   auto: "Infinite scroll",
   paginated: "Paginated",
+};
+
+const SHORTCUT_LABELS: Record<string, string> = {
+  on: "On: J next, K previous, S star, M read",
+  off: "Off",
 };
 
 function optionList(values: readonly string[], labels: Record<string, string>): Option[] {
@@ -129,6 +135,13 @@ export function SettingsPanel({ settings, onUpdateSettings }: SettingsPanelProps
         onChange={(value) =>
           onUpdateSettings({ visualTheme: value as VisualSettings["visualTheme"] })
         }
+      />
+      <ControlGroup
+        legend="Keyboard shortcuts"
+        name="shortcuts"
+        options={optionList(SHORTCUT_OPTIONS, SHORTCUT_LABELS)}
+        current={settings.shortcuts}
+        onChange={(value) => onUpdateSettings({ shortcuts: value as VisualSettings["shortcuts"] })}
       />
     </section>
   );

@@ -24,6 +24,7 @@ import {
   buildNotModifiedResponse,
 } from "../lib/conditional";
 import { readLimitedBody, MAX_BODY_BYTES, PayloadTooLargeError } from "../lib/limitedBody";
+import { readFeedLinks } from "../lib/feedLinks";
 import type { RelayErrorCode } from "../../shared/feedErrorCodes";
 
 const UPSTREAM_TIMEOUT_MS = 10_000;
@@ -49,8 +50,17 @@ function errorResponse(
   message: string,
   targetHost: string | null = null,
   upstreamStatus: number | null = null,
+  feedUrls: readonly string[] = [],
 ): Response {
-  const body = { error: { code, message, targetHost, upstreamStatus } };
+  const body = {
+    error: {
+      code,
+      message,
+      targetHost,
+      upstreamStatus,
+      ...(feedUrls.length > 0 && { feedUrls }),
+    },
+  };
   const headers = new Headers({ "Content-Type": "application/json" });
   applyCors(headers, deploymentOrigin);
   return new Response(JSON.stringify(body), { status, headers });
@@ -188,12 +198,19 @@ export async function handleFeedRequest(request: Request): Promise<Response> {
 
       const mediaType = extractMediaType(upstream.headers.get("Content-Type"));
       if (mediaType === null || !ALLOWED_CONTENT_TYPES.has(mediaType)) {
+        // A web page is still refused, but the refusal says which feeds it has.
+        const feedUrls =
+          mediaType === "text/html" || mediaType === "application/xhtml+xml"
+            ? await readFeedLinks(upstream, guardResult.url)
+            : [];
         return errorResponse(
           deploymentOrigin,
           415,
           "UNSUPPORTED_CONTENT_TYPE",
           `content type "${upstream.headers.get("Content-Type") ?? "(none)"}" is not a supported feed format`,
           targetHost,
+          null,
+          feedUrls,
         );
       }
 
