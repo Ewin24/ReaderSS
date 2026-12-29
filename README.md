@@ -36,6 +36,8 @@ every possible outcome and what to do about it.
 | Mark as unread | Explicit action in the reading pane; only shown on entries that are currently read. |
 | Star / unstar | Toggles independently of read state. Starred entries are exempt from the retention prune (see below). |
 | Refresh | Re-fetches every subscribed feed using conditional GET (`ETag`/`If-Modified-Since`), so unchanged feeds cost near-nothing. Each feed's outcome is reported on its own. |
+| All unread / Starred | Lists every unread, or every starred, article across all your feeds. Newest first; starred ones by when you starred them. |
+| Mark all read | Marks every article in the current list read, not only the visible page. |
 | Search | Searches feed titles, your notes, article titles, and article text across **every** feed, previews each match, and takes you to it. See [Searching your library](#searching-your-library). |
 
 Every read/unread and star/unstar change records its own timestamp
