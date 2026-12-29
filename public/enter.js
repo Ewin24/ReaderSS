@@ -19,6 +19,7 @@
   // The page opens on the noise and calms down by itself.
   root.classList.add("noisy");
   setTimeout(function () {
-    root.classList.remove("noisy");
+    // Unless the visitor has used the switch meanwhile.
+    if (!root.dataset.chosen) root.classList.remove("noisy");
   }, 1500);
 })();

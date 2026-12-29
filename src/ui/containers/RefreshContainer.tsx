@@ -22,7 +22,7 @@ import { RefreshErrorChip } from "../components/RefreshErrorChip";
 const AUTO_REFRESH_AGE_MS = 30 * 60 * 1000;
 
 export interface RefreshContainerProps {
-  /** Also refresh on open and on coming back to the app, only the feeds that
+  /** Also refresh on open, on coming back to the app or online, only the feeds that
    * have not been checked for a while. */
   autoRefresh?: boolean;
   /** Called after a refresh pass completes, successful or not, so a parent
@@ -109,7 +109,11 @@ export function RefreshContainer({ autoRefresh = false, onRefreshed }: RefreshCo
     }
     refreshStale();
     document.addEventListener("visibilitychange", refreshStale);
-    return () => document.removeEventListener("visibilitychange", refreshStale);
+    window.addEventListener("online", refreshStale);
+    return () => {
+      document.removeEventListener("visibilitychange", refreshStale);
+      window.removeEventListener("online", refreshStale);
+    };
   }, [autoRefresh, services, refresh]);
 
   return (

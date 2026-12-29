@@ -42,6 +42,8 @@ export function ExploreContainer({
       subscribeToFeed(services, { url, folder: topic.name })
         .then((result) => {
           if (result.status === "subscribed") onSubscribed?.(result.feed.id);
+          // Added in another tab: the library shown here is behind.
+          if (result.status === "duplicate") onSubscribed?.(result.existing.id);
           finish("message" in result ? result.message : undefined);
         })
         .catch((error: unknown) => finish(describeError(error)));

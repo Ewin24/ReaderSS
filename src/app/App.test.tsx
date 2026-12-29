@@ -1732,4 +1732,33 @@ describe("App — Explore", () => {
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     expect(screen.queryByRole("region", { name: /explore feeds/i })).not.toBeInTheDocument();
   });
+
+  it("keeps its topic and its errors while closed", async () => {
+    stubMatchMedia(true);
+    const { close } = await renderExplore(
+      { status: "error", code: "UPSTREAM_ERROR", message: "It is down." },
+      "Space",
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Subscribe: NASA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close Explore" }));
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Explore" }));
+
+    expect(await screen.findByText(/it is down/i)).toBeVisible();
+    close();
+  });
+
+  it("notices a feed that another tab already added", async () => {
+    stubMatchMedia(true);
+    const { localStore, close } = await renderExplore(ok, "Space");
+    await screen.findByRole("button", { name: "Subscribe: NASA" });
+    const url = "https://www.nasa.gov/rss/dyn/breaking_news.rss";
+    await localStore.putFeed(
+      createFeed({ id: url, url, normalizedUrl: url, title: "NASA", addedAt: clock.now() }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Subscribe: NASA" }));
+
+    expect(await screen.findByRole("button", { name: "Added: NASA" })).toBeInTheDocument();
+    close();
+  });
 });

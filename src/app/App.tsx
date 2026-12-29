@@ -103,6 +103,9 @@ export function App({
   const [exploreOpen, setExploreOpen] = useState(exploreTopic !== undefined);
   const explorePanelRef = useRef<HTMLDivElement>(null);
   const exploreToggleRef = useRef<HTMLButtonElement>(null);
+  /** Stays mounted once opened, so closing it loses no topic, progress or error. */
+  const exploreUsedRef = useRef(false);
+  if (exploreOpen) exploreUsedRef.current = true;
   const closeExplore = useCallback(() => setExploreOpen(false), []);
   useDismissable(exploreOpen, closeExplore, explorePanelRef, exploreToggleRef);
 
@@ -611,7 +614,7 @@ export function App({
         class="app-shell__settings"
         hidden={!exploreOpen}
       >
-        {exploreOpen && (
+        {exploreUsedRef.current && (
           <ExploreContainer
             subscribedIds={subscribedIds}
             initialTopic={exploreTopic}

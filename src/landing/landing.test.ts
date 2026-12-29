@@ -30,7 +30,7 @@ describe("landing page", () => {
   it("has a sample reader that answers to J, K, S and M, and to its buttons", () => {
     const root = page();
     startDemo(root);
-    const rows = [...root.querySelectorAll(".demo__row")];
+    const rows = [...root.querySelectorAll<HTMLElement>(".demo__row")];
     const title = () => root.querySelector("[data-title]")!.textContent;
     const press = (key: string, init = {}) =>
       root.dispatchEvent(
@@ -40,6 +40,11 @@ describe("landing page", () => {
         }),
       );
     const first = title();
+
+    // Only while the sample is in use: elsewhere, letters belong to the page.
+    press("j");
+    expect(title()).toBe(first);
+    rows[0].focus();
 
     press("k");
     expect(title()).toBe(first);
@@ -57,7 +62,13 @@ describe("landing page", () => {
 });
 
 describe("who skips the landing page", () => {
-  function runEnter({ mark = false, installed = false, hash = "", still = false } = {}) {
+  function runEnter({
+    mark = false,
+    installed = false,
+    hash = "",
+    still = false,
+    settles = false,
+  } = {}) {
     const replace = vi.fn();
     const root = page();
     new Function(
@@ -72,7 +83,14 @@ describe("who skips the landing page", () => {
       { getItem: () => (mark ? "1" : null) },
       (query: string) => ({ matches: query.includes("standalone") ? installed : still }),
       root,
-      () => {},
+      (settle: () => void) => {
+        if (!settles) return;
+        startDemo(root);
+        // Off and on again before the opening is over.
+        root.querySelector<HTMLElement>("[data-noise]")!.click();
+        root.querySelector<HTMLElement>("[data-noise]")!.click();
+        settle();
+      },
     );
     return { replace, classes: root.documentElement.className };
   }
@@ -81,6 +99,8 @@ describe("who skips the landing page", () => {
     expect(runEnter()).toMatchObject({ classes: "js noisy" });
     expect(runEnter().replace).not.toHaveBeenCalled();
     expect(runEnter({ still: true }).classes).toBe("js");
+    // The opening does not undo what the visitor chose meanwhile.
+    expect(runEnter({ settles: true }).classes).toContain("noisy");
   });
 
   it("sends in whoever used or installed the app, unless they came to read it", () => {

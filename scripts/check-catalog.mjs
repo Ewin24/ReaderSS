@@ -13,6 +13,8 @@ import { runnerImport } from "vite";
 const CATALOG = new URL("../src/domain/catalog/catalog.json", import.meta.url);
 const MAX_AGE_DAYS = 90;
 const CONCURRENCY = 16;
+/** More failures than this say something about the network, not the feeds. */
+const MAX_PRUNED_SHARE = 0.2;
 
 const load = async (path) =>
   (await runnerImport(fileURLToPath(new URL(path, import.meta.url)), { configFile: false })).module;
@@ -66,10 +68,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   });
   console.log(`${feeds.length - failed.size} of ${feeds.length} feeds work.`);
 
-  if (process.argv.includes("--prune")) {
-    for (const topic of topics) topic.feeds = topic.feeds.filter((feed) => !failed.has(feed));
-    writeFileSync(CATALOG, `${JSON.stringify(topics, null, 2)}\n`);
-  } else if (failed.size > 0) {
+  const pruned = topics.map((topic) => ({
+    ...topic,
+    feeds: topic.feeds.filter((feed) => !failed.has(feed)),
+  }));
+  if (!process.argv.includes("--prune")) {
+    process.exitCode = failed.size > 0 ? 1 : 0;
+  } else if (
+    failed.size > feeds.length * MAX_PRUNED_SHARE ||
+    pruned.some((topic) => topic.feeds.length === 0)
+  ) {
+    console.error("Too many failures to prune safely; the catalog was not changed.");
     process.exitCode = 1;
+  } else {
+    writeFileSync(CATALOG, `${JSON.stringify(pruned, null, 2)}\n`);
   }
 }

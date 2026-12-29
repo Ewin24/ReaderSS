@@ -21,6 +21,7 @@ export async function enterIfKnown(go = (url: string) => location.replace(url)):
 export function startDemo(root: Document): void {
   const rows = [...root.querySelectorAll<HTMLElement>(".demo__row")];
   const part = (name: string) => root.querySelector<HTMLElement>(`.demo__pane [data-${name}]`)!;
+  const demo = root.querySelector(".demo")!;
   let current = 0;
 
   function open(index: number) {
@@ -54,12 +55,16 @@ export function startDemo(root: Document): void {
   });
   root.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    // Only while the sample is in use (WCAG 2.1.4): there is no setting here to
+    // turn single letters off.
+    if (!demo.contains(root.activeElement) && !demo.matches(":hover")) return;
     const key = event.key.toLowerCase();
     if (Object.hasOwn(actions, key)) press(key);
   });
 
   const noise = root.querySelector<HTMLElement>("[data-noise]")!;
   noise.addEventListener("click", () => {
+    root.documentElement.dataset.chosen = "true";
     const noisy = root.documentElement.classList.toggle("noisy");
     noise.setAttribute("aria-pressed", String(noisy));
   });
