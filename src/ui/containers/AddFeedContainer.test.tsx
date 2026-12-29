@@ -33,7 +33,7 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     getEntry: vi.fn(),
     getEntryByFeedAndGuid: vi.fn(),
     putEntry: vi.fn(),
-    deleteEntry: vi.fn(),
+    pruneEntry: vi.fn(),
     listEntriesByFeed: vi.fn(),
     listEntriesByFeedPublished: vi.fn(),
     listEntriesByPublished: vi.fn(),

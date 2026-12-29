@@ -17,7 +17,9 @@ export interface LocalStorePort {
   getEntry(id: string): Promise<Entry | undefined>;
   getEntryByFeedAndGuid(feedId: string, guid: string): Promise<Entry | undefined>;
   putEntry(entry: Entry): Promise<void>;
-  deleteEntry(id: string): Promise<void>;
+  /** Deletes an entry unless it is starred NOW: the reader may have starred it
+   * after it was chosen for pruning. */
+  pruneEntry(id: string): Promise<void>;
   /**
    * Applies `patch` to the feed AS IT IS NOW in the store and writes
    * `entries` with it, in one transaction. Resolves `false`, writing nothing,
@@ -26,7 +28,8 @@ export interface LocalStorePort {
    * `refreshFeeds` depends on both halves. A refresh holds its copy of the
    * feed across a slow network request; writing that whole copy back would
    * undo a note or collection the reader changed meanwhile, and would bring
-   * back a feed they removed.
+   * back a feed they removed. For the same reason, an entry that already exists
+   * keeps its stored read/starred state whatever `entries` says.
    */
   updateFeed(id: string, patch: Partial<Feed>, entries?: readonly Entry[]): Promise<boolean>;
   /**

@@ -56,7 +56,7 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     getEntry: vi.fn(),
     getEntryByFeedAndGuid: vi.fn(),
     putEntry: vi.fn().mockResolvedValue(undefined),
-    deleteEntry: vi.fn().mockResolvedValue(undefined),
+    pruneEntry: vi.fn().mockResolvedValue(undefined),
     listEntriesByFeed: vi.fn().mockResolvedValue([]),
     listEntriesByFeedPublished: vi.fn(),
     listEntriesByPublished: vi.fn(),
@@ -330,7 +330,7 @@ describe("refreshFeeds", () => {
     const localStore = makeLocalStore({
       listFeeds: vi.fn().mockResolvedValue([feed]),
       listEntriesByFeed: vi.fn().mockResolvedValue([oldReadEntry1, oldReadEntry2]),
-      deleteEntry: vi
+      pruneEntry: vi
         .fn()
         .mockImplementation((id: string) =>
           id === "feed-1:old-1"
@@ -360,8 +360,8 @@ describe("refreshFeeds", () => {
     const outcome = result.outcomes.find((o) => o.feedId === feed.id);
     expect(outcome).toEqual(expect.objectContaining({ status: "updated", pruneFailedCount: 1 }));
     // Both prunable entries are attempted, not abandoned at the first failure.
-    expect(localStore.deleteEntry).toHaveBeenCalledWith("feed-1:old-1");
-    expect(localStore.deleteEntry).toHaveBeenCalledWith("feed-1:old-2");
+    expect(localStore.pruneEntry).toHaveBeenCalledWith("feed-1:old-1");
+    expect(localStore.pruneEntry).toHaveBeenCalledWith("feed-1:old-2");
   });
 
   it("re-keys a feed with unstable GUIDs, detected via detectsUnstableGuid", async () => {
@@ -425,7 +425,7 @@ describe("refreshFeeds", () => {
       clock: makeClock("2024-06-01T00:00:00.000Z"),
     });
 
-    expect(localStore.deleteEntry).toHaveBeenCalledWith("feed-1:old-read");
+    expect(localStore.pruneEntry).toHaveBeenCalledWith("feed-1:old-read");
   });
 
   it("never prunes an entry the feed still serves, so it cannot come back as unread", async () => {
@@ -458,7 +458,7 @@ describe("refreshFeeds", () => {
       clock: makeClock("2024-06-01T00:00:00.000Z"),
     });
 
-    expect(localStore.deleteEntry).not.toHaveBeenCalled();
+    expect(localStore.pruneEntry).not.toHaveBeenCalled();
   });
 
   it("writes only fetch bookkeeping, never the note or collection it read before fetching", async () => {
@@ -502,7 +502,7 @@ describe("refreshFeeds", () => {
     });
 
     expect(result.failedCount).toBe(0);
-    expect(localStore.deleteEntry).not.toHaveBeenCalled();
+    expect(localStore.pruneEntry).not.toHaveBeenCalled();
   });
 
   it("reports a partial refresh: how many feeds failed, distinctly per feed", async () => {

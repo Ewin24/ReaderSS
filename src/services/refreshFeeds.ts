@@ -182,10 +182,8 @@ async function refreshOneFeed(deps: RefreshFeedsDeps, feed: Feed): Promise<FeedR
     // `await`s above. A `toggleRead`/`toggleStar` write can land in that
     // window; merging against the stale snapshot would silently revert it
     // the moment this refresh also happens to change the entry's content.
-    // This does not make the read-then-write atomic -- IndexedDB gives no
-    // compare-and-swap primitive through this port -- but it shrinks the
-    // race window down to the gap between this read and the write below,
-    // instead of spanning the entire fetch+parse duration.
+    // A toggle landing between this read and the write is covered too:
+    // `updateFeed` keeps the state stored at the moment it writes.
     const current = (await deps.localStore.getEntry(existing.id)) ?? existing;
     const merged = preserveLocalState(incoming, current, now);
     entriesToWrite.push(merged);
@@ -234,7 +232,7 @@ async function refreshOneFeed(deps: RefreshFeedsDeps, feed: Feed): Promise<FeedR
   let pruneFailedCount = 0;
   for (const id of prunableIds) {
     try {
-      await deps.localStore.deleteEntry(id);
+      await deps.localStore.pruneEntry(id);
     } catch {
       pruneFailedCount += 1;
     }

@@ -95,8 +95,8 @@ export function createIdbLocalStore(db: ReaderSSDatabase): LocalStorePort {
     async updateFeed(id, patch, entries = []) {
       // One shared, explicitly-aborted transaction -- mirrors the pattern
       // `deleteFeed` above already established for a multi-store write.
-      // The feed is re-read INSIDE it, so the patch lands on the current row.
-      // Writes are queued
+      // The feed and entries are re-read INSIDE it, before any write, so the
+      // patch lands on the current rows. Writes are then queued
       // synchronously (no `await` between them) so the transaction stays
       // active for the whole batch; on any failure -- including a state
       // guard rejecting one entry partway through -- the transaction is
@@ -120,8 +120,20 @@ export function createIdbLocalStore(db: ReaderSSDatabase): LocalStorePort {
           await tx.done;
           return false;
         }
+        const storedEntries = await Promise.all(entries.map((entry) => entriesStore.get(entry.id)));
         pending.push(feedsStore.put({ ...current, ...patch, id }));
-        for (const entry of entries) {
+        for (const [index, incoming] of entries.entries()) {
+          const stored = storedEntries[index];
+          const entry =
+            stored === undefined
+              ? incoming
+              : {
+                  ...incoming,
+                  read: stored.read,
+                  readChangedAt: stored.readChangedAt,
+                  starred: stored.starred,
+                  starredChangedAt: stored.starredChangedAt,
+                };
           assertValidEntryState(entry);
           pending.push(entriesStore.put(entry));
         }
@@ -176,8 +188,11 @@ export function createIdbLocalStore(db: ReaderSSDatabase): LocalStorePort {
         throw error;
       }
     },
-    async deleteEntry(id) {
-      await db.delete("entries", id);
+    async pruneEntry(id) {
+      const tx = db.transaction("entries", "readwrite");
+      const entry = await tx.store.get(id);
+      if (entry?.starred === 0) await tx.store.delete(id);
+      await tx.done;
     },
 
     async listEntriesByFeed(feedId) {

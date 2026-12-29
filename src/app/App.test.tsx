@@ -113,7 +113,7 @@ function makeLocalStore(domainFeeds: Feed[], domainEntries: Entry[]): LocalStore
     getEntry: vi.fn(async (id: string) => domainEntries.find((entry) => entry.id === id)),
     getEntryByFeedAndGuid: vi.fn(),
     putEntry: vi.fn().mockResolvedValue(undefined),
-    deleteEntry: vi.fn(),
+    pruneEntry: vi.fn(),
     listEntriesByFeed: vi.fn(async (feedId: string) =>
       domainEntries.filter((entry) => entry.feedId === feedId),
     ),
@@ -894,7 +894,7 @@ describe("App", () => {
         putEntry: vi.fn(async (entry: Entry) => {
           entriesState = entriesState.map((e) => (e.id === entry.id ? entry : e));
         }),
-        deleteEntry: vi.fn(),
+        pruneEntry: vi.fn(),
         listEntriesByFeed: vi.fn(async (feedId: string) =>
           entriesState.filter((e) => e.feedId === feedId),
         ),

@@ -97,7 +97,7 @@ describe("entries — CRUD and by-feed / by-feed-guid", () => {
   it("deletes a single entry", async () => {
     await store.putEntry(entry({ id: "feed:1", feedId: "feed" }));
 
-    await store.deleteEntry("feed:1");
+    await store.pruneEntry("feed:1");
 
     expect(await store.getEntry("feed:1")).toBeUndefined();
   });
@@ -222,6 +222,40 @@ describe("updateFeed — atomic patch of an existing feed plus its entries", () 
       folder: "Tech",
       etag: "v2",
     });
+  });
+
+  it("keeps the read and starred state each entry has NOW, not the one it was handed", async () => {
+    const f = feed({ id: "https://state.example/feed.xml" });
+    const stale = entry({ id: `${f.id}:1`, feedId: f.id });
+    const changed = {
+      ...stale,
+      read: 1 as const,
+      readChangedAt: "2026-01-02T00:00:00.000Z",
+      starred: 1 as const,
+      starredChangedAt: "2026-01-02T00:00:00.000Z",
+    };
+    await store.putFeed(f);
+    await store.putEntry(changed);
+
+    await store.updateFeed(f.id, {}, [{ ...stale, title: "Corrected title" }]);
+
+    expect(await store.getEntry(stale.id)).toEqual({ ...changed, title: "Corrected title" });
+  });
+
+  it("never prunes an entry that was starred after it was chosen for pruning", async () => {
+    const starred = {
+      ...entry({
+        id: "https://prune.example/feed.xml:1",
+        feedId: "https://prune.example/feed.xml",
+      }),
+      starred: 1 as const,
+      starredChangedAt: "2026-01-02T00:00:00.000Z",
+    };
+    await store.putEntry(starred);
+
+    await store.pruneEntry(starred.id);
+
+    expect(await store.getEntry(starred.id)).toEqual(starred);
   });
 
   it("writes nothing at all when the feed no longer exists", async () => {
