@@ -85,7 +85,9 @@ describe("refreshFeeds", () => {
   it("caps concurrency at 4 in-flight feed fetches", async () => {
     let active = 0;
     let peak = 0;
-    const feeds = Array.from({ length: 6 }, (_, i) => makeFeed({ id: `feed-${i}`, url: `https://example.com/${i}.xml` }));
+    const feeds = Array.from({ length: 6 }, (_, i) =>
+      makeFeed({ id: `feed-${i}`, url: `https://example.com/${i}.xml` }),
+    );
     const feedSource = makeFeedSource(async (): Promise<FeedFetchResult> => {
       active += 1;
       peak = Math.max(peak, active);
@@ -110,7 +112,11 @@ describe("refreshFeeds", () => {
     const okFeed = makeFeed({ id: "feed-ok", lastSuccessAt: "2024-05-01T00:00:00.000Z" });
     const feedSource = makeFeedSource(async (url): Promise<FeedFetchResult> =>
       url.includes("feed-bad")
-        ? { status: "error", code: "UPSTREAM_TIMEOUT", message: "example.com did not respond within 10s" }
+        ? {
+            status: "error",
+            code: "UPSTREAM_TIMEOUT",
+            message: "example.com did not respond within 10s",
+          }
         : { status: "not-modified" },
     );
     const localStore = makeLocalStore({
@@ -140,7 +146,10 @@ describe("refreshFeeds", () => {
       .mock.calls.find(([id]) => id === "feed-bad")?.[1];
     expect(persistedBadFeed).not.toHaveProperty("lastSuccessAt"); // unchanged
     expect(persistedBadFeed?.lastFetchedAt).toBe("2024-06-01T00:00:00.000Z"); // attempt recorded
-    expect(persistedBadFeed?.lastError).toEqual({ code: "UPSTREAM_TIMEOUT", at: "2024-06-01T00:00:00.000Z" });
+    expect(persistedBadFeed?.lastError).toEqual({
+      code: "UPSTREAM_TIMEOUT",
+      at: "2024-06-01T00:00:00.000Z",
+    });
   });
 
   it("isolates a feed whose fetch throws unexpectedly, without rejecting the batch", async () => {
@@ -150,7 +159,9 @@ describe("refreshFeeds", () => {
       if (url.includes("throws")) throw new Error("unexpected network stack failure");
       return { status: "not-modified" } as FeedFetchResult;
     });
-    const localStore = makeLocalStore({ listFeeds: vi.fn().mockResolvedValue([throwingFeed, okFeed]) });
+    const localStore = makeLocalStore({
+      listFeeds: vi.fn().mockResolvedValue([throwingFeed, okFeed]),
+    });
 
     const result = await refreshFeeds({
       feedSource,
@@ -319,9 +330,13 @@ describe("refreshFeeds", () => {
     const localStore = makeLocalStore({
       listFeeds: vi.fn().mockResolvedValue([feed]),
       listEntriesByFeed: vi.fn().mockResolvedValue([oldReadEntry1, oldReadEntry2]),
-      deleteEntry: vi.fn().mockImplementation((id: string) =>
-        id === "feed-1:old-1" ? Promise.reject(new Error("IndexedDB quota exceeded")) : Promise.resolve(undefined),
-      ),
+      deleteEntry: vi
+        .fn()
+        .mockImplementation((id: string) =>
+          id === "feed-1:old-1"
+            ? Promise.reject(new Error("IndexedDB quota exceeded"))
+            : Promise.resolve(undefined),
+        ),
     });
     const feedSource = makeFeedSource(async (): Promise<FeedFetchResult> => ({
       status: "updated",
@@ -497,8 +512,10 @@ describe("refreshFeeds", () => {
       makeFeed({ id: "f3", url: "https://example.com/f3.xml" }),
     ];
     const feedSource = makeFeedSource(async (url): Promise<FeedFetchResult> => {
-      if (url.includes("f1")) return { status: "error", code: "UPSTREAM_TIMEOUT", message: "f1 timed out" };
-      if (url.includes("f2")) return { status: "error", code: "UNSUPPORTED_CONTENT_TYPE", message: "f2 is not a feed" };
+      if (url.includes("f1"))
+        return { status: "error", code: "UPSTREAM_TIMEOUT", message: "f1 timed out" };
+      if (url.includes("f2"))
+        return { status: "error", code: "UNSUPPORTED_CONTENT_TYPE", message: "f2 is not a feed" };
       return { status: "not-modified" };
     });
     const localStore = makeLocalStore({ listFeeds: vi.fn().mockResolvedValue(feeds) });

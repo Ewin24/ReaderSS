@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DomPurifySanitizer, MAX_CACHEABLE_ENTRY_BYTES, MAX_TOTAL_CACHE_BYTES } from "./domPurifySanitizer";
+import {
+  DomPurifySanitizer,
+  MAX_CACHEABLE_ENTRY_BYTES,
+  MAX_TOTAL_CACHE_BYTES,
+} from "./domPurifySanitizer";
 
 /**
  * These assert on the adapter directly (the raw sanitized string), covering
@@ -56,9 +60,9 @@ describe("DomPurifySanitizer", () => {
 
   it("removes style elements and the style attribute", () => {
     const sanitizer = new DomPurifySanitizer();
-    expect(sanitizer.sanitize("<style>body{background:url(javascript:alert(1))}</style>", "k9")).not.toContain(
-      "<style",
-    );
+    expect(
+      sanitizer.sanitize("<style>body{background:url(javascript:alert(1))}</style>", "k9"),
+    ).not.toContain("<style");
     expect(sanitizer.sanitize('<p style="color:red">x</p>', "k10")).not.toContain("style=");
   });
 
@@ -110,7 +114,9 @@ describe("DomPurifySanitizer", () => {
 
   it("does not throw and returns a non-blank result on malformed/nested markup", () => {
     const sanitizer = new DomPurifySanitizer();
-    expect(() => sanitizer.sanitize("<div><span><script>alert(1)</script>unclosed", "k14")).not.toThrow();
+    expect(() =>
+      sanitizer.sanitize("<div><span><script>alert(1)</script>unclosed", "k14"),
+    ).not.toThrow();
     const clean = sanitizer.sanitize("<div><span><script>alert(1)</script>unclosed", "k14");
     expect(clean).not.toContain("alert(1)");
   });

@@ -114,7 +114,12 @@ async function refreshOneFeed(deps: RefreshFeedsDeps, feed: Feed): Promise<FeedR
       lastFetchedAt: now,
       lastError: { code: fetchResult.code, at: now },
     });
-    return { feedId: feed.id, status: "failed", errorCode: fetchResult.code, errorMessage: fetchResult.message };
+    return {
+      feedId: feed.id,
+      status: "failed",
+      errorCode: fetchResult.code,
+      errorMessage: fetchResult.message,
+    };
   }
 
   if (fetchResult.status === "not-modified") {
@@ -126,13 +131,22 @@ async function refreshOneFeed(deps: RefreshFeedsDeps, feed: Feed): Promise<FeedR
     return { feedId: feed.id, status: "unchanged" };
   }
 
-  const parseResult = deps.feedParser.parse({ body: fetchResult.body, feedId: feed.id, fetchedAt: now });
+  const parseResult = deps.feedParser.parse({
+    body: fetchResult.body,
+    feedId: feed.id,
+    fetchedAt: now,
+  });
   if (parseResult.status === "error") {
     await deps.localStore.updateFeed(feed.id, {
       lastFetchedAt: now,
       lastError: { code: parseResult.code, at: now },
     });
-    return { feedId: feed.id, status: "failed", errorCode: parseResult.code, errorMessage: parseResult.message };
+    return {
+      feedId: feed.id,
+      status: "failed",
+      errorCode: parseResult.code,
+      errorMessage: parseResult.message,
+    };
   }
 
   const existingEntries = await deps.localStore.listEntriesByFeed(feed.id);
@@ -258,5 +272,8 @@ export async function refreshFeeds(deps: RefreshFeedsDeps): Promise<RefreshFeeds
     });
   }
 
-  return { outcomes, failedCount: outcomes.filter((outcome) => outcome.status === "failed").length };
+  return {
+    outcomes,
+    failedCount: outcomes.filter((outcome) => outcome.status === "failed").length,
+  };
 }

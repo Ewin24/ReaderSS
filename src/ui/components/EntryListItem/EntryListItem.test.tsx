@@ -15,11 +15,7 @@ function renderItem(overrides: Partial<typeof entry> = {}, selected = false) {
   const onSelect = vi.fn();
   render(
     <ul>
-      <EntryListItem
-        entry={{ ...entry, ...overrides }}
-        selected={selected}
-        onSelect={onSelect}
-      />
+      <EntryListItem entry={{ ...entry, ...overrides }} selected={selected} onSelect={onSelect} />
     </ul>,
   );
   return { onSelect };
@@ -31,9 +27,7 @@ describe("EntryListItem", () => {
 
     const item = screen.getByRole("listitem");
     expect(item).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /indexeddb in practice/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /indexeddb in practice/i })).toBeInTheDocument();
   });
 
   it("exposes title, source feed, published time, and read/starred state in its accessible name", () => {
@@ -84,7 +78,9 @@ describe("EntryListItem", () => {
     it("does not render toggle controls when no toggle handler is provided (backward compatible)", () => {
       renderItem();
 
-      expect(screen.queryByRole("button", { name: /mark.*as (read|unread)/i })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /mark.*as (read|unread)/i }),
+      ).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /^(star|unstar)/i })).not.toBeInTheDocument();
     });
 
@@ -115,7 +111,9 @@ describe("EntryListItem", () => {
     it("exposes a star/unstar toggle with an accessible name naming both the entry and its current state", () => {
       renderWithToggles({ starred: 0 });
 
-      expect(screen.getByRole("button", { name: 'Star "IndexedDB in practice"' })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: 'Star "IndexedDB in practice"' }),
+      ).toBeInTheDocument();
     });
 
     it("calls onToggleStar with the entry id when the star toggle is activated, without triggering onSelect", () => {

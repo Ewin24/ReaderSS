@@ -20,7 +20,10 @@ function makeFeed(overrides: Partial<Feed> = {}): Feed {
 }
 
 function makeDeps(feed: Feed | undefined, putFeed = vi.fn().mockResolvedValue(undefined)) {
-  const localStore = { getFeed: vi.fn().mockResolvedValue(feed), putFeed } as unknown as LocalStorePort;
+  const localStore = {
+    getFeed: vi.fn().mockResolvedValue(feed),
+    putFeed,
+  } as unknown as LocalStorePort;
   return { deps: { localStore }, putFeed };
 }
 

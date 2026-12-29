@@ -121,9 +121,7 @@ describe("flattenOpmlOutlines", () => {
   });
 
   it("preserves the URL verbatim, not its normalized identity form", () => {
-    const nodes: OpmlOutlineNode[] = [
-      { text: "Odd", xmlUrl: "https://EXAMPLE.com/Feed/?x=1" },
-    ];
+    const nodes: OpmlOutlineNode[] = [{ text: "Odd", xmlUrl: "https://EXAMPLE.com/Feed/?x=1" }];
 
     // Normalization is a comparison key; what gets fetched is what was written.
     expect(flattenOpmlOutlines(nodes)[0].url).toBe("https://EXAMPLE.com/Feed/?x=1");
@@ -252,9 +250,7 @@ describe("flattenOpmlOutlines — the category attribute", () => {
     const nodes: OpmlOutlineNode[] = [
       {
         text: "Nested folder",
-        outlines: [
-          { text: "A", xmlUrl: "https://a.example.com/f.xml", category: "/Ignored" },
-        ],
+        outlines: [{ text: "A", xmlUrl: "https://a.example.com/f.xml", category: "/Ignored" }],
       },
     ];
 

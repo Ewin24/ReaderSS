@@ -34,7 +34,10 @@ function makeEntry(overrides: Partial<Entry> = {}): Entry {
   };
 }
 
-function makeLocalStore(entry: Entry | undefined, overrides: Partial<LocalStorePort> = {}): LocalStorePort {
+function makeLocalStore(
+  entry: Entry | undefined,
+  overrides: Partial<LocalStorePort> = {},
+): LocalStorePort {
   return {
     getFeed: vi.fn(),
     listFeeds: vi.fn(),
@@ -65,7 +68,11 @@ describe("toggleRead", () => {
 
     const result = await toggleRead({ localStore, clock }, entry.id, 1);
 
-    expect(result).toEqual({ status: "updated", read: 1, readChangedAt: "2024-06-01T00:00:00.000Z" });
+    expect(result).toEqual({
+      status: "updated",
+      read: 1,
+      readChangedAt: "2024-06-01T00:00:00.000Z",
+    });
     expect(localStore.putEntry).toHaveBeenCalledWith(
       expect.objectContaining({ read: 1, readChangedAt: "2024-06-01T00:00:00.000Z" }),
     );

@@ -124,9 +124,7 @@ describe("e2e: add a feed, read/unread, star -- real store, real services, netwo
     });
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(postOneButton).toHaveAccessibleName(/unread/i);
-    expect(
-      screen.getByRole("button", { name: /^example blog, 2 unread$/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^example blog, 2 unread$/i })).toBeInTheDocument();
 
     // --- star it -------------------------------------------------------
     const starButton = await screen.findByRole("button", { name: /^star$/i });

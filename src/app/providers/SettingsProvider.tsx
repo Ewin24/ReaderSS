@@ -21,7 +21,14 @@
  * stay deps-injected and are called here directly).
  */
 import { createContext, type ComponentChildren } from "preact";
-import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "preact/hooks";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "preact/hooks";
 import type { VisualSettings } from "../../domain/visual/visualSettings";
 import { DEFAULT_VISUAL_SETTINGS } from "../../domain/visual/visualSettings";
 import { loadVisualSettings, saveVisualSettings } from "../../services/visualSettings";
@@ -47,10 +54,10 @@ export interface SettingsProviderProps {
 
 export function SettingsProvider({ children, initialSettings }: SettingsProviderProps) {
   const services = useServices();
-  const [settings, setSettings] = useState<VisualSettings>(initialSettings ?? DEFAULT_VISUAL_SETTINGS);
-  const [status, setStatus] = useState<"loading" | "ready">(
-    initialSettings ? "ready" : "loading",
+  const [settings, setSettings] = useState<VisualSettings>(
+    initialSettings ?? DEFAULT_VISUAL_SETTINGS,
   );
+  const [status, setStatus] = useState<"loading" | "ready">(initialSettings ? "ready" : "loading");
   const [saveError, setSaveError] = useState<string | null>(null);
   const prefersDark = useMediaQuery(DARK_MEDIA_QUERY);
 
@@ -78,17 +85,17 @@ export function SettingsProvider({ children, initialSettings }: SettingsProvider
 
   const updateSettings = useCallback(
     (patch: Partial<VisualSettings>) => {
-    // Merge optimistically and apply immediately. The new value stays in the
-    // session even if the persist write fails, so the user always sees the
-    // change take effect (a failed write must not silently undo the click).
-    const next = { ...settings, ...patch };
-    setSettings(next);
-    setSaveError(null);
-    saveVisualSettings(services, next).then((result) => {
-      if (result.status === "error") {
-        setSaveError(result.message);
-      }
-    });
+      // Merge optimistically and apply immediately. The new value stays in the
+      // session even if the persist write fails, so the user always sees the
+      // change take effect (a failed write must not silently undo the click).
+      const next = { ...settings, ...patch };
+      setSettings(next);
+      setSaveError(null);
+      saveVisualSettings(services, next).then((result) => {
+        if (result.status === "error") {
+          setSaveError(result.message);
+        }
+      });
     },
     [services, settings],
   );

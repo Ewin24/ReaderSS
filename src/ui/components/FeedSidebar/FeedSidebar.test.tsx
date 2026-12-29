@@ -9,38 +9,29 @@ const feeds = [
 
 describe("FeedSidebar", () => {
   it("renders one entry per feed as a real button, inside a navigation landmark", () => {
-    render(
-      <FeedSidebar feeds={feeds} selectedFeedId={null} onSelectFeed={vi.fn()} />,
-    );
+    render(<FeedSidebar feeds={feeds} selectedFeedId={null} onSelectFeed={vi.fn()} />);
 
     const nav = screen.getByRole("navigation", { name: "Feeds" });
     expect(nav).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /hacker news/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /ars technica/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /hacker news/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /ars technica/i })).toBeInTheDocument();
   });
 
   it("marks the selected feed as current for assistive technology", () => {
-    render(
-      <FeedSidebar feeds={feeds} selectedFeedId="feed-2" onSelectFeed={vi.fn()} />,
-    );
+    render(<FeedSidebar feeds={feeds} selectedFeedId="feed-2" onSelectFeed={vi.fn()} />);
 
-    expect(
-      screen.getByRole("button", { name: /ars technica/i }),
-    ).toHaveAttribute("aria-current", "true");
-    expect(
-      screen.getByRole("button", { name: /hacker news/i }),
-    ).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("button", { name: /ars technica/i })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: /hacker news/i })).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 
   it("calls onSelectFeed with the feed id when a feed button is activated", () => {
     const onSelectFeed = vi.fn();
-    render(
-      <FeedSidebar feeds={feeds} selectedFeedId={null} onSelectFeed={onSelectFeed} />,
-    );
+    render(<FeedSidebar feeds={feeds} selectedFeedId={null} onSelectFeed={onSelectFeed} />);
 
     fireEvent.click(screen.getByRole("button", { name: /hacker news/i }));
 
@@ -68,22 +59,13 @@ describe("FeedSidebar", () => {
         />,
       );
 
-      expect(
-        screen.getByRole("button", { name: /hacker news.*3 unread/i }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: /ars technica.*0 unread/i }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /hacker news.*3 unread/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /ars technica.*0 unread/i })).toBeInTheDocument();
     });
   });
 });
 
-function item(
-  id: string,
-  title: string,
-  folder: string | null,
-  unreadCount = 0,
-): FeedSidebarItem {
+function item(id: string, title: string, folder: string | null, unreadCount = 0): FeedSidebarItem {
   return { id, title, folder, unreadCount };
 }
 
@@ -139,7 +121,9 @@ describe("FeedSidebar — collections", () => {
     render(<FeedSidebar feeds={grouped} selectedFeedId={null} onSelectFeed={vi.fn()} />);
 
     for (const feed of grouped) {
-      expect(screen.getByRole("button", { name: new RegExp(`^${feed.title},`, "i") })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: new RegExp(`^${feed.title},`, "i") }),
+      ).toBeInTheDocument();
     }
   });
 });
@@ -170,7 +154,9 @@ describe("FeedSidebar — moving a feed into a collection", () => {
   it("renders no move control at all when no handler is supplied", () => {
     render(<FeedSidebar feeds={feeds} selectedFeedId={null} onSelectFeed={vi.fn()} />);
 
-    expect(screen.queryByRole("button", { name: /move .* to a collection/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /move .* to a collection/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("lists the collections that currently exist, plus none and new", () => {
@@ -361,10 +347,9 @@ describe("FeedSidebar — collapsing collections", () => {
   it("labels the two numbers on hover, so the badge is not a riddle", () => {
     renderSidebar();
 
-    expect(screen.getByRole("heading", { name: "Comics" }).querySelector("[title]")).toHaveAttribute(
-      "title",
-      "2 feeds, 3 unread",
-    );
+    expect(
+      screen.getByRole("heading", { name: "Comics" }).querySelector("[title]"),
+    ).toHaveAttribute("title", "2 feeds, 3 unread");
   });
 
   it("names each heading, so heading navigation can reach it", () => {

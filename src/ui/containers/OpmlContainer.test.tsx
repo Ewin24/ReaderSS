@@ -114,7 +114,9 @@ describe("OpmlContainer — import", () => {
   it("notifies the parent so the feed list can refresh, but only when something was added", async () => {
     const onImported = vi.fn();
     renderContainer(
-      { localStore: makeLocalStore({ addFeedWithEntries: vi.fn().mockResolvedValue("duplicate") }) },
+      {
+        localStore: makeLocalStore({ addFeedWithEntries: vi.fn().mockResolvedValue("duplicate") }),
+      },
       { onImported },
     );
 
@@ -185,7 +187,9 @@ describe("OpmlContainer — export", () => {
       clicked.push(this);
     });
 
-    renderContainer({ localStore: makeLocalStore({ listFeeds: vi.fn().mockResolvedValue(feeds) }) });
+    renderContainer({
+      localStore: makeLocalStore({ listFeeds: vi.fn().mockResolvedValue(feeds) }),
+    });
     fireEvent.click(screen.getByRole("button", { name: /export opml/i }));
 
     expect(await screen.findByText(/exported 1 subscription\./i)).toBeInTheDocument();

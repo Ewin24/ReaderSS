@@ -107,7 +107,10 @@ export async function subscribeToFeed(
     return { status: "duplicate", existing };
   }
 
-  const fetchResult = await deps.feedSource.fetchFeed(input.url, { etag: null, lastModified: null });
+  const fetchResult = await deps.feedSource.fetchFeed(input.url, {
+    etag: null,
+    lastModified: null,
+  });
 
   if (fetchResult.status === "error") {
     if (fetchResult.code === "RELAY_UNAVAILABLE") {
@@ -127,7 +130,11 @@ export async function subscribeToFeed(
   }
 
   const now = deps.clock.now();
-  const parseResult = deps.feedParser.parse({ body: fetchResult.body, feedId: normalizedUrl, fetchedAt: now });
+  const parseResult = deps.feedParser.parse({
+    body: fetchResult.body,
+    feedId: normalizedUrl,
+    fetchedAt: now,
+  });
 
   if (parseResult.status === "error") {
     return { status: "not-a-feed", message: parseResult.message };

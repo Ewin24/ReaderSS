@@ -278,8 +278,7 @@ body {
       "pane";
   }
 
-  .app-shell[data-view="reading"]
-    > :not(.reading-pane, .app-shell__toggle-error) {
+  .app-shell[data-view="reading"] > :not(.reading-pane, .app-shell__toggle-error) {
     display: none;
   }
 }

@@ -66,9 +66,27 @@ describe("feedsmithOpmlCodec.serialize", () => {
       title: "ReaderSS subscriptions",
       createdAt: FIXED_NOW,
       feeds: [
-        { url: "https://arstechnica.com/feed/", title: "Ars Technica", folder: "Tech", note: null, siteUrl: null },
-        { url: "https://example.com/feed.xml", title: "Solo", folder: null, note: null, siteUrl: null },
-        { url: "https://news.ycombinator.com/rss", title: "HN", folder: "Tech", note: null, siteUrl: null },
+        {
+          url: "https://arstechnica.com/feed/",
+          title: "Ars Technica",
+          folder: "Tech",
+          note: null,
+          siteUrl: null,
+        },
+        {
+          url: "https://example.com/feed.xml",
+          title: "Solo",
+          folder: null,
+          note: null,
+          siteUrl: null,
+        },
+        {
+          url: "https://news.ycombinator.com/rss",
+          title: "HN",
+          folder: "Tech",
+          note: null,
+          siteUrl: null,
+        },
       ],
     });
 
@@ -81,12 +99,34 @@ describe("feedsmithOpmlCodec.serialize", () => {
 
   it("round-trips: what it writes, it can read back unchanged", () => {
     const feeds = [
-      { url: "https://arstechnica.com/feed/", title: "Ars Technica", folder: "Tech", note: null, siteUrl: null },
-      { url: "https://news.ycombinator.com/rss", title: "HN", folder: "Tech", note: null, siteUrl: null },
-      { url: "https://example.com/feed.xml", title: "Solo", folder: null, note: null, siteUrl: null },
+      {
+        url: "https://arstechnica.com/feed/",
+        title: "Ars Technica",
+        folder: "Tech",
+        note: null,
+        siteUrl: null,
+      },
+      {
+        url: "https://news.ycombinator.com/rss",
+        title: "HN",
+        folder: "Tech",
+        note: null,
+        siteUrl: null,
+      },
+      {
+        url: "https://example.com/feed.xml",
+        title: "Solo",
+        folder: null,
+        note: null,
+        siteUrl: null,
+      },
     ];
 
-    const xml = feedsmithOpmlCodec.serialize({ title: "ReaderSS subscriptions", createdAt: FIXED_NOW, feeds });
+    const xml = feedsmithOpmlCodec.serialize({
+      title: "ReaderSS subscriptions",
+      createdAt: FIXED_NOW,
+      feeds,
+    });
     const parsed = feedsmithOpmlCodec.parse(xml);
     if (parsed.status !== "parsed") throw new Error("round-trip produced an unreadable document");
 
@@ -106,14 +146,26 @@ describe("feedsmithOpmlCodec.serialize", () => {
     const xml = feedsmithOpmlCodec.serialize({
       title: "ReaderSS subscriptions",
       createdAt: FIXED_NOW,
-      feeds: [{ url: "https://example.com/feed.xml", title: null, folder: null, note: null, siteUrl: null }],
+      feeds: [
+        {
+          url: "https://example.com/feed.xml",
+          title: null,
+          folder: null,
+          note: null,
+          siteUrl: null,
+        },
+      ],
     });
 
     expect(xml).toContain('text="https://example.com/feed.xml"');
   });
 
   it("writes a valid, readable document even with no feeds at all", () => {
-    const xml = feedsmithOpmlCodec.serialize({ title: "ReaderSS subscriptions", feeds: [], createdAt: FIXED_NOW });
+    const xml = feedsmithOpmlCodec.serialize({
+      title: "ReaderSS subscriptions",
+      feeds: [],
+      createdAt: FIXED_NOW,
+    });
     const parsed = feedsmithOpmlCodec.parse(xml);
 
     expect(parsed.status).toBe("parsed");
@@ -134,7 +186,11 @@ describe("feedsmithOpmlCodec — feed notes", () => {
       },
     ];
 
-    const xml = feedsmithOpmlCodec.serialize({ title: "ReaderSS subscriptions", createdAt: FIXED_NOW, feeds });
+    const xml = feedsmithOpmlCodec.serialize({
+      title: "ReaderSS subscriptions",
+      createdAt: FIXED_NOW,
+      feeds,
+    });
     expect(xml).toContain('description="Long-form only. Skip the deal posts."');
 
     const parsed = feedsmithOpmlCodec.parse(xml);
@@ -155,7 +211,15 @@ describe("feedsmithOpmlCodec — feed notes", () => {
     const xml = feedsmithOpmlCodec.serialize({
       title: "ReaderSS subscriptions",
       createdAt: FIXED_NOW,
-      feeds: [{ url: "https://example.com/f.xml", title: "No note", folder: null, note: null, siteUrl: null }],
+      feeds: [
+        {
+          url: "https://example.com/f.xml",
+          title: "No note",
+          folder: null,
+          note: null,
+          siteUrl: null,
+        },
+      ],
     });
 
     // `description=""` would read as "a description that is blank", which is

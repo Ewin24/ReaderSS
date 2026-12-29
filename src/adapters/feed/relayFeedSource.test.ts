@@ -41,7 +41,10 @@ describe("RelayFeedSource.fetchFeed", () => {
       ),
     );
 
-    const result = await new RelayFeedSource().fetchFeed("https://blog.example.com/feed.xml", NO_VALIDATORS);
+    const result = await new RelayFeedSource().fetchFeed(
+      "https://blog.example.com/feed.xml",
+      NO_VALIDATORS,
+    );
 
     expect(result.status).toBe("updated");
     if (result.status === "updated") {
@@ -71,7 +74,10 @@ describe("RelayFeedSource.fetchFeed", () => {
   test("returns a 'not-modified' result on 304, with no body field", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => new Response(null, { status: 304, headers: { "X-Relay-Origin-Status": "304" } })),
+      vi.fn(
+        async () =>
+          new Response(null, { status: 304, headers: { "X-Relay-Origin-Status": "304" } }),
+      ),
     );
 
     const result = await new RelayFeedSource().fetchFeed("https://blog.example.com/feed.xml", {
@@ -83,7 +89,10 @@ describe("RelayFeedSource.fetchFeed", () => {
   });
 
   test("returns a RELAY_UNAVAILABLE error on a 304 missing the relay's own marker header", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 304 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 304 })),
+    );
 
     const result = await new RelayFeedSource().fetchFeed("https://blog.example.com/feed.xml", {
       etag: '"abc"',
@@ -115,7 +124,10 @@ describe("RelayFeedSource.fetchFeed", () => {
       ),
     );
 
-    const result = await new RelayFeedSource().fetchFeed("https://blog.example.com/feed.xml", NO_VALIDATORS);
+    const result = await new RelayFeedSource().fetchFeed(
+      "https://blog.example.com/feed.xml",
+      NO_VALIDATORS,
+    );
 
     expect(result).toEqual({
       status: "error",
@@ -133,12 +145,17 @@ describe("RelayFeedSource.fetchFeed", () => {
    * generic `NETWORK_ERROR` so the failure is specific, not generic.
    */
   test("passes a bounded AbortSignal to the relay fetch, and maps its abort to a distinct CLIENT_TIMEOUT code", async () => {
-    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
-      throw new DOMException("The operation timed out.", "TimeoutError");
-    });
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(
+      async () => {
+        throw new DOMException("The operation timed out.", "TimeoutError");
+      },
+    );
     vi.stubGlobal("fetch", fetchMock);
 
-    const result = await new RelayFeedSource().fetchFeed("https://blog.example.com/feed.xml", NO_VALIDATORS);
+    const result = await new RelayFeedSource().fetchFeed(
+      "https://blog.example.com/feed.xml",
+      NO_VALIDATORS,
+    );
 
     expect(fetchMock.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
     expect(result.status).toBe("error");
@@ -155,7 +172,10 @@ describe("RelayFeedSource.fetchFeed", () => {
       }),
     );
 
-    const result = await new RelayFeedSource().fetchFeed("https://blog.example.com/feed.xml", NO_VALIDATORS);
+    const result = await new RelayFeedSource().fetchFeed(
+      "https://blog.example.com/feed.xml",
+      NO_VALIDATORS,
+    );
 
     expect(result.status).toBe("error");
     if (result.status === "error") {
@@ -164,9 +184,15 @@ describe("RelayFeedSource.fetchFeed", () => {
   });
 
   test("falls back to UPSTREAM_ERROR when the error response body is not the expected JSON shape", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("not json", { status: 500 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("not json", { status: 500 })),
+    );
 
-    const result = await new RelayFeedSource().fetchFeed("https://blog.example.com/feed.xml", NO_VALIDATORS);
+    const result = await new RelayFeedSource().fetchFeed(
+      "https://blog.example.com/feed.xml",
+      NO_VALIDATORS,
+    );
 
     expect(result.status).toBe("error");
     if (result.status === "error") {
@@ -197,7 +223,10 @@ describe("RelayFeedSource.fetchFeed", () => {
       ),
     );
 
-    const result = await new RelayFeedSource().fetchFeed("https://blog.example.com/feed.xml", NO_VALIDATORS);
+    const result = await new RelayFeedSource().fetchFeed(
+      "https://blog.example.com/feed.xml",
+      NO_VALIDATORS,
+    );
 
     expect(result.status).toBe("error");
     if (result.status === "error") {
@@ -218,7 +247,10 @@ describe("RelayFeedSource.fetchFeed", () => {
       ),
     );
 
-    const result = await new RelayFeedSource().fetchFeed("https://blog.example.com/feed.xml", NO_VALIDATORS);
+    const result = await new RelayFeedSource().fetchFeed(
+      "https://blog.example.com/feed.xml",
+      NO_VALIDATORS,
+    );
 
     expect(result.status).toBe("error");
     if (result.status === "error") {
@@ -238,7 +270,10 @@ describe("RelayFeedSource.fetchFeed", () => {
       ),
     );
 
-    const result = await new RelayFeedSource().fetchFeed("https://blog.example.com/feed.xml", NO_VALIDATORS);
+    const result = await new RelayFeedSource().fetchFeed(
+      "https://blog.example.com/feed.xml",
+      NO_VALIDATORS,
+    );
 
     expect(result.status).toBe("updated");
   });
@@ -250,14 +285,20 @@ describe("RelayFeedSource.fetchFeed", () => {
         async () =>
           new Response(
             JSON.stringify({
-              error: { code: "PAYLOAD_TOO_LARGE", message: "response body exceeded the 5242880-byte limit" },
+              error: {
+                code: "PAYLOAD_TOO_LARGE",
+                message: "response body exceeded the 5242880-byte limit",
+              },
             }),
             { status: 413, headers: { "Content-Type": "application/json" } },
           ),
       ),
     );
 
-    const result = await new RelayFeedSource().fetchFeed("https://blog.example.com/feed.xml", NO_VALIDATORS);
+    const result = await new RelayFeedSource().fetchFeed(
+      "https://blog.example.com/feed.xml",
+      NO_VALIDATORS,
+    );
 
     expect(result.status).toBe("error");
     if (result.status === "error") {

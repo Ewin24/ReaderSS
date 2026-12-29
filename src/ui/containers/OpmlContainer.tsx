@@ -12,11 +12,7 @@ import { useServices } from "../../app/providers/ServicesContext";
 import { describeError } from "../../domain/errors/describeError";
 import { exportOpml } from "../../services/exportOpml";
 import { importOpml } from "../../services/importOpml";
-import {
-  OpmlPanel,
-  type OpmlExportState,
-  type OpmlImportState,
-} from "../components/OpmlPanel";
+import { OpmlPanel, type OpmlExportState, type OpmlImportState } from "../components/OpmlPanel";
 import { downloadTextFile } from "../downloadTextFile";
 
 export interface OpmlContainerProps {

@@ -42,4 +42,3 @@ describe("clampPage", () => {
     expect(clampPage(2, 0)).toBe(1);
   });
 });
-

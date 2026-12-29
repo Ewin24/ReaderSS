@@ -30,7 +30,10 @@ function isHtmlContentType(contentType: string | null): boolean {
 /** True when `response` carries none of the marks a real relay response
  * always has on a non-error path (see RELAY_MARKER_HEADER's doc comment). */
 function looksLikeMissingRelay(response: Response): boolean {
-  return response.headers.get(RELAY_MARKER_HEADER) === null || isHtmlContentType(response.headers.get("Content-Type"));
+  return (
+    response.headers.get(RELAY_MARKER_HEADER) === null ||
+    isHtmlContentType(response.headers.get("Content-Type"))
+  );
 }
 
 function relayUnavailableResult(): { status: "error"; code: "RELAY_UNAVAILABLE"; message: string } {
@@ -59,11 +62,16 @@ function isKnownErrorCode(value: unknown): value is FeedFetchErrorCode {
   return typeof value === "string" && (FEED_FETCH_ERROR_CODES as readonly string[]).includes(value);
 }
 
-async function parseRelayError(response: Response): Promise<{ code: FeedFetchErrorCode; message: string }> {
+async function parseRelayError(
+  response: Response,
+): Promise<{ code: FeedFetchErrorCode; message: string }> {
   try {
     const parsed = (await response.json()) as { error?: { code?: unknown; message?: unknown } };
     if (isKnownErrorCode(parsed.error?.code)) {
-      const message = typeof parsed.error?.message === "string" ? parsed.error.message : `relay returned ${response.status}`;
+      const message =
+        typeof parsed.error?.message === "string"
+          ? parsed.error.message
+          : `relay returned ${response.status}`;
       return { code: parsed.error.code, message };
     }
   } catch {

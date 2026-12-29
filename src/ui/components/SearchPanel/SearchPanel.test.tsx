@@ -144,7 +144,9 @@ describe("SearchPanel — results", () => {
     renderPanel({
       query: "rust",
       status: "done",
-      results: [feedResult({ matchedIn: "note", snippet: { before: "", match: "Rust", after: " things" } })],
+      results: [
+        feedResult({ matchedIn: "note", snippet: { before: "", match: "Rust", after: " things" } }),
+      ],
       totalCount: 1,
     });
 

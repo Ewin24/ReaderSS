@@ -26,11 +26,7 @@ describe("openReaderSSDatabase — v0 to v1 upgrade", () => {
 
     expect(openDb.name).toBe(DB_NAME);
     expect(openDb.version).toBe(DB_VERSION);
-    expect(Array.from(openDb.objectStoreNames).sort()).toEqual([
-      "config",
-      "entries",
-      "feeds",
-    ]);
+    expect(Array.from(openDb.objectStoreNames).sort()).toEqual(["config", "entries", "feeds"]);
   });
 
   it("creates the feeds store with the by-folder index", async () => {
@@ -106,11 +102,7 @@ describe("openReaderSSDatabase — destructive-reset escape hatch", () => {
     openDb = await openReaderSSDatabase();
 
     expect(openDb.version).toBe(DB_VERSION);
-    expect(Array.from(openDb.objectStoreNames).sort()).toEqual([
-      "config",
-      "entries",
-      "feeds",
-    ]);
+    expect(Array.from(openDb.objectStoreNames).sort()).toEqual(["config", "entries", "feeds"]);
   });
 
   it("preserves config/github across a destructive reset when it was readable", async () => {

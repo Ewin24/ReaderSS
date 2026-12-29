@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_RETENTION_POLICY,
-  selectPrunableEntries,
-  type PrunableEntry,
-} from "./prunePolicy";
+import { DEFAULT_RETENTION_POLICY, selectPrunableEntries, type PrunableEntry } from "./prunePolicy";
 
 const NOW = new Date("2026-08-19T00:00:00.000Z");
 

@@ -46,13 +46,17 @@ function makeEntry(id: string, title: string, bodyHtml: string | null = null): E
 function renderContainer(storeOverrides: Partial<LocalStorePort> = {}) {
   const localStore = {
     listFeeds: vi.fn().mockResolvedValue([makeFeed("feed-1", "Hacker News")]),
-    listEntriesByPublished: vi
-      .fn()
-      .mockResolvedValue([makeEntry("e1", "Kafka in practice")]),
+    listEntriesByPublished: vi.fn().mockResolvedValue([makeEntry("e1", "Kafka in practice")]),
     ...storeOverrides,
   } as unknown as LocalStorePort;
 
-  const services: Services = { localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub };
+  const services: Services = {
+    localStore,
+    clock,
+    feedSource,
+    feedParser,
+    opmlCodec: opmlCodecStub,
+  };
   const onSelectResult = vi.fn();
 
   const rendered = render(
@@ -185,9 +189,7 @@ describe("SearchContainer", () => {
 
     await type("kafka");
 
-    await waitFor(() =>
-      expect(screen.getByRole("alert")).toHaveTextContent("IndexedDB is gone"),
-    );
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("IndexedDB is gone"));
     expect(screen.getByRole("status")).toHaveTextContent("");
   });
 

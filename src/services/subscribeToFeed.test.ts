@@ -79,7 +79,8 @@ describe("subscribeToFeed", () => {
     expect(result.entryCount).toBe(1);
 
     expect(localStore.addFeedWithEntries).toHaveBeenCalledTimes(1);
-    const [persistedFeed, persistedEntries] = vi.mocked(localStore.addFeedWithEntries).mock.calls[0];
+    const [persistedFeed, persistedEntries] = vi.mocked(localStore.addFeedWithEntries).mock
+      .calls[0];
     expect(persistedFeed.normalizedUrl).toBe("https://example.com/feed.xml");
     expect(persistedEntries).toHaveLength(1);
   });
@@ -127,7 +128,8 @@ describe("subscribeToFeed", () => {
     const feedSource = makeFeedSource({
       status: "error",
       code: "RELAY_UNAVAILABLE",
-      message: "The app's feed relay did not respond -- this is a local setup problem, not an issue with the feed you entered.",
+      message:
+        "The app's feed relay did not respond -- this is a local setup problem, not an issue with the feed you entered.",
     });
 
     const result = await subscribeToFeed(
@@ -162,7 +164,11 @@ describe("subscribeToFeed", () => {
 
   it("rejects a malformed URL client-side before any network request", async () => {
     const localStore = makeLocalStore();
-    const feedSource = makeFeedSource({ status: "error", code: "NETWORK_ERROR", message: "unreachable" });
+    const feedSource = makeFeedSource({
+      status: "error",
+      code: "NETWORK_ERROR",
+      message: "unreachable",
+    });
 
     const result = await subscribeToFeed(
       { feedSource, feedParser, localStore, clock: makeClock() },
@@ -214,7 +220,11 @@ describe("subscribeToFeed", () => {
       note: null,
     };
     const localStore = makeLocalStore({ getFeed: vi.fn().mockResolvedValue(existing) });
-    const feedSource = makeFeedSource({ status: "error", code: "NETWORK_ERROR", message: "should not be called" });
+    const feedSource = makeFeedSource({
+      status: "error",
+      code: "NETWORK_ERROR",
+      message: "should not be called",
+    });
 
     // Differs only by trailing slash and host case from the stored feed's
     // normalizedUrl, per the duplicate-subscription scenario.

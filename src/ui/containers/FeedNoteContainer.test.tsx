@@ -48,12 +48,7 @@ function renderContainer(
 
   const rendered = render(
     <ServicesProvider services={services}>
-      <FeedNoteContainer
-        feedId={FEED_ID}
-        feedTitle="Ars Technica"
-        note={null}
-        {...props}
-      />
+      <FeedNoteContainer feedId={FEED_ID} feedTitle="Ars Technica" note={null} {...props} />
     </ServicesProvider>,
   );
   return { ...rendered, localStore };
@@ -84,10 +79,13 @@ describe("FeedNoteContainer", () => {
 
   it("reports a cleared note as null", async () => {
     const onNoteSaved = vi.fn();
-    renderContainer({ getFeed: vi.fn().mockResolvedValue(makeFeed("old")) }, {
-      note: "old",
-      onNoteSaved,
-    });
+    renderContainer(
+      { getFeed: vi.fn().mockResolvedValue(makeFeed("old")) },
+      {
+        note: "old",
+        onNoteSaved,
+      },
+    );
 
     fireEvent.click(screen.getByRole("button", { name: /edit note/i }));
     fireEvent.input(screen.getByRole("textbox"), { target: { value: "   " } });
@@ -98,9 +96,12 @@ describe("FeedNoteContainer", () => {
 
   it("shows a failed write instead of pretending the note was saved", async () => {
     const onNoteSaved = vi.fn();
-    renderContainer({ putFeed: vi.fn().mockRejectedValue(new Error("quota exceeded")) }, {
-      onNoteSaved,
-    });
+    renderContainer(
+      { putFeed: vi.fn().mockRejectedValue(new Error("quota exceeded")) },
+      {
+        onNoteSaved,
+      },
+    );
 
     fireEvent.click(screen.getByRole("button", { name: /add a note/i }));
     fireEvent.input(screen.getByRole("textbox"), { target: { value: "note" } });

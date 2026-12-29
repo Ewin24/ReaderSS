@@ -7,7 +7,9 @@ describe("Pagination", () => {
     const onNextPage = vi.fn();
     render(<Pagination label="Entry pages" page={1} pageCount={3} onNextPage={onNextPage} />);
 
-    expect(screen.getByRole("navigation", { name: "Entry pages" })).toHaveTextContent("Page 1 of 3");
+    expect(screen.getByRole("navigation", { name: "Entry pages" })).toHaveTextContent(
+      "Page 1 of 3",
+    );
     expect(screen.getByRole("button", { name: "Previous page" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(onNextPage).toHaveBeenCalledTimes(1);

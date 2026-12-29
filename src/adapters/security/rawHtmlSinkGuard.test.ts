@@ -77,7 +77,8 @@ export const RAW_HTML_SINK_PATTERN = new RegExp(
   ].join("|"),
 );
 const DOMPURIFY_IMPORT_PATTERN = /from\s+["']dompurify["']|require\(\s*["']dompurify["']\s*\)/;
-const ESLINT_DISABLE_BANNED_RULE_PATTERN = /eslint-disable[^\n]*\b(no-restricted-syntax|no-restricted-imports)\b/;
+const ESLINT_DISABLE_BANNED_RULE_PATTERN =
+  /eslint-disable[^\n]*\b(no-restricted-syntax|no-restricted-imports)\b/;
 
 function isTestFile(fileName: string): boolean {
   return fileName.endsWith(".test.ts") || fileName.endsWith(".test.tsx");
@@ -102,7 +103,10 @@ function listProductionSourceFiles(dir: string): string[] {
 
 function isUnderDompurifyAllowedDir(relativePath: string): boolean {
   const posixPath = relativePath.split("\\").join("/");
-  return relativePath.startsWith(DOMPURIFY_ALLOWED_DIR) || posixPath.startsWith(DOMPURIFY_ALLOWED_DIR_POSIX);
+  return (
+    relativePath.startsWith(DOMPURIFY_ALLOWED_DIR) ||
+    posixPath.startsWith(DOMPURIFY_ALLOWED_DIR_POSIX)
+  );
 }
 
 describe("raw HTML sink guard (enforcement layer 3 of 3)", () => {
@@ -118,9 +122,10 @@ describe("raw HTML sink guard (enforcement layer 3 of 3)", () => {
       .filter((file) => RAW_HTML_SINK_PATTERN.test(readFileSync(file, "utf8")))
       .map((file) => relative(REPO_ROOT, file));
 
-    expect(violations, `raw HTML sink found outside ${RAW_HTML_SINK_ALLOWED_FILE}: ${violations.join(", ")}`).toEqual(
-      [],
-    );
+    expect(
+      violations,
+      `raw HTML sink found outside ${RAW_HTML_SINK_ALLOWED_FILE}: ${violations.join(", ")}`,
+    ).toEqual([]);
   });
 
   it("SafeHtml.tsx itself does still contain the one allowed sink (the guard is not vacuously passing)", () => {
@@ -134,11 +139,17 @@ describe("raw HTML sink guard (enforcement layer 3 of 3)", () => {
       .filter((file) => DOMPURIFY_IMPORT_PATTERN.test(readFileSync(file, "utf8")))
       .map((file) => relative(REPO_ROOT, file));
 
-    expect(violations, `dompurify imported outside src/adapters/security/**: ${violations.join(", ")}`).toEqual([]);
+    expect(
+      violations,
+      `dompurify imported outside src/adapters/security/**: ${violations.join(", ")}`,
+    ).toEqual([]);
   });
 
   it("src/adapters/security/** does still import dompurify (the guard is not vacuously passing)", () => {
-    const content = readFileSync(join(REPO_ROOT, "src", "adapters", "security", "domPurifySanitizer.ts"), "utf8");
+    const content = readFileSync(
+      join(REPO_ROOT, "src", "adapters", "security", "domPurifySanitizer.ts"),
+      "utf8",
+    );
     expect(DOMPURIFY_IMPORT_PATTERN.test(content)).toBe(true);
   });
 

@@ -65,9 +65,9 @@ describe("buildServices", () => {
       unstableGuid: 0 as const,
     };
 
-    await services.localStore.putFeed(legacyRecord as unknown as Parameters<
-      typeof services.localStore.putFeed
-    >[0]);
+    await services.localStore.putFeed(
+      legacyRecord as unknown as Parameters<typeof services.localStore.putFeed>[0],
+    );
 
     const readBack = await services.localStore.getFeed(legacyRecord.id);
     expect(readBack?.note).toBeNull();

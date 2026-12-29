@@ -35,10 +35,14 @@ describe("AddFeedForm", () => {
     const input = screen.getByRole("textbox", { name: /feed url/i }) as HTMLInputElement;
     fireEvent.input(input, { target: { value: "https://example.com/feed.xml" } });
 
-    rerender(<AddFeedForm status={{ kind: "not-a-feed" } as AddFeedFormStatus} onSubmit={vi.fn()} />);
+    rerender(
+      <AddFeedForm status={{ kind: "not-a-feed" } as AddFeedFormStatus} onSubmit={vi.fn()} />,
+    );
     expect(input.value).toBe("https://example.com/feed.xml");
 
-    rerender(<AddFeedForm status={{ kind: "subscribed" } as AddFeedFormStatus} onSubmit={vi.fn()} />);
+    rerender(
+      <AddFeedForm status={{ kind: "subscribed" } as AddFeedFormStatus} onSubmit={vi.fn()} />,
+    );
     expect(input.value).toBe("");
   });
 
@@ -50,18 +54,27 @@ describe("AddFeedForm", () => {
   });
 
   const STATUSES: { status: AddFeedFormStatus; mustContain: RegExp }[] = [
-    { status: { kind: "subscribed", feedTitle: "Example Blog" }, mustContain: /added.*example blog/i },
+    {
+      status: { kind: "subscribed", feedTitle: "Example Blog" },
+      mustContain: /added.*example blog/i,
+    },
     {
       status: { kind: "duplicate", feedTitle: "Example Blog" },
       mustContain: /already subscribed.*example blog/i,
     },
     { status: { kind: "invalid-url" }, mustContain: /absolute http/i },
     {
-      status: { kind: "not-a-feed", message: "No feed was found at https://example.com/page. not a feed" },
+      status: {
+        kind: "not-a-feed",
+        message: "No feed was found at https://example.com/page. not a feed",
+      },
       mustContain: /no feed was found/i,
     },
     {
-      status: { kind: "unreachable", message: "Could not reach https://example.com/feed.xml. timed out" },
+      status: {
+        kind: "unreachable",
+        message: "Could not reach https://example.com/feed.xml. timed out",
+      },
       mustContain: /could not reach/i,
     },
     {
@@ -84,11 +97,14 @@ describe("AddFeedForm", () => {
     },
   ];
 
-  it.each(STATUSES)("renders a status-specific message for status kind $status.kind", ({ status, mustContain }) => {
-    render(<AddFeedForm status={status} onSubmit={vi.fn()} />);
+  it.each(STATUSES)(
+    "renders a status-specific message for status kind $status.kind",
+    ({ status, mustContain }) => {
+      render(<AddFeedForm status={status} onSubmit={vi.fn()} />);
 
-    expect(screen.getByText(mustContain)).toBeInTheDocument();
-  });
+      expect(screen.getByText(mustContain)).toBeInTheDocument();
+    },
+  );
 
   it("renders eight textually distinct messages across the eight outcome statuses -- no shared generic fallback", () => {
     const feedTitle = "Example Blog";
@@ -96,7 +112,10 @@ describe("AddFeedForm", () => {
       { kind: "subscribed", feedTitle } as const,
       { kind: "duplicate", feedTitle } as const,
       { kind: "invalid-url" } as const,
-      { kind: "not-a-feed", message: "No feed was found at https://example.com/page. not a feed" } as const,
+      {
+        kind: "not-a-feed",
+        message: "No feed was found at https://example.com/page. not a feed",
+      } as const,
       {
         kind: "unreachable",
         message: "Could not reach https://example.com/feed.xml. timed out",
@@ -118,7 +137,9 @@ describe("AddFeedForm", () => {
   });
 
   it("shows an accessible alert for failure statuses, and a non-alert status message for success", () => {
-    const { rerender } = render(<AddFeedForm status={{ kind: "invalid-url" }} onSubmit={vi.fn()} />);
+    const { rerender } = render(
+      <AddFeedForm status={{ kind: "invalid-url" }} onSubmit={vi.fn()} />,
+    );
     expect(screen.getByRole("alert")).toBeInTheDocument();
 
     rerender(

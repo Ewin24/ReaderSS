@@ -116,10 +116,7 @@ export function AddFeedForm({ status, onSubmit }: AddFeedFormProps) {
         {submitting ? "Adding…" : "Add feed"}
       </button>
       {statusMessage && (
-        <p
-          class="add-feed-form__message"
-          role={statusMessage.isError ? "alert" : "status"}
-        >
+        <p class="add-feed-form__message" role={statusMessage.isError ? "alert" : "status"}>
           {statusMessage.text}
         </p>
       )}

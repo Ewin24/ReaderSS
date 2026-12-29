@@ -61,7 +61,9 @@ function renderContainer(
   onRefreshed?: () => void,
 ) {
   return render(
-    <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+    <ServicesProvider
+      services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+    >
       <RefreshContainer onRefreshed={onRefreshed} />
     </ServicesProvider>,
   );
@@ -117,8 +119,16 @@ describe("RefreshContainer", () => {
     const feedSource: FeedSourcePort = {
       fetchFeed: vi.fn(async (url: string) =>
         url === feedA.id
-          ? ({ status: "error", code: "UPSTREAM_TIMEOUT", message: "timed out" } satisfies FeedFetchResult)
-          : ({ status: "error", code: "UPSTREAM_ERROR", message: "returned 500" } satisfies FeedFetchResult),
+          ? ({
+              status: "error",
+              code: "UPSTREAM_TIMEOUT",
+              message: "timed out",
+            } satisfies FeedFetchResult)
+          : ({
+              status: "error",
+              code: "UPSTREAM_ERROR",
+              message: "returned 500",
+            } satisfies FeedFetchResult),
       ),
     };
 

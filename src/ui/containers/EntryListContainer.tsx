@@ -48,5 +48,7 @@ export function EntryListContainer({
     [entries, setStarred],
   );
 
-  return <EntryList {...listProps} onToggleRead={handleToggleRead} onToggleStar={handleToggleStar} />;
+  return (
+    <EntryList {...listProps} onToggleRead={handleToggleRead} onToggleStar={handleToggleStar} />
+  );
 }

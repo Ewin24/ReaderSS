@@ -131,9 +131,7 @@ describe("grid.css: non-pane app-shell children get explicit full-width placemen
       "\\.app-shell",
       "grid-template-areas",
     );
-    const areaRows = [...areasDeclaration.matchAll(/"([^"]*)"/g)].map((match) =>
-      match[1].trim(),
-    );
+    const areaRows = [...areasDeclaration.matchAll(/"([^"]*)"/g)].map((match) => match[1].trim());
     return { columnCount, areaRows };
   }
 

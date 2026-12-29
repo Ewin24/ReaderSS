@@ -91,7 +91,7 @@ export function FeedNote({ feedTitle, note, saving, errorMessage, onSave }: Feed
           ) : (
             <>
               {/* `white-space: pre-wrap` in ui.css is what preserves the line
-                * breaks a multi-line note was written with. */}
+               * breaks a multi-line note was written with. */}
               <p class="feed-note__text">{note}</p>
               <button type="button" class="btn feed-note__edit" onClick={() => setEditing(true)}>
                 Edit note

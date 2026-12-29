@@ -380,9 +380,8 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
     if (mobileView === "reading") {
       readingHeadingRef.current?.focus();
     } else {
-      const selectedItem = entryListRef.current?.querySelector<HTMLButtonElement>(
-        '[aria-current="true"]',
-      );
+      const selectedItem =
+        entryListRef.current?.querySelector<HTMLButtonElement>('[aria-current="true"]');
       (selectedItem ?? entryListRef.current)?.focus();
     }
   }, [mobileView, isDesktop]);
@@ -482,14 +481,11 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
         </button>
       </div>
       {/* Its own full-width row (see grid.css's placement contract). Rendered
-        * in override/test mode too: like the read/star toggles, it routes
-        * through the real services rather than the override's fixed props, and
-        * it reads nothing at all until someone types. */}
+       * in override/test mode too: like the read/star toggles, it routes
+       * through the real services rather than the override's fixed props, and
+       * it reads nothing at all until someone types. */}
       <div class="app-shell__search">
-        <SearchContainer
-          onSelectResult={handleSearchResult}
-          refreshSignal={feedSidebarSignal}
-        />
+        <SearchContainer onSelectResult={handleSearchResult} refreshSignal={feedSidebarSignal} />
       </div>
       <div
         id="app-settings-panel"
@@ -504,20 +500,20 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
         )}
         <SettingsPanel settings={settings} onUpdateSettings={updateSettings} />
         {/* Lives inside the settings row rather than the actions bar: an
-          * import is an occasional, deliberate act, not a per-session control,
-          * and putting it here keeps it out of the way without hiding it. It
-          * is a child of this row's div, NOT of `.app-shell` -- adding a
-          * direct `.app-shell` child would need its own grid area (see
-          * grid.css's placement contract and `grid.test.ts`'s guard). */}
+         * import is an occasional, deliberate act, not a per-session control,
+         * and putting it here keeps it out of the way without hiding it. It
+         * is a child of this row's div, NOT of `.app-shell` -- adding a
+         * direct `.app-shell` child would need its own grid area (see
+         * grid.css's placement contract and `grid.test.ts`'s guard). */}
         <OpmlContainer onImported={handleFeedsImported} />
       </div>
       {/* Its own full-width row (see grid.css's placement contract): the note
-        * is about the whole feed, so it belongs above the panes rather than
-        * inside the list or the reading pane. Renders nothing at all when no
-        * feed is selected, and the row is `auto`, so it costs no space. */}
+       * is about the whole feed, so it belongs above the panes rather than
+       * inside the list or the reading pane. Renders nothing at all when no
+       * feed is selected, and the row is `auto`, so it costs no space. */}
       <div class="app-shell__feed-note">
         {/* Keyed by feed: a half-typed draft or an error never carries over to
-          * another feed, even one with the same title. */}
+         * another feed, even one with the same title. */}
         <FeedNoteContainer
           key={selectedFeedId}
           feedId={selectedFeed?.id ?? null}
@@ -555,12 +551,8 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
           // and slicing must agree, or the pane renders the wrong slice and
           // the trailing pages come out empty.
           blocksPerPage={contentPaginationActive ? contentBlocksPerPage : undefined}
-          onPrevPage={
-            contentPaginationActive ? () => goToContentPage(contentPage - 1) : undefined
-          }
-          onNextPage={
-            contentPaginationActive ? () => goToContentPage(contentPage + 1) : undefined
-          }
+          onPrevPage={contentPaginationActive ? () => goToContentPage(contentPage - 1) : undefined}
+          onNextPage={contentPaginationActive ? () => goToContentPage(contentPage + 1) : undefined}
         />
       )}
     </div>

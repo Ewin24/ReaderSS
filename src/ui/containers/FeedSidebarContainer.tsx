@@ -144,9 +144,7 @@ export function FeedSidebarContainer({
             return;
           }
           setMoveErrorMessage(
-            result.status === "not-found"
-              ? "That feed no longer exists."
-              : result.message,
+            result.status === "not-found" ? "That feed no longer exists." : result.message,
           );
         })
         .catch((error: unknown) => setMoveErrorMessage(describeError(error)));

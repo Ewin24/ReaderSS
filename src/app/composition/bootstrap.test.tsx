@@ -92,7 +92,9 @@ describe("bootstrapApp", () => {
   });
 
   it("renders a visible fallback into the root element instead of leaving it blank when buildServices rejects", async () => {
-    buildServicesMock.mockRejectedValue(new Error("Database blocked: timed out waiting for other tabs"));
+    buildServicesMock.mockRejectedValue(
+      new Error("Database blocked: timed out waiting for other tabs"),
+    );
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     const root = makeAttachedRoot();
 

@@ -26,7 +26,10 @@ function makeEntry(overrides: Partial<Entry> = {}): Entry {
   };
 }
 
-function makeLocalStore(entry: Entry | undefined, overrides: Partial<LocalStorePort> = {}): LocalStorePort {
+function makeLocalStore(
+  entry: Entry | undefined,
+  overrides: Partial<LocalStorePort> = {},
+): LocalStorePort {
   return {
     getFeed: vi.fn(),
     listFeeds: vi.fn(),
@@ -59,7 +62,10 @@ function makeLocalStore(entry: Entry | undefined, overrides: Partial<LocalStoreP
  */
 const BINDINGS: readonly { readonly name: string; readonly binding: FieldBinding }[] = [
   { name: "read/readChangedAt", binding: { valueField: "read", timestampField: "readChangedAt" } },
-  { name: "starred/starredChangedAt", binding: { valueField: "starred", timestampField: "starredChangedAt" } },
+  {
+    name: "starred/starredChangedAt",
+    binding: { valueField: "starred", timestampField: "starredChangedAt" },
+  },
 ];
 
 describe.each(BINDINGS)("toggleEntryField ($name)", ({ binding }) => {
@@ -72,12 +78,18 @@ describe.each(BINDINGS)("toggleEntryField ($name)", ({ binding }) => {
 
     expect(result).toEqual({ status: "updated", value: 1, changedAt: "2024-06-01T00:00:00.000Z" });
     expect(localStore.putEntry).toHaveBeenCalledWith(
-      expect.objectContaining({ [binding.valueField]: 1, [binding.timestampField]: "2024-06-01T00:00:00.000Z" }),
+      expect.objectContaining({
+        [binding.valueField]: 1,
+        [binding.timestampField]: "2024-06-01T00:00:00.000Z",
+      }),
     );
   });
 
   it("stamps the timestamp field when flipping the value 1 -> 0", async () => {
-    const entry = makeEntry({ [binding.valueField]: 1, [binding.timestampField]: "2024-01-01T00:00:00.000Z" });
+    const entry = makeEntry({
+      [binding.valueField]: 1,
+      [binding.timestampField]: "2024-01-01T00:00:00.000Z",
+    });
     const localStore = makeLocalStore(entry);
     const clock = makeClock("2024-06-02T00:00:00.000Z");
 
@@ -85,12 +97,18 @@ describe.each(BINDINGS)("toggleEntryField ($name)", ({ binding }) => {
 
     expect(result).toEqual({ status: "updated", value: 0, changedAt: "2024-06-02T00:00:00.000Z" });
     expect(localStore.putEntry).toHaveBeenCalledWith(
-      expect.objectContaining({ [binding.valueField]: 0, [binding.timestampField]: "2024-06-02T00:00:00.000Z" }),
+      expect.objectContaining({
+        [binding.valueField]: 0,
+        [binding.timestampField]: "2024-06-02T00:00:00.000Z",
+      }),
     );
   });
 
   it("does not advance the timestamp on a no-op toggle (already in the requested state)", async () => {
-    const entry = makeEntry({ [binding.valueField]: 1, [binding.timestampField]: "2024-01-01T00:00:00.000Z" });
+    const entry = makeEntry({
+      [binding.valueField]: 1,
+      [binding.timestampField]: "2024-01-01T00:00:00.000Z",
+    });
     const localStore = makeLocalStore(entry);
     const clock = makeClock("2024-06-01T00:00:00.000Z");
 
@@ -104,7 +122,12 @@ describe.each(BINDINGS)("toggleEntryField ($name)", ({ binding }) => {
     const localStore = makeLocalStore(undefined);
     const clockNow = vi.fn().mockReturnValue(FIXED_NOW);
 
-    const result = await toggleEntryField({ localStore, clock: { now: clockNow } }, "missing", 1, binding);
+    const result = await toggleEntryField(
+      { localStore, clock: { now: clockNow } },
+      "missing",
+      1,
+      binding,
+    );
 
     expect(result).toEqual({ status: "not-found" });
     expect(clockNow).not.toHaveBeenCalled();
@@ -116,7 +139,12 @@ describe.each(BINDINGS)("toggleEntryField ($name)", ({ binding }) => {
       getEntry: vi.fn().mockRejectedValue(new Error("IndexedDB connection lost")),
     });
 
-    const result = await toggleEntryField({ localStore, clock: makeClock() }, "entry-1", 1, binding);
+    const result = await toggleEntryField(
+      { localStore, clock: makeClock() },
+      "entry-1",
+      1,
+      binding,
+    );
 
     expect(result).toEqual({ status: "error", message: "IndexedDB connection lost" });
     expect(localStore.putEntry).not.toHaveBeenCalled();

@@ -72,8 +72,12 @@ describe("feeds — CRUD and by-folder", () => {
 
   it("deleting a feed cascades to its entries", async () => {
     await store.putFeed(feed({ id: "https://a.example/feed.xml" }));
-    await store.putEntry(entry({ id: "https://a.example/feed.xml:1", feedId: "https://a.example/feed.xml" }));
-    await store.putEntry(entry({ id: "https://a.example/feed.xml:2", feedId: "https://a.example/feed.xml" }));
+    await store.putEntry(
+      entry({ id: "https://a.example/feed.xml:1", feedId: "https://a.example/feed.xml" }),
+    );
+    await store.putEntry(
+      entry({ id: "https://a.example/feed.xml:2", feedId: "https://a.example/feed.xml" }),
+    );
 
     await store.deleteFeed("https://a.example/feed.xml");
 
@@ -306,7 +310,10 @@ describe("addFeedWithEntries — atomic create-only write", () => {
 
   it("rolls back the feed row too when a later entry in the batch is invalid", async () => {
     const f = feed({ id: "https://atomic-add-rollback.example/feed.xml" });
-    const validEntry = entry({ id: "https://atomic-add-rollback.example/feed.xml:1", feedId: f.id });
+    const validEntry = entry({
+      id: "https://atomic-add-rollback.example/feed.xml:1",
+      feedId: f.id,
+    });
     const invalidEntry = entry({
       id: "https://atomic-add-rollback.example/feed.xml:2",
       feedId: f.id,

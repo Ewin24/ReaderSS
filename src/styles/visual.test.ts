@@ -35,35 +35,35 @@ describe("visual.css token definitions", () => {
     expect(block).toContain("--font-size-base");
   });
 
-  it("defines dark mode overrides in html[data-theme=\"dark\"]", () => {
+  it('defines dark mode overrides in html[data-theme="dark"]', () => {
     const block = extractBlock(css, 'html[data-theme="dark"]');
     for (const token of REQUIRED_COLOR_TOKENS) {
       expect(block).toContain(token);
     }
   });
 
-  it("defines classic theme light tokens in html[data-visual=\"classic\"]", () => {
+  it('defines classic theme light tokens in html[data-visual="classic"]', () => {
     const block = extractBlock(css, 'html[data-visual="classic"]');
     for (const token of REQUIRED_COLOR_TOKENS) {
       expect(block).toContain(token);
     }
   });
 
-  it("defines classic theme dark tokens in html[data-visual=\"classic\"][data-theme=\"dark\"]", () => {
+  it('defines classic theme dark tokens in html[data-visual="classic"][data-theme="dark"]', () => {
     const block = extractBlock(css, 'html[data-visual="classic"][data-theme="dark"]');
     for (const token of REQUIRED_COLOR_TOKENS) {
       expect(block).toContain(token);
     }
   });
 
-  it("defines clean theme light tokens in html[data-visual=\"clean\"]", () => {
+  it('defines clean theme light tokens in html[data-visual="clean"]', () => {
     const block = extractBlock(css, 'html[data-visual="clean"]');
     for (const token of REQUIRED_COLOR_TOKENS) {
       expect(block).toContain(token);
     }
   });
 
-  it("defines clean theme dark tokens in html[data-visual=\"clean\"][data-theme=\"dark\"]", () => {
+  it('defines clean theme dark tokens in html[data-visual="clean"][data-theme="dark"]', () => {
     const block = extractBlock(css, 'html[data-visual="clean"][data-theme="dark"]');
     for (const token of REQUIRED_COLOR_TOKENS) {
       expect(block).toContain(token);

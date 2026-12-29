@@ -30,12 +30,19 @@ describe("worker route table", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(
-        async () => new Response("<rss></rss>", { status: 200, headers: { "Content-Type": "application/rss+xml" } }),
+        async () =>
+          new Response("<rss></rss>", {
+            status: 200,
+            headers: { "Content-Type": "application/rss+xml" },
+          }),
       ),
     );
-    const request = new Request("https://readerss.example/api/feed?url=https://blog.example.com/feed.xml", {
-      headers: { "Sec-Fetch-Site": "same-origin" },
-    });
+    const request = new Request(
+      "https://readerss.example/api/feed?url=https://blog.example.com/feed.xml",
+      {
+        headers: { "Sec-Fetch-Site": "same-origin" },
+      },
+    );
     const env = makeEnv(new Response("should not be used"));
 
     const response = await worker.fetch(request, env);
@@ -58,7 +65,9 @@ describe("worker route table", () => {
 
   test("falls through to env.ASSETS for a non-/api/ path, with security headers applied", async () => {
     const request = new Request("https://readerss.example/index.html");
-    const env = makeEnv(new Response("<html></html>", { status: 200, headers: { "Content-Type": "text/html" } }));
+    const env = makeEnv(
+      new Response("<html></html>", { status: 200, headers: { "Content-Type": "text/html" } }),
+    );
 
     const response = await worker.fetch(request, env);
 
@@ -79,9 +88,12 @@ describe("worker route table", () => {
   test("wraps an unexpected throw from handleFeedRequest in the taxonomy-conformant JSON error contract, not an unhandled exception", async () => {
     (handleFeedRequest as unknown as Mock).mockRejectedValueOnce(new Error("boom"));
     const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const request = new Request("https://readerss.example/api/feed?url=https://blog.example.com/feed.xml", {
-      headers: { "Sec-Fetch-Site": "same-origin" },
-    });
+    const request = new Request(
+      "https://readerss.example/api/feed?url=https://blog.example.com/feed.xml",
+      {
+        headers: { "Sec-Fetch-Site": "same-origin" },
+      },
+    );
     const env = makeEnv(new Response("should not be used"));
 
     const response = await worker.fetch(request, env);

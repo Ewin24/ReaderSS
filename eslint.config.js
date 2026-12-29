@@ -90,8 +90,7 @@ export default tseslint.config(
           paths: [
             {
               name: "dompurify",
-              message:
-                "dompurify may only be imported inside src/adapters/security/**.",
+              message: "dompurify may only be imported inside src/adapters/security/**.",
             },
           ],
         },
@@ -116,13 +115,7 @@ export default tseslint.config(
             },
             {
               target: "./src/ports",
-              from: [
-                "./src/adapters",
-                "./src/services",
-                "./src/ui",
-                "./src/app",
-                "./worker",
-              ],
+              from: ["./src/adapters", "./src/services", "./src/ui", "./src/app", "./worker"],
               message: "ports/** may only import domain/**.",
             },
             {
@@ -133,19 +126,12 @@ export default tseslint.config(
             {
               target: "./src/adapters",
               from: ["./src/services", "./src/ui", "./src/app", "./worker"],
-              message:
-                "adapters/** may only import domain/**, ports/**, and npm libs.",
+              message: "adapters/** may only import domain/**, ports/**, and npm libs.",
             },
             {
               target: "./src/ui/components",
-              from: [
-                "./src/ports",
-                "./src/services",
-                "./src/adapters",
-                "./worker",
-              ],
-              message:
-                "ui/components/** is presentational-only: props in, callbacks out.",
+              from: ["./src/ports", "./src/services", "./src/adapters", "./worker"],
+              message: "ui/components/** is presentational-only: props in, callbacks out.",
             },
             {
               target: "./src/ui/containers",

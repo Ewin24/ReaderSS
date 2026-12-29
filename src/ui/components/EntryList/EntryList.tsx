@@ -96,12 +96,7 @@ export function EntryList({
           )}
         </div>
       )}
-      <ul
-        class="entry-list"
-        aria-label="Entries"
-        tabIndex={-1}
-        ref={setListRef}
-      >
+      <ul class="entry-list" aria-label="Entries" tabIndex={-1} ref={setListRef}>
         {entries.map((entry) => (
           <EntryListItem
             key={entry.id}

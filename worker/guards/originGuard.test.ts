@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { validateOrigin } from "./originGuard";
 
-const DEPLOYMENT_URL = "https://readerss.example.workers.dev/api/feed?url=https://blog.example.com/feed.xml";
+const DEPLOYMENT_URL =
+  "https://readerss.example.workers.dev/api/feed?url=https://blog.example.com/feed.xml";
 const DEPLOYMENT_ORIGIN = "https://readerss.example.workers.dev";
 
 function makeRequest(headers: Record<string, string>): Request {

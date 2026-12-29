@@ -51,9 +51,10 @@ describe("SettingsPanel", () => {
     render(<SettingsPanel settings={settings} onUpdateSettings={vi.fn()} />);
 
     for (const option of VISUAL_THEME_OPTIONS) {
-      const label =
-        option === "flat" ? "Flat" : option === "classic" ? "Classic" : "Clean";
-      expect(screen.getByRole("radio", { name: new RegExp(`^${label}$`, "i") })).toBeInTheDocument();
+      const label = option === "flat" ? "Flat" : option === "classic" ? "Classic" : "Clean";
+      expect(
+        screen.getByRole("radio", { name: new RegExp(`^${label}$`, "i") }),
+      ).toBeInTheDocument();
     }
   });
 

@@ -751,10 +751,20 @@ a {
   font-weight: bold;
 }
 
-.prose h1 { font-size: 1.5em; }
-.prose h2 { font-size: var(--text-lg); }
-.prose h3 { font-size: 1.15em; }
-.prose h4, .prose h5, .prose h6 { font-size: 1em; }
+.prose h1 {
+  font-size: 1.5em;
+}
+.prose h2 {
+  font-size: var(--text-lg);
+}
+.prose h3 {
+  font-size: 1.15em;
+}
+.prose h4,
+.prose h5,
+.prose h6 {
+  font-size: 1em;
+}
 
 .prose a {
   color: var(--color-accent);

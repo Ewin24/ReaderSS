@@ -13,16 +13,22 @@ describe("normalizeFeedUrl", () => {
   });
 
   it("strips the default port for the scheme", () => {
-    expect(normalizeFeedUrl("https://example.com:443/feed.xml")).toBe("https://example.com/feed.xml");
+    expect(normalizeFeedUrl("https://example.com:443/feed.xml")).toBe(
+      "https://example.com/feed.xml",
+    );
     expect(normalizeFeedUrl("http://example.com:80/feed.xml")).toBe("http://example.com/feed.xml");
   });
 
   it("keeps a non-default port", () => {
-    expect(normalizeFeedUrl("https://example.com:8443/feed.xml")).toBe("https://example.com:8443/feed.xml");
+    expect(normalizeFeedUrl("https://example.com:8443/feed.xml")).toBe(
+      "https://example.com:8443/feed.xml",
+    );
   });
 
   it("strips the fragment", () => {
-    expect(normalizeFeedUrl("https://example.com/feed.xml#section")).toBe("https://example.com/feed.xml");
+    expect(normalizeFeedUrl("https://example.com/feed.xml#section")).toBe(
+      "https://example.com/feed.xml",
+    );
   });
 
   it("strips a single trailing slash from a non-root path", () => {
@@ -35,11 +41,15 @@ describe("normalizeFeedUrl", () => {
   });
 
   it("preserves the query string", () => {
-    expect(normalizeFeedUrl("https://example.com/feed?format=rss")).toBe("https://example.com/feed?format=rss");
+    expect(normalizeFeedUrl("https://example.com/feed?format=rss")).toBe(
+      "https://example.com/feed?format=rss",
+    );
   });
 
   it("treats two URLs differing only by trailing slash and host case as identical", () => {
-    expect(normalizeFeedUrl("HTTPS://EXAMPLE.com/feed.xml/")).toBe(normalizeFeedUrl("https://example.com/feed.xml"));
+    expect(normalizeFeedUrl("HTTPS://EXAMPLE.com/feed.xml/")).toBe(
+      normalizeFeedUrl("https://example.com/feed.xml"),
+    );
   });
 
   it("throws on a malformed URL", () => {

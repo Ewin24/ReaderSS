@@ -88,7 +88,7 @@ function MoveForm({ feed, collections, onCancel, onMove }: MoveFormProps) {
       >
         <option value={NO_COLLECTION}>{UNGROUPED_LABEL}</option>
         {/* Only the collections that actually exist right now -- never a
-          * fixed or invented set. */}
+         * fixed or invented set. */}
         {collections.map((name) => (
           <option key={name} value={name}>
             {name}
@@ -208,8 +208,8 @@ export function FeedSidebar({
           (confirmingFeedId === feed.id ? (
             <span class="feed-sidebar__confirm-remove">
               <span class="feed-sidebar__confirm-remove-text">
-                Remove "{feed.title}"? This deletes the feed and all of its saved entries,
-                including any starred ones. This cannot be undone.
+                Remove "{feed.title}"? This deletes the feed and all of its saved entries, including
+                any starred ones. This cannot be undone.
               </span>
               <button
                 type="button"
@@ -322,23 +322,23 @@ export function FeedSidebar({
                       {label}
                     </span>
                     {/* BOTH numbers, always: feeds first, then unread.
-                      *
-                      * This used to be ONE number -- unread when there was
-                      * any, the feed count otherwise -- which made the same
-                      * badge mean two different things depending on data the
-                      * reader cannot see while the collection is collapsed. A
-                      * "1" next to a collection was either one feed or one
-                      * unread article, and nothing on screen said which.
-                      *
-                      * Neither number can be dropped: collapsed is exactly
-                      * when you can see neither the feeds nor their unread
-                      * badges, so "what is in here" and "is there anything
-                      * new" both stop being answerable. The zero is shown for
-                      * the same reason -- swapping it for the other number is
-                      * what created the ambiguity in the first place. `title`
-                      * spells the pair out on hover; the toggle's
-                      * `aria-label` already spells it out for assistive
-                      * technology. */}
+                     *
+                     * This used to be ONE number -- unread when there was
+                     * any, the feed count otherwise -- which made the same
+                     * badge mean two different things depending on data the
+                     * reader cannot see while the collection is collapsed. A
+                     * "1" next to a collection was either one feed or one
+                     * unread article, and nothing on screen said which.
+                     *
+                     * Neither number can be dropped: collapsed is exactly
+                     * when you can see neither the feeds nor their unread
+                     * badges, so "what is in here" and "is there anything
+                     * new" both stop being answerable. The zero is shown for
+                     * the same reason -- swapping it for the other number is
+                     * what created the ambiguity in the first place. `title`
+                     * spells the pair out on hover; the toggle's
+                     * `aria-label` already spells it out for assistive
+                     * technology. */}
                     <span
                       class="feed-sidebar__group-count"
                       aria-hidden="true"
@@ -352,11 +352,11 @@ export function FeedSidebar({
                 </h2>
               )}
               {/* Each collection is its own list, named for assistive
-                * technology, so "which collection am I in" is answerable
-                * without reading back up the page. Collapsed lists stay in the
-                * DOM but `hidden`, which is what keeps `aria-controls`
-                * pointing at something real and takes them out of the
-                * accessibility tree at the same time. */}
+               * technology, so "which collection am I in" is answerable
+               * without reading back up the page. Collapsed lists stay in the
+               * DOM but `hidden`, which is what keeps `aria-controls`
+               * pointing at something real and takes them out of the
+               * accessibility tree at the same time. */}
               <ul
                 id={listId}
                 class="feed-sidebar__list"

@@ -68,7 +68,7 @@ const BLOCKED_IPV4_RANGES: readonly Ipv4Range[] = [
 const IPV4_LITERAL = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
 
 function ipv4ToInt(octets: readonly [number, number, number, number]): number {
-  return (((octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3]) >>> 0);
+  return ((octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3]) >>> 0;
 }
 
 function isIpv4Blocked(octets: readonly [number, number, number, number]): boolean {
@@ -153,7 +153,12 @@ export function validateTargetUrl(rawUrl: string): TargetUrlGuardResult {
   try {
     url = new URL(rawUrl);
   } catch {
-    return { allowed: false, reason: "unparseable", detail: `"${rawUrl}" is not a valid URL`, hostname: null };
+    return {
+      allowed: false,
+      reason: "unparseable",
+      detail: `"${rawUrl}" is not a valid URL`,
+      hostname: null,
+    };
   }
 
   if (url.protocol !== "http:" && url.protocol !== "https:") {

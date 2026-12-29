@@ -10,9 +10,14 @@ function relayRequest(targetUrl: string, extraHeaders: Record<string, string> = 
   });
 }
 
-async function errorBody(
-  response: Response,
-): Promise<{ error: { code: string; message: string; targetHost: string | null; upstreamStatus: number | null } }> {
+async function errorBody(response: Response): Promise<{
+  error: {
+    code: string;
+    message: string;
+    targetHost: string | null;
+    upstreamStatus: number | null;
+  };
+}> {
   return response.json();
 }
 
@@ -22,16 +27,21 @@ afterEach(() => {
 
 describe("handleFeedRequest — origin and target validation", () => {
   test("rejects a request whose Origin does not match the deployment origin, as FORBIDDEN_ORIGIN 403", async () => {
-    const request = new Request(`${DEPLOYMENT_ORIGIN}/api/feed?url=https://blog.example.com/feed.xml`, {
-      headers: { Origin: "https://evil.example" },
-    });
+    const request = new Request(
+      `${DEPLOYMENT_ORIGIN}/api/feed?url=https://blog.example.com/feed.xml`,
+      {
+        headers: { Origin: "https://evil.example" },
+      },
+    );
     const response = await handleFeedRequest(request);
     expect(response.status).toBe(403);
     expect((await errorBody(response)).error.code).toBe("FORBIDDEN_ORIGIN");
   });
 
   test("rejects a missing url query parameter as INVALID_URL 400", async () => {
-    const request = new Request(`${DEPLOYMENT_ORIGIN}/api/feed`, { headers: { Origin: DEPLOYMENT_ORIGIN } });
+    const request = new Request(`${DEPLOYMENT_ORIGIN}/api/feed`, {
+      headers: { Origin: DEPLOYMENT_ORIGIN },
+    });
     const response = await handleFeedRequest(request);
     expect(response.status).toBe(400);
     expect((await errorBody(response)).error.code).toBe("INVALID_URL");
@@ -52,7 +62,10 @@ describe("handleFeedRequest — content-type allow-list", () => {
   test("accepts text/plain (allowed for misconfigured feed servers)", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => new Response("<rss></rss>", { status: 200, headers: { "Content-Type": "text/plain" } })),
+      vi.fn(
+        async () =>
+          new Response("<rss></rss>", { status: 200, headers: { "Content-Type": "text/plain" } }),
+      ),
     );
     const response = await handleFeedRequest(relayRequest("https://blog.example.com/feed.xml"));
     expect(response.status).toBe(200);
@@ -62,7 +75,10 @@ describe("handleFeedRequest — content-type allow-list", () => {
   test("rejects text/html as UNSUPPORTED_CONTENT_TYPE 415", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => new Response("<html></html>", { status: 200, headers: { "Content-Type": "text/html" } })),
+      vi.fn(
+        async () =>
+          new Response("<html></html>", { status: 200, headers: { "Content-Type": "text/html" } }),
+      ),
     );
     const response = await handleFeedRequest(relayRequest("https://blog.example.com/feed.xml"));
     expect(response.status).toBe(415);
@@ -132,10 +148,15 @@ describe("handleFeedRequest — timeout", () => {
       "fetch",
       vi.fn(
         async () =>
-          new Response(abortingStream, { status: 200, headers: { "Content-Type": "application/rss+xml" } }),
+          new Response(abortingStream, {
+            status: 200,
+            headers: { "Content-Type": "application/rss+xml" },
+          }),
       ),
     );
-    const response = await handleFeedRequest(relayRequest("https://slow-body.example.com/feed.xml"));
+    const response = await handleFeedRequest(
+      relayRequest("https://slow-body.example.com/feed.xml"),
+    );
     expect(response.status).toBe(504);
     expect(response.headers.get("content-type")).toContain("application/json");
     expect((await errorBody(response)).error.code).toBe("UPSTREAM_TIMEOUT");
@@ -158,18 +179,27 @@ describe("handleFeedRequest — timeout", () => {
         .fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>()
         .mockImplementationOnce(async () => {
           await vi.advanceTimersByTimeAsync(4_000); // hop 1: 4s
-          return new Response(null, { status: 302, headers: { Location: "https://hop1.example.com/feed.xml" } });
+          return new Response(null, {
+            status: 302,
+            headers: { Location: "https://hop1.example.com/feed.xml" },
+          });
         })
         .mockImplementationOnce(async () => {
           await vi.advanceTimersByTimeAsync(4_000); // hop 2: 4s -> 8s elapsed total
-          return new Response(null, { status: 302, headers: { Location: "https://hop2.example.com/feed.xml" } });
+          return new Response(null, {
+            status: 302,
+            headers: { Location: "https://hop2.example.com/feed.xml" },
+          });
         })
         .mockImplementationOnce(async (_input, init) => {
           await vi.advanceTimersByTimeAsync(3_000); // hop 3: 3s -> 11s elapsed total
           if (init?.signal?.aborted) {
             throw init.signal.reason;
           }
-          return new Response("<rss></rss>", { status: 200, headers: { "Content-Type": "application/rss+xml" } });
+          return new Response("<rss></rss>", {
+            status: 200,
+            headers: { "Content-Type": "application/rss+xml" },
+          });
         });
       vi.stubGlobal("fetch", fetchMock);
 
@@ -189,10 +219,16 @@ describe("handleFeedRequest — redirects", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
-        new Response(null, { status: 302, headers: { Location: "https://cdn.example.com/feed.xml" } }),
+        new Response(null, {
+          status: 302,
+          headers: { Location: "https://cdn.example.com/feed.xml" },
+        }),
       )
       .mockResolvedValueOnce(
-        new Response("<rss>redirected</rss>", { status: 200, headers: { "Content-Type": "application/rss+xml" } }),
+        new Response("<rss>redirected</rss>", {
+          status: 200,
+          headers: { "Content-Type": "application/rss+xml" },
+        }),
       );
     vi.stubGlobal("fetch", fetchMock);
     const response = await handleFeedRequest(relayRequest("https://blog.example.com/feed.xml"));
@@ -215,7 +251,11 @@ describe("handleFeedRequest — redirects", () => {
    */
   test("calls the upstream fetch with redirect: 'manual' so every hop is re-validated by targetUrlGuard (SSRF boundary regression guard)", async () => {
     const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(
-      async () => new Response("<rss></rss>", { status: 200, headers: { "Content-Type": "application/rss+xml" } }),
+      async () =>
+        new Response("<rss></rss>", {
+          status: 200,
+          headers: { "Content-Type": "application/rss+xml" },
+        }),
     );
     vi.stubGlobal("fetch", fetchMock);
     await handleFeedRequest(relayRequest("https://blog.example.com/feed.xml"));
@@ -230,13 +270,16 @@ describe("handleFeedRequest — redirects", () => {
    * `url` parameter.
    */
   test("rejects a redirect chain that is public on hop 1 and loopback on hop 2, as BLOCKED_TARGET reporting the rejected hop's hostname", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(
-        new Response(null, { status: 302, headers: { Location: "http://169.254.169.254/latest/meta-data" } }),
-      );
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      new Response(null, {
+        status: 302,
+        headers: { Location: "http://169.254.169.254/latest/meta-data" },
+      }),
+    );
     vi.stubGlobal("fetch", fetchMock);
-    const response = await handleFeedRequest(relayRequest("https://public-looking.example.com/feed.xml"));
+    const response = await handleFeedRequest(
+      relayRequest("https://public-looking.example.com/feed.xml"),
+    );
     expect(response.status).toBe(403);
     const body = await errorBody(response);
     expect(body.error.code).toBe("BLOCKED_TARGET");
@@ -257,7 +300,9 @@ describe("handleFeedRequest — redirects", () => {
   test("maps a malformed redirect Location header to a taxonomy JSON error instead of throwing", async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(new Response(null, { status: 302, headers: { Location: "http://[not-a-valid-host" } }));
+      .mockResolvedValueOnce(
+        new Response(null, { status: 302, headers: { Location: "http://[not-a-valid-host" } }),
+      );
     vi.stubGlobal("fetch", fetchMock);
     const response = await handleFeedRequest(relayRequest("https://blog.example.com/feed.xml"));
     expect(response.status).toBe(502);
@@ -267,7 +312,10 @@ describe("handleFeedRequest — redirects", () => {
 
   test("caps redirects at 3 hops and returns TOO_MANY_REDIRECTS 502 on the 4th", async () => {
     const redirectTo = (n: number) =>
-      new Response(null, { status: 302, headers: { Location: `https://hop${n}.example.com/feed.xml` } });
+      new Response(null, {
+        status: 302,
+        headers: { Location: `https://hop${n}.example.com/feed.xml` },
+      });
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(redirectTo(1))
@@ -284,7 +332,10 @@ describe("handleFeedRequest — redirects", () => {
 
 describe("handleFeedRequest — upstream errors", () => {
   test("returns UPSTREAM_ERROR 502 with upstreamStatus set when the origin answers non-2xx/304", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("not found", { status: 404 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("not found", { status: 404 })),
+    );
     const response = await handleFeedRequest(relayRequest("https://blog.example.com/feed.xml"));
     expect(response.status).toBe(502);
     const body = await response.json();
@@ -299,7 +350,9 @@ describe("handleFeedRequest — upstream errors", () => {
         throw new TypeError("fetch failed");
       }),
     );
-    const response = await handleFeedRequest(relayRequest("https://unreachable.example.com/feed.xml"));
+    const response = await handleFeedRequest(
+      relayRequest("https://unreachable.example.com/feed.xml"),
+    );
     expect(response.status).toBe(502);
     expect((await errorBody(response)).error.code).toBe("UPSTREAM_ERROR");
   });
@@ -317,7 +370,10 @@ describe("handleFeedRequest — payload size", () => {
       "fetch",
       vi.fn(
         async () =>
-          new Response(bigStream, { status: 200, headers: { "Content-Type": "application/rss+xml" } }),
+          new Response(bigStream, {
+            status: 200,
+            headers: { "Content-Type": "application/rss+xml" },
+          }),
       ),
     );
     const response = await handleFeedRequest(relayRequest("https://huge.example.com/feed.xml"));
@@ -329,10 +385,16 @@ describe("handleFeedRequest — payload size", () => {
 describe("handleFeedRequest — conditional GET", () => {
   test("forwards If-None-Match to the origin", async () => {
     const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(
-      async () => new Response("<rss></rss>", { status: 200, headers: { "Content-Type": "application/rss+xml" } }),
+      async () =>
+        new Response("<rss></rss>", {
+          status: 200,
+          headers: { "Content-Type": "application/rss+xml" },
+        }),
     );
     vi.stubGlobal("fetch", fetchMock);
-    await handleFeedRequest(relayRequest("https://blog.example.com/feed.xml", { "If-None-Match": '"abc"' }));
+    await handleFeedRequest(
+      relayRequest("https://blog.example.com/feed.xml", { "If-None-Match": '"abc"' }),
+    );
     const sentHeaders = fetchMock.mock.calls[0][1]?.headers as Headers;
     expect(sentHeaders.get("if-none-match")).toBe('"abc"');
   });
@@ -357,7 +419,11 @@ describe("handleFeedRequest — response headers", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(
-        async () => new Response("<rss></rss>", { status: 200, headers: { "Content-Type": "application/rss+xml" } }),
+        async () =>
+          new Response("<rss></rss>", {
+            status: 200,
+            headers: { "Content-Type": "application/rss+xml" },
+          }),
       ),
     );
     const response = await handleFeedRequest(relayRequest("https://blog.example.com/feed.xml"));
@@ -370,7 +436,11 @@ describe("handleFeedRequest — response headers", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(
-        async () => new Response("<rss></rss>", { status: 200, headers: { "Content-Type": "application/rss+xml" } }),
+        async () =>
+          new Response("<rss></rss>", {
+            status: 200,
+            headers: { "Content-Type": "application/rss+xml" },
+          }),
       ),
     );
     const response = await handleFeedRequest(relayRequest("https://blog.example.com/feed.xml"));

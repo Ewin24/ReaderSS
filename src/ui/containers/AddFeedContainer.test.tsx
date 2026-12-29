@@ -64,7 +64,9 @@ function renderContainer(services: {
 }) {
   const { localStore, feedSource, feedParser, onSubscribed } = services;
   return render(
-    <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+    <ServicesProvider
+      services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+    >
       <AddFeedContainer onSubscribed={onSubscribed} />
     </ServicesProvider>,
   );
@@ -266,6 +268,8 @@ describe("AddFeedContainer", () => {
     expect(await screen.findByRole("button", { name: /adding/i })).toBeInTheDocument();
 
     resolveFetch({ status: "error", code: "UPSTREAM_TIMEOUT", message: "timed out" });
-    await waitFor(() => expect(screen.getByRole("button", { name: /add feed/i })).not.toBeDisabled());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /add feed/i })).not.toBeDisabled(),
+    );
   });
 });

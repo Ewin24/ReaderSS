@@ -23,9 +23,7 @@ const entries = [
 
 describe("EntryList", () => {
   it("renders entries as an accessible list", () => {
-    render(
-      <EntryList entries={entries} selectedEntryId={null} onSelectEntry={vi.fn()} />,
-    );
+    render(<EntryList entries={entries} selectedEntryId={null} onSelectEntry={vi.fn()} />);
 
     const list = screen.getByRole("list", { name: "Entries" });
     expect(list).toBeInTheDocument();
@@ -34,9 +32,7 @@ describe("EntryList", () => {
 
   it("calls onSelectEntry when an entry is activated", () => {
     const onSelectEntry = vi.fn();
-    render(
-      <EntryList entries={entries} selectedEntryId={null} onSelectEntry={onSelectEntry} />,
-    );
+    render(<EntryList entries={entries} selectedEntryId={null} onSelectEntry={onSelectEntry} />);
 
     fireEvent.click(screen.getByRole("button", { name: /first entry/i }));
 

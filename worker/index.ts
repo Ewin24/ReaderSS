@@ -18,10 +18,13 @@ interface Env {
 }
 
 function notFound(): Response {
-  return new Response(JSON.stringify({ error: { code: "NOT_FOUND", message: "no route for this path" } }), {
-    status: 404,
-    headers: { "Content-Type": "application/json" },
-  });
+  return new Response(
+    JSON.stringify({ error: { code: "NOT_FOUND", message: "no route for this path" } }),
+    {
+      status: 404,
+      headers: { "Content-Type": "application/json" },
+    },
+  );
 }
 
 export default {

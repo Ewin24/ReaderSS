@@ -13,9 +13,18 @@ import type { Atom, DeepPartial, Json, Rdf, Rss } from "feedsmith/types";
 import { createEntry, type Entry } from "../../domain/models/Entry";
 import { deriveEntryIdentity } from "../../domain/identity/entryIdentity";
 import { shortHash } from "../../domain/identity/hash";
-import type { FeedParserPort, FeedParseResult, ParseFeedBodyParams } from "../../ports/FeedParserPort";
+import type {
+  FeedParserPort,
+  FeedParseResult,
+  ParseFeedBodyParams,
+} from "../../ports/FeedParserPort";
 
-export type { ParsedFeed, FeedParseErrorCode, FeedParseResult, ParseFeedBodyParams } from "../../ports/FeedParserPort";
+export type {
+  ParsedFeed,
+  FeedParseErrorCode,
+  FeedParseResult,
+  ParseFeedBodyParams,
+} from "../../ports/FeedParserPort";
 
 interface RawEntry {
   readonly guid: string | null;
@@ -61,7 +70,9 @@ function buildEntries(feedId: string, fetchedAt: string, raws: readonly RawEntry
       publishedAt: raw.publishedAt,
       title: raw.title,
     });
-    const contentHash = shortHash(raw.title + raw.link + (raw.contentHtml ?? raw.summaryHtml ?? ""));
+    const contentHash = shortHash(
+      raw.title + raw.link + (raw.contentHtml ?? raw.summaryHtml ?? ""),
+    );
 
     entries.push(
       createEntry({
@@ -139,7 +150,10 @@ function pickAtomLink(links: DeepPartial<Array<Atom.Link<string>>> | undefined):
   return (alternate ?? links[0])?.href ?? null;
 }
 
-function mapAtom(feed: DeepPartial<Atom.Feed<string>>, params: ParseFeedBodyParams): FeedParseResult {
+function mapAtom(
+  feed: DeepPartial<Atom.Feed<string>>,
+  params: ParseFeedBodyParams,
+): FeedParseResult {
   const siteUrl = pickAtomLink(feed.links);
   const raws: RawEntry[] = (feed.entries ?? []).map((entry) => {
     const link = pickAtomLink(entry?.links) ?? siteUrl;
@@ -164,7 +178,10 @@ function mapAtom(feed: DeepPartial<Atom.Feed<string>>, params: ParseFeedBodyPara
   };
 }
 
-function mapJson(feed: DeepPartial<Json.Feed<string>>, params: ParseFeedBodyParams): FeedParseResult {
+function mapJson(
+  feed: DeepPartial<Json.Feed<string>>,
+  params: ParseFeedBodyParams,
+): FeedParseResult {
   const siteUrl = feed.home_page_url ?? null;
   const raws: RawEntry[] = (feed.items ?? []).map((item) => {
     const link = item?.url ?? item?.external_url ?? siteUrl;

@@ -60,7 +60,9 @@ describe("EntryListContainer", () => {
     const onEntryChanged = vi.fn();
 
     render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
         <EntryListContainer
           entries={[
             {
@@ -94,7 +96,9 @@ describe("EntryListContainer", () => {
     const localStore = makeLocalStore(entry);
 
     render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
         <EntryListContainer
           entries={[
             {
@@ -130,7 +134,9 @@ describe("EntryListContainer", () => {
     const onToggleError = vi.fn();
 
     render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
         <EntryListContainer
           entries={[
             {

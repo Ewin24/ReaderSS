@@ -41,8 +41,7 @@ export async function loadVisualSettings(deps: VisualSettingsDeps): Promise<Visu
 }
 
 export type SaveVisualSettingsResult =
-  | { readonly status: "saved" }
-  | { readonly status: "error"; readonly message: string };
+  { readonly status: "saved" } | { readonly status: "error"; readonly message: string };
 
 /** Persists the settings immediately to `config/visual`. */
 export async function saveVisualSettings(

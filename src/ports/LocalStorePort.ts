@@ -39,10 +39,7 @@ export interface LocalStorePort {
    * silently win, overwriting the first's data while reporting `subscribed`
    * instead of `duplicate`.
    */
-  addFeedWithEntries(
-    feed: Feed,
-    entries: readonly Entry[],
-  ): Promise<"created" | "duplicate">;
+  addFeedWithEntries(feed: Feed, entries: readonly Entry[]): Promise<"created" | "duplicate">;
 
   /** All entries for one feed, unordered (`by-feed`). */
   listEntriesByFeed(feedId: string): Promise<Entry[]>;

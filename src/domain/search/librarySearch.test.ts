@@ -330,10 +330,7 @@ describe("searchCorpus — the fast rejection never hides a real match", () => {
     ["İstanbul", "istanbul"],
     ["한국어 뉴스", "한국"],
   ])("finds %s by %s", (title, query) => {
-    const outcome = searchCorpus(
-      { feeds: [{ id: "f", title, note: null }], entries: [] },
-      query,
-    );
+    const outcome = searchCorpus({ feeds: [{ id: "f", title, note: null }], entries: [] }, query);
 
     expect(outcome.totalCount).toBe(1);
   });

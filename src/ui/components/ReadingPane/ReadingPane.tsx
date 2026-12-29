@@ -97,9 +97,7 @@ function ReadingPaneContent({
         <span>{entry.feedTitle}</span>
         <time dateTime={entry.publishedAt}>{formatPublished(entry.publishedAt)}</time>
       </p>
-      {isSummaryOnly && (
-        <p class="reading-pane__notice">This is a summary provided by the feed.</p>
-      )}
+      {isSummaryOnly && <p class="reading-pane__notice">This is a summary provided by the feed.</p>}
       {hasNoContent && (
         <p class="reading-pane__notice">This feed provided no content for this entry.</p>
       )}

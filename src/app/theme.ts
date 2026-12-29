@@ -12,7 +12,10 @@
 import type { VisualSettings } from "../domain/visual/visualSettings";
 
 /** Resolves the effective light/dark theme from the stored preference. */
-export function resolveTheme(theme: VisualSettings["theme"], prefersDark: boolean): "light" | "dark" {
+export function resolveTheme(
+  theme: VisualSettings["theme"],
+  prefersDark: boolean,
+): "light" | "dark" {
   if (theme === "auto") {
     return prefersDark ? "dark" : "light";
   }
@@ -46,8 +49,16 @@ export function applyVisualSettings(
   root: HTMLElement,
 ): void {
   root.dataset.theme = resolved;
-  setOrRemove(root, "font", settings.fontFamily === DEFAULT_FONT_FAMILY ? undefined : settings.fontFamily);
-  setOrRemove(root, "fontSize", settings.fontSize === DEFAULT_FONT_SIZE ? undefined : settings.fontSize);
+  setOrRemove(
+    root,
+    "font",
+    settings.fontFamily === DEFAULT_FONT_FAMILY ? undefined : settings.fontFamily,
+  );
+  setOrRemove(
+    root,
+    "fontSize",
+    settings.fontSize === DEFAULT_FONT_SIZE ? undefined : settings.fontSize,
+  );
   setOrRemove(
     root,
     "visual",
