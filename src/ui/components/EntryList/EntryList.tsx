@@ -8,6 +8,11 @@ export interface EntryListProps {
   selectedEntryId: string | null;
   onSelectEntry: (entryId: string) => void;
   emptyMessage?: string;
+  /** What the list is showing: a feed's title, or a library-wide view's name. */
+  title?: string;
+  /** Marks everything in the list read, not only the visible page. No handler
+   * means no control. */
+  onMarkAllRead?: () => void;
   /** Focus fallback target for narrow-viewport back-navigation (see
    * App.tsx); optional so standalone renders/tests are unaffected. */
   listRef?: RefObject<HTMLUListElement>;
@@ -29,6 +34,8 @@ export function EntryList({
   selectedEntryId,
   onSelectEntry,
   emptyMessage,
+  title,
+  onMarkAllRead,
   listRef,
   onToggleRead,
   onToggleStar,
@@ -37,14 +44,6 @@ export function EntryList({
   onPrevPage,
   onNextPage,
 }: EntryListProps) {
-  if (entries.length === 0) {
-    return (
-      <div class="entry-list entry-list--empty">
-        <p class="empty-state">{emptyMessage ?? "This feed has no entries yet."}</p>
-      </div>
-    );
-  }
-
   const paginated = page !== undefined && pageCount !== undefined && pageCount > 0;
   // Improvement C: a single page (or fewer) has nothing to paginate, so hide
   // the footer instead of showing a "Page 1 of 1" bar with two dead buttons.
@@ -65,6 +64,18 @@ export function EntryList({
     }
   }, [page]);
 
+  // After the hooks, never before them: an early return above would make this
+  // component call a different number of hooks once entries arrive.
+  if (entries.length === 0) {
+    return (
+      <div class="entry-list-pane">
+        <div class="entry-list entry-list--empty">
+          <p class="empty-state">{emptyMessage ?? "This feed has no entries yet."}</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     // The list and its pagination footer share ONE placed container.
     //
@@ -75,12 +86,17 @@ export function EntryList({
     // gives the footer its natural place: pinned under a list that scrolls
     // inside the column, instead of scrolling away with the entries.
     <div class="entry-list-pane">
-      <ul
-        class="entry-list"
-        aria-label="Entries"
-        tabIndex={-1}
-        ref={setListRef}
-      >
+      {(title !== undefined || onMarkAllRead) && (
+        <div class="entry-list-header">
+          <span class="entry-list-header__title">{title}</span>
+          {onMarkAllRead && (
+            <button type="button" class="btn" onClick={onMarkAllRead}>
+              Mark all read
+            </button>
+          )}
+        </div>
+      )}
+      <ul class="entry-list" aria-label="Entries" tabIndex={-1} ref={setListRef}>
         {entries.map((entry) => (
           <EntryListItem
             key={entry.id}

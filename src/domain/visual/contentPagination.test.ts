@@ -51,8 +51,8 @@ describe("splitTopLevelHtmlBlocks", () => {
   });
 
   it("treats void elements (img, hr) as their own single-element blocks", () => {
-    const blocks = splitTopLevelHtmlBlocks("<p>A</p><img src=\"x\"><p>B</p><hr><p>C</p>");
-    expect(blocks).toEqual(["<p>A</p>", "<img src=\"x\">", "<p>B</p>", "<hr>", "<p>C</p>"]);
+    const blocks = splitTopLevelHtmlBlocks('<p>A</p><img src="x"><p>B</p><hr><p>C</p>');
+    expect(blocks).toEqual(["<p>A</p>", '<img src="x">', "<p>B</p>", "<hr>", "<p>C</p>"]);
   });
 
   it("groups consecutive loose depth-0 text runs into one block (feeds that omit <p>)", () => {
@@ -127,7 +127,7 @@ describe("round-trip invariant: split then rejoin every page preserves the clean
     const blocks = [
       "<h1>Title</h1>",
       "<p>Intro paragraph.</p>",
-      "<img src=\"a.jpg\">",
+      '<img src="a.jpg">',
       "<p>Second paragraph.</p>",
       "<ul><li>One</li><li>Two</li></ul>",
       "<blockquote>A quote.</blockquote>",
@@ -138,9 +138,8 @@ describe("round-trip invariant: split then rejoin every page preserves the clean
     const pageCount = contentPageCount(blocks, perPage);
     expect(pageCount).toBe(3);
 
-    const rejoined = Array.from(
-      { length: pageCount },
-      (_, pageIndex) => contentPageBlocks(blocks, pageIndex + 1, perPage).join(""),
+    const rejoined = Array.from({ length: pageCount }, (_, pageIndex) =>
+      contentPageBlocks(blocks, pageIndex + 1, perPage).join(""),
     ).join("");
 
     expect(rejoined).toBe(blocks.join(""));
@@ -153,7 +152,7 @@ describe("round-trip invariant: split then rejoin every page preserves the clean
   });
 
   it("rejoining all split blocks equals the original for a mixed body", () => {
-    const html = "<p>First</p>Loose text <em>inline</em><p>Second</p><img src=\"x\">";
+    const html = '<p>First</p>Loose text <em>inline</em><p>Second</p><img src="x">';
     const blocks = splitTopLevelHtmlBlocks(html);
     expect(blocks.join("")).toBe(html);
   });

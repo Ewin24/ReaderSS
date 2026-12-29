@@ -51,12 +51,12 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listFeeds: vi.fn().mockResolvedValue([]),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn().mockResolvedValue(undefined),
-    putFeedWithEntries: vi.fn().mockResolvedValue(undefined),
+    updateFeed: vi.fn().mockResolvedValue(true),
     deleteFeed: vi.fn(),
     getEntry: vi.fn(),
     getEntryByFeedAndGuid: vi.fn(),
     putEntry: vi.fn().mockResolvedValue(undefined),
-    deleteEntry: vi.fn().mockResolvedValue(undefined),
+    pruneEntry: vi.fn().mockResolvedValue(undefined),
     listEntriesByFeed: vi.fn().mockResolvedValue([]),
     listEntriesByFeedPublished: vi.fn(),
     listEntriesByPublished: vi.fn(),
@@ -85,7 +85,9 @@ describe("refreshFeeds", () => {
   it("caps concurrency at 4 in-flight feed fetches", async () => {
     let active = 0;
     let peak = 0;
-    const feeds = Array.from({ length: 6 }, (_, i) => makeFeed({ id: `feed-${i}`, url: `https://example.com/${i}.xml` }));
+    const feeds = Array.from({ length: 6 }, (_, i) =>
+      makeFeed({ id: `feed-${i}`, url: `https://example.com/${i}.xml` }),
+    );
     const feedSource = makeFeedSource(async (): Promise<FeedFetchResult> => {
       active += 1;
       peak = Math.max(peak, active);
@@ -110,7 +112,11 @@ describe("refreshFeeds", () => {
     const okFeed = makeFeed({ id: "feed-ok", lastSuccessAt: "2024-05-01T00:00:00.000Z" });
     const feedSource = makeFeedSource(async (url): Promise<FeedFetchResult> =>
       url.includes("feed-bad")
-        ? { status: "error", code: "UPSTREAM_TIMEOUT", message: "example.com did not respond within 10s" }
+        ? {
+            status: "error",
+            code: "UPSTREAM_TIMEOUT",
+            message: "example.com did not respond within 10s",
+          }
         : { status: "not-modified" },
     );
     const localStore = makeLocalStore({
@@ -135,11 +141,15 @@ describe("refreshFeeds", () => {
     const okOutcome = result.outcomes.find((o) => o.feedId === "feed-ok");
     expect(okOutcome).toEqual(expect.objectContaining({ status: "unchanged" }));
 
-    const putFeedCalls = vi.mocked(localStore.putFeed).mock.calls.map(([f]) => f);
-    const persistedBadFeed = putFeedCalls.find((f) => f.id === "feed-bad");
-    expect(persistedBadFeed?.lastSuccessAt).toBe("2024-05-01T00:00:00.000Z"); // unchanged
+    const persistedBadFeed = vi
+      .mocked(localStore.updateFeed)
+      .mock.calls.find(([id]) => id === "feed-bad")?.[1];
+    expect(persistedBadFeed).not.toHaveProperty("lastSuccessAt"); // unchanged
     expect(persistedBadFeed?.lastFetchedAt).toBe("2024-06-01T00:00:00.000Z"); // attempt recorded
-    expect(persistedBadFeed?.lastError).toEqual({ code: "UPSTREAM_TIMEOUT", at: "2024-06-01T00:00:00.000Z" });
+    expect(persistedBadFeed?.lastError).toEqual({
+      code: "UPSTREAM_TIMEOUT",
+      at: "2024-06-01T00:00:00.000Z",
+    });
   });
 
   it("isolates a feed whose fetch throws unexpectedly, without rejecting the batch", async () => {
@@ -149,7 +159,9 @@ describe("refreshFeeds", () => {
       if (url.includes("throws")) throw new Error("unexpected network stack failure");
       return { status: "not-modified" } as FeedFetchResult;
     });
-    const localStore = makeLocalStore({ listFeeds: vi.fn().mockResolvedValue([throwingFeed, okFeed]) });
+    const localStore = makeLocalStore({
+      listFeeds: vi.fn().mockResolvedValue([throwingFeed, okFeed]),
+    });
 
     const result = await refreshFeeds({
       feedSource,
@@ -189,8 +201,8 @@ describe("refreshFeeds", () => {
       clock: makeClock(),
     });
 
-    expect(localStore.putFeedWithEntries).toHaveBeenCalledTimes(1);
-    const [, writtenEntries] = vi.mocked(localStore.putFeedWithEntries).mock.calls[0];
+    expect(localStore.updateFeed).toHaveBeenCalledTimes(1);
+    const [, , writtenEntries = []] = vi.mocked(localStore.updateFeed).mock.calls[0];
     expect(writtenEntries.find((e) => e.id === existing.id)).toBeUndefined();
   });
 
@@ -230,7 +242,7 @@ describe("refreshFeeds", () => {
       clock: { now: clockNow },
     });
 
-    const [, writtenEntries] = vi.mocked(localStore.putFeedWithEntries).mock.calls[0];
+    const [, , writtenEntries = []] = vi.mocked(localStore.updateFeed).mock.calls[0];
     const written = writtenEntries.find((e) => e.id === existing.id);
     expect(written).toEqual(
       expect.objectContaining({
@@ -289,7 +301,7 @@ describe("refreshFeeds", () => {
     });
 
     expect(localStore.getEntry).toHaveBeenCalledWith(staleExisting.id);
-    const [, writtenEntries] = vi.mocked(localStore.putFeedWithEntries).mock.calls[0];
+    const [, , writtenEntries = []] = vi.mocked(localStore.updateFeed).mock.calls[0];
     const written = writtenEntries.find((e) => e.id === staleExisting.id);
     expect(written).toEqual(
       expect.objectContaining({
@@ -318,9 +330,13 @@ describe("refreshFeeds", () => {
     const localStore = makeLocalStore({
       listFeeds: vi.fn().mockResolvedValue([feed]),
       listEntriesByFeed: vi.fn().mockResolvedValue([oldReadEntry1, oldReadEntry2]),
-      deleteEntry: vi.fn().mockImplementation((id: string) =>
-        id === "feed-1:old-1" ? Promise.reject(new Error("IndexedDB quota exceeded")) : Promise.resolve(undefined),
-      ),
+      pruneEntry: vi
+        .fn()
+        .mockImplementation((id: string) =>
+          id === "feed-1:old-1"
+            ? Promise.reject(new Error("IndexedDB quota exceeded"))
+            : Promise.resolve(undefined),
+        ),
     });
     const feedSource = makeFeedSource(async (): Promise<FeedFetchResult> => ({
       status: "updated",
@@ -344,8 +360,8 @@ describe("refreshFeeds", () => {
     const outcome = result.outcomes.find((o) => o.feedId === feed.id);
     expect(outcome).toEqual(expect.objectContaining({ status: "updated", pruneFailedCount: 1 }));
     // Both prunable entries are attempted, not abandoned at the first failure.
-    expect(localStore.deleteEntry).toHaveBeenCalledWith("feed-1:old-1");
-    expect(localStore.deleteEntry).toHaveBeenCalledWith("feed-1:old-2");
+    expect(localStore.pruneEntry).toHaveBeenCalledWith("feed-1:old-1");
+    expect(localStore.pruneEntry).toHaveBeenCalledWith("feed-1:old-2");
   });
 
   it("re-keys a feed with unstable GUIDs, detected via detectsUnstableGuid", async () => {
@@ -374,7 +390,7 @@ describe("refreshFeeds", () => {
       clock: makeClock(),
     });
 
-    const [writtenFeed] = vi.mocked(localStore.putFeedWithEntries).mock.calls[0];
+    const [, writtenFeed] = vi.mocked(localStore.updateFeed).mock.calls[0];
     expect(writtenFeed.unstableGuid).toBe(1);
   });
 
@@ -409,7 +425,84 @@ describe("refreshFeeds", () => {
       clock: makeClock("2024-06-01T00:00:00.000Z"),
     });
 
-    expect(localStore.deleteEntry).toHaveBeenCalledWith("feed-1:old-read");
+    expect(localStore.pruneEntry).toHaveBeenCalledWith("feed-1:old-read");
+  });
+
+  it("never prunes an entry the feed still serves, so it cannot come back as unread", async () => {
+    const feed = makeFeed();
+    const stillServed = makeEntry({
+      id: "feed-1:still-served",
+      read: 1,
+      starred: 0,
+      publishedAt: "2020-01-01T00:00:00.000Z",
+      contentHash: "unchanged",
+    });
+    const localStore = makeLocalStore({
+      listFeeds: vi.fn().mockResolvedValue([feed]),
+      listEntriesByFeed: vi.fn().mockResolvedValue([stillServed]),
+    });
+
+    await refreshFeeds({
+      feedSource: makeFeedSource(async (): Promise<FeedFetchResult> => ({
+        status: "updated",
+        body: "<rss></rss>",
+        contentType: "application/rss+xml",
+        etag: null,
+        lastModified: null,
+      })),
+      feedParser: makeFeedParser(() => ({
+        status: "parsed",
+        feed: { title: feed.title, siteUrl: null, entries: [{ ...stillServed, read: 0 }] },
+      })),
+      localStore,
+      clock: makeClock("2024-06-01T00:00:00.000Z"),
+    });
+
+    expect(localStore.pruneEntry).not.toHaveBeenCalled();
+  });
+
+  it("writes only fetch bookkeeping, never the note or collection it read before fetching", async () => {
+    const localStore = makeLocalStore({
+      listFeeds: vi.fn().mockResolvedValue([makeFeed({ note: "stale", folder: "Stale" })]),
+    });
+
+    for (const result of [
+      { status: "not-modified" },
+      { status: "error", code: "UPSTREAM_TIMEOUT", message: "slow" },
+    ] as FeedFetchResult[]) {
+      await refreshFeeds({
+        feedSource: makeFeedSource(async () => result),
+        feedParser: makeFeedParser(() => EMPTY_PARSE_RESULT),
+        localStore,
+        clock: makeClock(),
+      });
+    }
+
+    expect(localStore.putFeed).not.toHaveBeenCalled();
+    const patches = vi.mocked(localStore.updateFeed).mock.calls.map(([, patch]) => patch);
+    expect(patches).toHaveLength(2);
+    for (const patch of patches) {
+      expect(patch).not.toHaveProperty("note");
+      expect(patch).not.toHaveProperty("folder");
+    }
+  });
+
+  it("does not prune anything for a feed that was removed while it was being fetched", async () => {
+    const localStore = makeLocalStore({
+      listFeeds: vi.fn().mockResolvedValue([makeFeed()]),
+      listEntriesByFeed: vi.fn().mockResolvedValue([]),
+      updateFeed: vi.fn().mockResolvedValue(false),
+    });
+
+    const result = await refreshFeeds({
+      feedSource: makeFeedSource(async () => ({ status: "not-modified" })),
+      feedParser: makeFeedParser(() => EMPTY_PARSE_RESULT),
+      localStore,
+      clock: makeClock(),
+    });
+
+    expect(result.failedCount).toBe(0);
+    expect(localStore.pruneEntry).not.toHaveBeenCalled();
   });
 
   it("reports a partial refresh: how many feeds failed, distinctly per feed", async () => {
@@ -419,8 +512,10 @@ describe("refreshFeeds", () => {
       makeFeed({ id: "f3", url: "https://example.com/f3.xml" }),
     ];
     const feedSource = makeFeedSource(async (url): Promise<FeedFetchResult> => {
-      if (url.includes("f1")) return { status: "error", code: "UPSTREAM_TIMEOUT", message: "f1 timed out" };
-      if (url.includes("f2")) return { status: "error", code: "UNSUPPORTED_CONTENT_TYPE", message: "f2 is not a feed" };
+      if (url.includes("f1"))
+        return { status: "error", code: "UPSTREAM_TIMEOUT", message: "f1 timed out" };
+      if (url.includes("f2"))
+        return { status: "error", code: "UNSUPPORTED_CONTENT_TYPE", message: "f2 is not a feed" };
       return { status: "not-modified" };
     });
     const localStore = makeLocalStore({ listFeeds: vi.fn().mockResolvedValue(feeds) });

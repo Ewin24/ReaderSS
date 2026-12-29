@@ -23,12 +23,12 @@ function makeLocalStore(): LocalStorePort {
     listFeeds: vi.fn().mockResolvedValue([]),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn(),
-    putFeedWithEntries: vi.fn(),
+    updateFeed: vi.fn().mockResolvedValue(true),
     deleteFeed: vi.fn(),
     getEntry: vi.fn(),
     getEntryByFeedAndGuid: vi.fn(),
     putEntry: vi.fn(),
-    deleteEntry: vi.fn(),
+    pruneEntry: vi.fn(),
     listEntriesByFeed: vi.fn().mockResolvedValue([]),
     listEntriesByFeedPublished: vi.fn(),
     listEntriesByPublished: vi.fn(),
@@ -92,7 +92,9 @@ describe("bootstrapApp", () => {
   });
 
   it("renders a visible fallback into the root element instead of leaving it blank when buildServices rejects", async () => {
-    buildServicesMock.mockRejectedValue(new Error("Database blocked: timed out waiting for other tabs"));
+    buildServicesMock.mockRejectedValue(
+      new Error("Database blocked: timed out waiting for other tabs"),
+    );
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     const root = makeAttachedRoot();
 

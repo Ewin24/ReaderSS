@@ -60,34 +60,63 @@ input {
   outline-offset: 2px;
 }
 
-/* Plain bordered action buttons: one look for all of them. Declared before
- * any component rule so per-component variants (an accent "Remove", a
- * pressed star) and the theme skins below override it. */
-.app-shell__settings-toggle,
-.feed-sidebar__confirm-remove-yes,
-.feed-sidebar__confirm-remove-cancel,
-.pagination button,
-.reading-pane__back,
-.reading-pane__toggle-read,
-.reading-pane__toggle-star,
-.add-feed-form__submit,
-.refresh-container__button {
-  padding: var(--space-1) var(--space-2);
+/* Every action button: one look for all of them. Declared before any component
+ * rule so per-component variants (an accent "Remove", a pressed star) and the
+ * theme skins below override it. */
+.btn {
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-control-bg);
   color: var(--color-control-text);
 }
 
-.app-shell__settings-toggle:hover,
-.reading-pane__back:hover,
-.reading-pane__toggle-read:hover,
-.reading-pane__toggle-star:hover,
-.pagination button:hover:not(:disabled),
-.add-feed-form__submit:hover:not(:disabled),
-.refresh-container__button:hover:not(:disabled) {
+.btn:hover:not(:disabled) {
   border-color: var(--color-accent);
   color: var(--color-accent);
+}
+
+/* Hover, selection and press feedback for every control. Colors only: nothing
+ * moves, so nothing has to be laid out again. */
+button,
+input,
+select,
+textarea,
+a {
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    color var(--transition),
+    opacity var(--transition);
+}
+
+.icon {
+  display: block;
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Something that has just appeared: an article, a panel, an opened list. */
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.reading-pane__article,
+.app-shell__settings:not([hidden]),
+.search-panel__results,
+.feed-sidebar__move,
+.feed-sidebar__confirm-remove,
+.feed-note__form {
+  animation: appear 180ms ease-out;
 }
 
 /* ---------------------------------------------------------------------------
@@ -107,6 +136,7 @@ input {
 }
 
 .app-shell__toggle-error,
+.feed-sidebar__move-error,
 .feed-sidebar__remove-error {
   margin: 0;
   padding: var(--space-2) var(--space-4);
@@ -118,15 +148,21 @@ input {
 
 .app-shell__toggle-error-dismiss {
   margin-left: var(--space-2);
-  padding: 0 var(--space-2);
-  border: 1px solid var(--color-border);
 }
 
 .app-shell__settings {
   background: var(--color-surface);
   color: var(--color-text);
-  border-bottom: 1px solid var(--color-border);
-  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
+  padding: var(--space-4);
+}
+
+.app-shell__settings-error {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-2);
+  border-left: 3px solid var(--color-accent);
 }
 
 /* ---- Library search -------------------------------------------------- */
@@ -160,28 +196,22 @@ input {
   color: var(--color-text);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-}
-
-.search-panel__clear {
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-}
-
-.search-panel__clear:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-radius: var(--radius);
 }
 
 .search-panel__status {
   margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
   font-size: var(--text-md);
-  /* Reserves its line whether or not it has anything to say, so the results
-   * below do not jump up and down as a search runs. */
+  /* Reserves its line while a search is on, so the results below do not jump
+   * up and down as it runs. */
   min-height: 1.2em;
+}
+
+/* No search, no line: an idle box must not take space from the panes. */
+.search-panel__status:empty {
+  min-height: 0;
+  margin: 0;
 }
 
 .search-panel__error {
@@ -309,13 +339,28 @@ input {
   gap: var(--space-1);
 }
 
+/* Title and count on one line; the row's own actions sit over its right edge. */
+.feed-sidebar__row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.feed-sidebar__views {
+  margin-bottom: var(--space-3);
+}
+
 .feed-sidebar__item {
+  flex: 1 1 100%;
+  min-width: 0;
+  min-height: 2rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
-  border-radius: 0;
+  border-radius: var(--radius);
   color: var(--color-accent);
   text-decoration: underline;
 }
@@ -325,8 +370,8 @@ input {
 }
 
 .feed-sidebar__item[aria-current="true"] {
-  background: var(--color-text);
-  color: var(--color-bg);
+  background: var(--color-selected-bg);
+  color: var(--color-selected-text);
   text-decoration: none;
   font-weight: bold;
 }
@@ -344,33 +389,69 @@ input {
 }
 
 .feed-sidebar__item[aria-current="true"] .feed-sidebar__item-count {
-  color: var(--color-bg);
+  color: inherit;
 }
 
+/* Move and remove: out of the way until the row is pointed at or focused. */
+.feed-sidebar__move-open,
 .feed-sidebar__remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
+  position: absolute;
+  top: 0.125rem;
+  right: 0.125rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
   padding: 0;
-  border: 1px solid transparent;
-  border-radius: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
   color: var(--color-text-muted);
-  font-size: 0.85rem;
-  line-height: 1;
-  opacity: 0.5;
-  cursor: pointer;
+  opacity: 0;
 }
 
-.feed-sidebar__remove:hover {
-  color: var(--color-accent);
-  border-color: var(--color-accent);
+.feed-sidebar__move-open {
+  right: 2rem;
+}
+
+.feed-sidebar__row:hover > .feed-sidebar__move-open,
+.feed-sidebar__row:hover > .feed-sidebar__remove,
+.feed-sidebar__row:focus-within > .feed-sidebar__move-open,
+.feed-sidebar__row:focus-within > .feed-sidebar__remove {
   opacity: 1;
 }
 
+.feed-sidebar__move-open:hover,
+.feed-sidebar__remove:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* No hover to reveal them with: always visible, beside the title. */
+@media (hover: none) {
+  .feed-sidebar__item {
+    flex: 1 1 0;
+    min-height: 2.5rem;
+  }
+
+  .feed-sidebar__move-open,
+  .feed-sidebar__remove {
+    position: static;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-color: transparent;
+    background: none;
+    opacity: 1;
+  }
+
+  .feed-sidebar__move,
+  .feed-sidebar__confirm-remove {
+    order: 1;
+  }
+}
+
 .feed-sidebar__confirm-remove {
+  flex: 1 1 100%;
   display: block;
   margin-top: var(--space-1);
   padding: var(--space-2);
@@ -385,9 +466,8 @@ input {
   color: var(--color-text);
 }
 
-.feed-sidebar__confirm-remove-yes,
-.feed-sidebar__confirm-remove-cancel {
-  margin-right: var(--space-2);
+.feed-sidebar__confirm-remove .btn {
+  margin: 0 var(--space-2) var(--space-1) 0;
 }
 
 .feed-sidebar__confirm-remove-yes {
@@ -430,9 +510,37 @@ input {
   color: var(--color-accent);
 }
 
+.entry-list-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.entry-list-header__title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.entry-list-header .btn {
+  font-size: var(--text-md);
+}
+
 .entry-list-item {
   position: relative;
   display: block;
+  /* Rows off screen are not laid out or painted until they are scrolled to. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 4.5rem;
 }
 
 .entry-list-item__button {
@@ -441,10 +549,15 @@ input {
   gap: var(--space-1);
   width: 100%;
   text-align: left;
-  padding: var(--space-2) 3.8rem var(--space-2) var(--space-3);
+  padding: var(--space-2) 5.25rem var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text);
   border-radius: 0;
+}
+
+/* Inside the row: it is clipped to its own box (content-visibility). */
+.entry-list-item__button:focus-visible {
+  outline-offset: -2px;
 }
 
 .entry-list-item__button:hover {
@@ -452,8 +565,8 @@ input {
 }
 
 .entry-list-item--selected .entry-list-item__button {
-  background: var(--color-text);
-  color: var(--color-bg);
+  background: var(--color-selected-bg);
+  color: var(--color-selected-text);
 }
 
 .entry-list-item__title {
@@ -463,8 +576,15 @@ input {
   text-decoration: underline;
 }
 
+/* Read: same row, lower voice. Weight AND color, so it does not depend on
+ * telling two hues apart. */
+.entry-list-item--read .entry-list-item__title {
+  font-weight: normal;
+  color: var(--color-text-muted);
+}
+
 .entry-list-item--selected .entry-list-item__title {
-  color: var(--color-bg);
+  color: inherit;
   text-decoration: none;
 }
 
@@ -476,12 +596,19 @@ input {
   color: var(--color-text-muted);
 }
 
-.entry-list-item--selected .entry-list-item__meta {
-  color: var(--color-bg);
+.entry-list-item__feed {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.entry-list-item__star {
-  color: var(--color-accent);
+.entry-list-item__meta time {
+  flex-shrink: 0;
+}
+
+.entry-list-item--selected .entry-list-item__meta {
+  color: inherit;
 }
 
 .entry-list-item__actions {
@@ -500,11 +627,11 @@ input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 2rem;
+  height: 2rem;
   padding: 0;
   border: 1px solid var(--color-border);
-  border-radius: 0;
+  border-radius: var(--radius);
   background: var(--color-surface);
   color: var(--color-text);
   font-size: 0.95rem;
@@ -520,13 +647,12 @@ input {
 
 .entry-list-item__toggle-read[aria-pressed="true"] {
   color: var(--color-text-muted);
-  opacity: 0.7;
 }
 
 .entry-list-item__toggle-star[aria-pressed="true"] {
   color: var(--color-star);
   border-color: var(--color-star);
-  background: color-mix(in srgb, var(--color-star) 12%, transparent);
+  background: color-mix(in srgb, var(--color-star) 12%, var(--color-surface));
 }
 
 .pagination {
@@ -552,6 +678,7 @@ input {
 
 .reading-pane__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
 }
@@ -575,6 +702,9 @@ input {
 }
 
 .reading-pane__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
   margin: 0 0 var(--space-3);
   color: var(--color-text-muted);
   font-size: var(--text-md);
@@ -621,10 +751,20 @@ input {
   font-weight: bold;
 }
 
-.prose h1 { font-size: 1.5em; }
-.prose h2 { font-size: var(--text-lg); }
-.prose h3 { font-size: 1.15em; }
-.prose h4, .prose h5, .prose h6 { font-size: 1em; }
+.prose h1 {
+  font-size: 1.5em;
+}
+.prose h2 {
+  font-size: var(--text-lg);
+}
+.prose h3 {
+  font-size: 1.15em;
+}
+.prose h4,
+.prose h5,
+.prose h6 {
+  font-size: 1em;
+}
 
 .prose a {
   color: var(--color-accent);
@@ -679,6 +819,37 @@ input {
   margin: 1em 0;
 }
 
+/* A table wider than the column scrolls on its own. */
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1em 0;
+  border-collapse: collapse;
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+
+.prose th {
+  background: var(--color-hover);
+}
+
+.prose figure {
+  margin: 1em 0;
+}
+
+.prose figcaption {
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
 .prose hr {
   margin: 2em 0;
   border: 0;
@@ -692,14 +863,14 @@ input {
 .settings-panel {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-5);
+  gap: var(--space-3);
 }
 
 .settings-panel__group {
   margin: 0;
   padding: var(--space-2) var(--space-3) var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: 0;
+  border-radius: var(--radius);
   background: var(--color-surface);
 }
 
@@ -762,12 +933,6 @@ input {
 
 .add-feed-form__input:focus {
   border-color: var(--color-accent);
-}
-
-/* Toolbar buttons keep their slightly wider padding. */
-.add-feed-form__submit,
-.refresh-container__button {
-  padding: var(--space-1) var(--space-3);
 }
 
 .add-feed-form__message {
@@ -847,53 +1012,25 @@ html[data-visual="classic"][data-theme="dark"] .reading-pane {
 }
 
 /* Classic XP Buttons (beveled 3D controls) */
-html[data-visual="classic"] .app-shell__settings-toggle,
-html[data-visual="classic"] .reading-pane__back,
-html[data-visual="classic"] .pagination button,
-html[data-visual="classic"] .refresh-container__button,
-html[data-visual="classic"] .add-feed-form__submit,
-html[data-visual="classic"] .reading-pane__toggle-read,
-html[data-visual="classic"] .reading-pane__toggle-star,
-html[data-visual="classic"] .feed-sidebar__confirm-remove-yes,
-html[data-visual="classic"] .feed-sidebar__confirm-remove-cancel {
+html[data-visual="classic"] .btn {
   background: linear-gradient(180deg, #ffffff 0%, #ece9d8 100%);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
   box-shadow: inset 0 1px 0 #ffffff;
   color: var(--color-text);
   font-weight: 500;
 }
 
-html[data-visual="classic"] .app-shell__settings-toggle:hover,
-html[data-visual="classic"] .reading-pane__back:hover,
-html[data-visual="classic"] .pagination button:hover:not(:disabled),
-html[data-visual="classic"] .refresh-container__button:hover:not(:disabled),
-html[data-visual="classic"] .add-feed-form__submit:hover:not(:disabled) {
+html[data-visual="classic"] .btn:hover:not(:disabled) {
   background: linear-gradient(180deg, #fff9e6 0%, #fedb88 100%);
   border-color: #e59700;
   color: #000000;
 }
 
-html[data-visual="classic"][data-theme="dark"] .app-shell__settings-toggle,
-html[data-visual="classic"][data-theme="dark"] .reading-pane__back,
-html[data-visual="classic"][data-theme="dark"] .pagination button,
-html[data-visual="classic"][data-theme="dark"] .refresh-container__button,
-html[data-visual="classic"][data-theme="dark"] .add-feed-form__submit,
-html[data-visual="classic"][data-theme="dark"] .reading-pane__toggle-read,
-html[data-visual="classic"][data-theme="dark"] .reading-pane__toggle-star,
-html[data-visual="classic"][data-theme="dark"] .feed-sidebar__confirm-remove-yes,
-html[data-visual="classic"][data-theme="dark"] .feed-sidebar__confirm-remove-cancel {
+html[data-visual="classic"][data-theme="dark"] .btn {
   background: linear-gradient(180deg, #40444b 0%, #2f3136 100%);
-  border: 1px solid var(--color-border);
   box-shadow: none;
-  color: var(--color-text);
 }
 
-html[data-visual="classic"][data-theme="dark"] .app-shell__settings-toggle:hover,
-html[data-visual="classic"][data-theme="dark"] .reading-pane__back:hover,
-html[data-visual="classic"][data-theme="dark"] .pagination button:hover:not(:disabled),
-html[data-visual="classic"][data-theme="dark"] .refresh-container__button:hover:not(:disabled),
-html[data-visual="classic"][data-theme="dark"] .add-feed-form__submit:hover:not(:disabled) {
+html[data-visual="classic"][data-theme="dark"] .btn:hover:not(:disabled) {
   background: linear-gradient(180deg, #4f545c 0%, #40444b 100%);
   border-color: #7289da;
   color: #ffffff;
@@ -928,14 +1065,12 @@ html[data-visual="classic"][data-theme="dark"] .entry-list-item__button:hover {
 
 html[data-visual="classic"] .feed-sidebar__item[aria-current="true"],
 html[data-visual="classic"] .entry-list-item--selected .entry-list-item__button {
-  background: var(--color-accent);
-  color: #ffffff;
-  border-radius: 0;
-}
-
-html[data-visual="classic"] .feed-sidebar__item[aria-current="true"] .feed-sidebar__item-count,
-html[data-visual="classic"] .entry-list-item--selected .entry-list-item__meta {
-  color: #dce7f5;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-selected-bg) 88%, white) 0%,
+    var(--color-selected-bg) 100%
+  );
+  color: var(--color-selected-text);
 }
 
 /* ---------------------------------------------------------------------------
@@ -947,26 +1082,15 @@ html[data-visual="clean"] {
 
 /* Clean Editorial Toolbar */
 html[data-visual="clean"] .app-shell__actions {
-  background: var(--color-bg);
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg) 100%);
   border-bottom: 1px solid var(--color-border);
   padding: var(--space-3) 1.25rem;
 }
 
 /* Clean Pane Hierarchy (Sidebar & List clean separators, Reading card) */
-html[data-visual="clean"] .feed-sidebar {
-  background: var(--color-bg);
-  border-right: 1px solid var(--color-border);
-  border-left: none;
-  border-top: none;
-  border-bottom: none;
-}
-
+html[data-visual="clean"] .feed-sidebar,
 html[data-visual="clean"] .entry-list {
   background: var(--color-bg);
-  border-right: 1px solid var(--color-border);
-  border-left: none;
-  border-top: none;
-  border-bottom: none;
 }
 
 html[data-visual="clean"] .reading-pane {
@@ -985,23 +1109,36 @@ html[data-visual="clean"] .feed-sidebar__item {
   border-radius: var(--radius);
   font-weight: 500;
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 html[data-visual="clean"] .feed-sidebar__item:hover {
   color: var(--color-accent);
 }
 
+html[data-visual="clean"] .feed-sidebar__item[aria-current="true"],
+html[data-visual="clean"] .entry-list-item--selected .entry-list-item__button {
+  background: linear-gradient(
+    135deg,
+    var(--color-selected-bg) 0%,
+    color-mix(in srgb, var(--color-selected-bg) 82%, black) 100%
+  );
+  color: var(--color-selected-text);
+}
+
 html[data-visual="clean"] .feed-sidebar__item[aria-current="true"] {
-  background: var(--color-accent);
-  color: var(--color-bg);
   font-weight: 600;
 }
 
 html[data-visual="clean"] .entry-list-item__button {
   border-radius: var(--radius);
+  /* `width: 100%` plus a margin would push the row past its column. */
+  width: calc(100% - 8px);
   margin: 2px 4px;
-  transition: background-color 0.15s ease;
+}
+
+html[data-visual="clean"] .entry-list-header,
+html[data-visual="clean"] .feed-sidebar__group-title {
+  background: var(--color-bg);
 }
 
 html[data-visual="clean"] .entry-list-item__title {
@@ -1011,9 +1148,8 @@ html[data-visual="clean"] .entry-list-item__title {
   text-decoration: none;
 }
 
-html[data-visual="clean"] .entry-list-item--selected .entry-list-item__button {
-  background: var(--color-accent);
-  color: var(--color-bg);
+html[data-visual="clean"] .entry-list-item--read .entry-list-item__title {
+  font-weight: 400;
 }
 
 /* Clean Reading Content & Typography */
@@ -1035,15 +1171,8 @@ html[data-visual="clean"] .prose {
   line-height: 1.75;
 }
 
-/* Clean Buttons (modern soft-rounded controls) */
-html[data-visual="clean"] .app-shell__settings-toggle,
-html[data-visual="clean"] .reading-pane__back,
-html[data-visual="clean"] .pagination button,
-html[data-visual="clean"] .refresh-container__button,
-html[data-visual="clean"] .add-feed-form__submit,
 html[data-visual="clean"] .add-feed-form__input {
   border-radius: var(--radius);
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 /* ---------------------------------------------------------------------------
@@ -1070,7 +1199,7 @@ html[data-visual="clean"] .add-feed-form__input {
 .opml-panel__hint {
   margin: 0 0 var(--space-2);
   font-size: var(--text-md);
-  color: var(--color-text-muted, var(--color-text));
+  color: var(--color-text-muted);
 }
 
 .opml-panel__actions {
@@ -1164,8 +1293,7 @@ html[data-visual="clean"] .add-feed-form__input {
   overflow-y: auto;
 }
 
-.feed-note__add,
-.feed-note__edit {
+.feed-note .btn {
   font-size: var(--text-md);
 }
 
@@ -1225,7 +1353,9 @@ html[data-visual="clean"] .add-feed-form__input {
   justify-content: space-between;
   gap: var(--space-2);
   margin: 0;
-  padding: var(--space-1) var(--space-2);
+  /* No padding here: it sits on the toggle button, so the whole strip is
+   * clickable, not just the words. */
+  padding: 0;
   font-size: var(--text-sm);
   font-weight: 700;
   text-transform: uppercase;
@@ -1237,7 +1367,8 @@ html[data-visual="clean"] .add-feed-form__input {
   position: sticky;
   top: 0;
   background: var(--color-surface);
-  z-index: 1;
+  /* Above the rows' own positioned action buttons. */
+  z-index: 3;
 }
 
 /* Two numbers in one badge: feeds, then unread. They are told apart by
@@ -1272,11 +1403,8 @@ html[data-visual="clean"] .add-feed-form__input {
   color: var(--color-text);
 }
 
-.feed-sidebar__move-open {
-  font-size: var(--text-md);
-}
-
 .feed-sidebar__move {
+  flex: 1 1 100%;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -1311,21 +1439,6 @@ html[data-visual="clean"] .add-feed-form__input {
   font-size: var(--text-md);
 }
 
-.feed-sidebar__move-error {
-  margin: 0;
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-accent);
-  color: var(--color-text);
-}
-
-/* The heading is now a full-width toggle. Its own padding moves onto the
- * button so the whole strip is clickable, not just the words. */
-.feed-sidebar__group-title {
-  padding: 0;
-}
-
 .feed-sidebar__group-toggle {
   display: flex;
   align-items: baseline;
@@ -1341,6 +1454,11 @@ html[data-visual="clean"] .add-feed-form__input {
 .feed-sidebar__group-caret {
   flex: 0 0 auto;
   font-size: var(--text-md);
+  transition: transform var(--transition);
+}
+
+.feed-sidebar__group-toggle[aria-expanded="true"] .feed-sidebar__group-caret {
+  transform: rotate(90deg);
 }
 
 .feed-sidebar__group-name {

@@ -14,22 +14,11 @@
  * (`buildServices.ts`), same as `EntryListContainer.tsx`.
  */
 import { useCallback, useEffect, useRef } from "preact/hooks";
-import { useServices } from "../../app/providers/ServicesContext";
-import { toggleRead } from "../../services/toggleRead";
-import { toggleStar } from "../../services/toggleStar";
-import type { ToggleFieldResult } from "../../services/toggleEntryField";
-import { describeError } from "../../domain/errors/describeError";
 import { ReadingPane, type ReadingPaneProps } from "../components/ReadingPane";
+import { useEntryToggles, type EntryToggleCallbacks } from "./useEntryToggles";
 
-export type ReadingPaneContainerProps = Omit<ReadingPaneProps, "onToggleRead" | "onToggleStar"> & {
-  /** Called after a toggle's write settles, so the parent can refresh its
-   * copy of the entry from the store. */
-  onEntryChanged?: (entryId: string) => void;
-  /** Called instead of `onEntryChanged` when a toggle's write fails, so the
-   * failure is visible rather than a click (or an automatic mark-as-read)
-   * that silently did nothing. */
-  onToggleError?: (entryId: string, message: string) => void;
-};
+export type ReadingPaneContainerProps = Omit<ReadingPaneProps, "onToggleRead" | "onToggleStar"> &
+  EntryToggleCallbacks;
 
 export function ReadingPaneContainer({
   entry,
@@ -37,18 +26,7 @@ export function ReadingPaneContainer({
   onToggleError,
   ...paneProps
 }: ReadingPaneContainerProps) {
-  const services = useServices();
-
-  const handleResult = useCallback(
-    (entryId: string, result: { status: ToggleFieldResult["status"]; message?: string }) => {
-      if (result.status === "error") {
-        onToggleError?.(entryId, result.message ?? "Failed to save change");
-        return;
-      }
-      onEntryChanged?.(entryId);
-    },
-    [onEntryChanged, onToggleError],
-  );
+  const { setRead, setStarred } = useEntryToggles({ onEntryChanged, onToggleError });
 
   // Tracks the id of the entry this effect has already made its one
   // auto-mark-as-read attempt for. `entry` is a LIVE object from App's own
@@ -68,30 +46,21 @@ export function ReadingPaneContainer({
     if (autoMarkedEntryIdRef.current === entry.id) return;
     autoMarkedEntryIdRef.current = entry.id;
     if (entry.read === 1) return;
-    const entryId = entry.id;
-    toggleRead(services, entryId, 1)
-      .then((result) => handleResult(entryId, result))
-      .catch((error: unknown) => onToggleError?.(entryId, describeError(error)));
-  }, [entry, services, handleResult, onToggleError]);
+    setRead(entry.id, 1);
+  }, [entry, setRead]);
 
   const handleToggleRead = useCallback(
     (entryId: string) => {
-      if (entry === null) return;
-      toggleRead(services, entryId, entry.read === 1 ? 0 : 1)
-        .then((result) => handleResult(entryId, result))
-        .catch((error: unknown) => onToggleError?.(entryId, describeError(error)));
+      if (entry !== null) setRead(entryId, entry.read === 1 ? 0 : 1);
     },
-    [entry, services, handleResult, onToggleError],
+    [entry, setRead],
   );
 
   const handleToggleStar = useCallback(
     (entryId: string) => {
-      if (entry === null) return;
-      toggleStar(services, entryId, entry.starred === 1 ? 0 : 1)
-        .then((result) => handleResult(entryId, result))
-        .catch((error: unknown) => onToggleError?.(entryId, describeError(error)));
+      if (entry !== null) setStarred(entryId, entry.starred === 1 ? 0 : 1);
     },
-    [entry, services, handleResult, onToggleError],
+    [entry, setStarred],
   );
 
   return (

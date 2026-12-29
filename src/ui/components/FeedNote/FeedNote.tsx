@@ -40,6 +40,11 @@ export function FeedNote({ feedTitle, note, saving, errorMessage, onSave }: Feed
 
   function handleSubmit(event: Event) {
     event.preventDefault();
+    // Nothing changed, so nothing will come back to close the editor.
+    if (draft.trim() === (note ?? "")) {
+      setEditing(false);
+      return;
+    }
     onSave(draft);
   }
 
@@ -60,12 +65,12 @@ export function FeedNote({ feedTitle, note, saving, errorMessage, onSave }: Feed
             onInput={(event) => setDraft((event.currentTarget as HTMLTextAreaElement).value)}
           />
           <div class="feed-note__actions">
-            <button type="submit" class="feed-note__save" disabled={saving}>
+            <button type="submit" class="btn feed-note__save" disabled={saving}>
               {saving ? "Saving…" : "Save note"}
             </button>
             <button
               type="button"
-              class="feed-note__cancel"
+              class="btn feed-note__cancel"
               disabled={saving}
               onClick={() => {
                 setDraft(note ?? "");
@@ -80,15 +85,15 @@ export function FeedNote({ feedTitle, note, saving, errorMessage, onSave }: Feed
       ) : (
         <div class="feed-note__view">
           {note === null ? (
-            <button type="button" class="feed-note__add" onClick={() => setEditing(true)}>
+            <button type="button" class="btn feed-note__add" onClick={() => setEditing(true)}>
               Add a note about {feedTitle}
             </button>
           ) : (
             <>
               {/* `white-space: pre-wrap` in ui.css is what preserves the line
-                * breaks a multi-line note was written with. */}
+               * breaks a multi-line note was written with. */}
               <p class="feed-note__text">{note}</p>
-              <button type="button" class="feed-note__edit" onClick={() => setEditing(true)}>
+              <button type="button" class="btn feed-note__edit" onClick={() => setEditing(true)}>
                 Edit note
               </button>
             </>

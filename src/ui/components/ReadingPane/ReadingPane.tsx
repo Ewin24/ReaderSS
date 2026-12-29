@@ -97,9 +97,7 @@ function ReadingPaneContent({
         <span>{entry.feedTitle}</span>
         <time dateTime={entry.publishedAt}>{formatPublished(entry.publishedAt)}</time>
       </p>
-      {isSummaryOnly && (
-        <p class="reading-pane__notice">This is a summary provided by the feed.</p>
-      )}
+      {isSummaryOnly && <p class="reading-pane__notice">This is a summary provided by the feed.</p>}
       {hasNoContent && (
         <p class="reading-pane__notice">This feed provided no content for this entry.</p>
       )}
@@ -175,20 +173,20 @@ export function ReadingPane({
 }: ReadingPaneProps) {
   const paginated = page !== undefined && pageCount !== undefined && pageCount > 1;
 
-  // BUG B (mirrors EntryList): keep the pane's scroll container at the top on
-  // every page change so each page starts at its beginning instead of landing
-  // mid/bottom from the previous page's scroll position.
+  // Every page, and every article, starts at its top instead of inheriting the
+  // previous one's scroll position.
   const paneRef = useRef<HTMLElement | null>(null);
+  const entryId = entry?.id;
   useEffect(() => {
     if (paneRef.current) {
       paneRef.current.scrollTop = 0;
     }
-  }, [page]);
+  }, [page, entryId]);
 
   return (
     <section class="reading-pane" aria-label="Reading pane" ref={paneRef}>
       {onBack && (
-        <button type="button" class="reading-pane__back" onClick={onBack}>
+        <button type="button" class="btn reading-pane__back" onClick={onBack}>
           Back to list
         </button>
       )}
@@ -197,7 +195,7 @@ export function ReadingPane({
           {onToggleRead && entry.read === 1 && (
             <button
               type="button"
-              class="reading-pane__toggle-read"
+              class="btn reading-pane__toggle-read"
               title="Mark as unread"
               onClick={() => onToggleRead(entry.id)}
             >
@@ -207,7 +205,7 @@ export function ReadingPane({
           {onToggleStar && (
             <button
               type="button"
-              class="reading-pane__toggle-star"
+              class="btn reading-pane__toggle-star"
               aria-pressed={entry.starred === 1}
               title={entry.starred === 1 ? "Unstar" : "Star"}
               onClick={() => onToggleStar(entry.id)}
@@ -218,7 +216,9 @@ export function ReadingPane({
         </div>
       )}
       {entry ? (
+        // Keyed, so opening another article replays its entrance animation.
         <ReadingPaneContent
+          key={entry.id}
           entry={entry}
           headingRef={headingRef}
           page={page}

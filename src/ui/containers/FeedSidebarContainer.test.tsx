@@ -32,12 +32,12 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listFeeds: vi.fn().mockResolvedValue([]),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn(),
-    putFeedWithEntries: vi.fn(),
+    updateFeed: vi.fn().mockResolvedValue(true),
     deleteFeed: vi.fn(),
     getEntry: vi.fn(),
     getEntryByFeedAndGuid: vi.fn(),
     putEntry: vi.fn(),
-    deleteEntry: vi.fn(),
+    pruneEntry: vi.fn(),
     listEntriesByFeed: vi.fn().mockResolvedValue([]),
     listEntriesByFeedPublished: vi.fn(),
     listEntriesByPublished: vi.fn(),
@@ -59,7 +59,9 @@ describe("FeedSidebarContainer", () => {
     });
 
     render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
         <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} />
       </ServicesProvider>,
     );
@@ -85,12 +87,10 @@ describe("FeedSidebarContainer", () => {
     const localStore = makeLocalStore({ listFeeds });
 
     const { rerender } = render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
-        <FeedSidebarContainer
-          selectedFeedId={null}
-          onSelectFeed={vi.fn()}
-          refreshSignal={[0, 0]}
-        />
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
+        <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} refreshSignal={[0, 0]} />
       </ServicesProvider>,
     );
 
@@ -101,17 +101,17 @@ describe("FeedSidebarContainer", () => {
     expect(listFeeds).toHaveBeenCalledTimes(1);
 
     rerender(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
-        <FeedSidebarContainer
-          selectedFeedId={null}
-          onSelectFeed={vi.fn()}
-          refreshSignal={[1, 0]}
-        />
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
+        <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} refreshSignal={[1, 0]} />
       </ServicesProvider>,
     );
 
     await waitFor(() => expect(listFeeds).toHaveBeenCalledTimes(2));
-    expect(await screen.findByRole("button", { name: /ars technica.*unread/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: /ars technica.*unread/i }),
+    ).toBeInTheDocument();
   });
 
   it("re-fetches on a change to EITHER slot of the refreshSignal tuple, not just the first", async () => {
@@ -136,11 +136,7 @@ describe("FeedSidebarContainer", () => {
 
     const { rerender } = render(
       <ServicesProvider services={services}>
-        <FeedSidebarContainer
-          selectedFeedId={null}
-          onSelectFeed={vi.fn()}
-          refreshSignal={[0, 0]}
-        />
+        <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} refreshSignal={[0, 0]} />
       </ServicesProvider>,
     );
 
@@ -151,11 +147,7 @@ describe("FeedSidebarContainer", () => {
     // slot (feedListVersion) stays at 0.
     rerender(
       <ServicesProvider services={services}>
-        <FeedSidebarContainer
-          selectedFeedId={null}
-          onSelectFeed={vi.fn()}
-          refreshSignal={[0, 1]}
-        />
+        <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} refreshSignal={[0, 1]} />
       </ServicesProvider>,
     );
 
@@ -168,11 +160,7 @@ describe("FeedSidebarContainer", () => {
     // every unrelated App.tsx re-render in production).
     rerender(
       <ServicesProvider services={services}>
-        <FeedSidebarContainer
-          selectedFeedId={null}
-          onSelectFeed={vi.fn()}
-          refreshSignal={[0, 1]}
-        />
+        <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} refreshSignal={[0, 1]} />
       </ServicesProvider>,
     );
     await new Promise((resolve) => setTimeout(resolve, 20));
@@ -190,7 +178,9 @@ describe("FeedSidebarContainer", () => {
     const localStore = makeLocalStore({ listFeeds });
 
     render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
         <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} />
       </ServicesProvider>,
     );
@@ -209,7 +199,9 @@ describe("FeedSidebarContainer", () => {
     const onLoadError = vi.fn();
 
     render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
         <FeedSidebarContainer
           selectedFeedId={null}
           onSelectFeed={vi.fn()}
@@ -237,7 +229,9 @@ describe("FeedSidebarContainer", () => {
       const onFeedRemoved = vi.fn();
 
       render(
-        <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+        <ServicesProvider
+          services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        >
           <FeedSidebarContainer
             selectedFeedId={null}
             onSelectFeed={vi.fn()}
@@ -258,7 +252,9 @@ describe("FeedSidebarContainer", () => {
       const localStore = makeLocalStore({ listFeeds: vi.fn().mockResolvedValue([feed]) });
 
       render(
-        <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+        <ServicesProvider
+          services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        >
           <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} />
         </ServicesProvider>,
       );
@@ -266,7 +262,7 @@ describe("FeedSidebarContainer", () => {
       fireEvent.click(await screen.findByRole("button", { name: /^remove hacker news$/i }));
 
       expect(screen.getByText(/saved entries/i)).toBeInTheDocument();
-      expect(screen.getByText(/starred/i)).toBeInTheDocument();
+      expect(screen.getByText(/including any starred/i)).toBeInTheDocument();
     });
 
     it("cancelling the confirmation never calls deleteFeed and leaves the feed in the list", async () => {
@@ -274,7 +270,9 @@ describe("FeedSidebarContainer", () => {
       const localStore = makeLocalStore({ listFeeds: vi.fn().mockResolvedValue([feed]) });
 
       render(
-        <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+        <ServicesProvider
+          services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        >
           <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} />
         </ServicesProvider>,
       );
@@ -296,7 +294,9 @@ describe("FeedSidebarContainer", () => {
       const onFeedRemoved = vi.fn();
 
       render(
-        <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+        <ServicesProvider
+          services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        >
           <FeedSidebarContainer
             selectedFeedId={null}
             onSelectFeed={vi.fn()}
@@ -323,7 +323,9 @@ describe("FeedSidebarContainer", () => {
       });
 
       render(
-        <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+        <ServicesProvider
+          services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        >
           <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} />
         </ServicesProvider>,
       );

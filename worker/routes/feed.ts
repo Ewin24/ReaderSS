@@ -18,7 +18,11 @@
  */
 import { validateOrigin } from "../guards/originGuard";
 import { validateTargetUrl } from "../guards/targetUrlGuard";
-import { buildOriginRequestHeaders, copyConditionalValidators, buildNotModifiedResponse } from "../lib/conditional";
+import {
+  buildOriginRequestHeaders,
+  copyConditionalValidators,
+  buildNotModifiedResponse,
+} from "../lib/conditional";
 import { readLimitedBody, MAX_BODY_BYTES, PayloadTooLargeError } from "../lib/limitedBody";
 import type { RelayErrorCode } from "../../shared/feedErrorCodes";
 
@@ -78,7 +82,9 @@ function extractMediaType(contentType: string | null): string | null {
 function createDeadlineSignal(timeoutMs: number): AbortSignal {
   const controller = new AbortController();
   setTimeout(() => {
-    controller.abort(new DOMException(`relay exceeded its ${timeoutMs / 1000}s budget`, "TimeoutError"));
+    controller.abort(
+      new DOMException(`relay exceeded its ${timeoutMs / 1000}s budget`, "TimeoutError"),
+    );
   }, timeoutMs);
   return controller.signal;
 }
@@ -93,7 +99,12 @@ export async function handleFeedRequest(request: Request): Promise<Response> {
 
   const rawUrl = new URL(request.url).searchParams.get("url");
   if (rawUrl === null) {
-    return errorResponse(deploymentOrigin, 400, "INVALID_URL", 'missing required "url" query parameter');
+    return errorResponse(
+      deploymentOrigin,
+      400,
+      "INVALID_URL",
+      'missing required "url" query parameter',
+    );
   }
 
   let currentUrl = rawUrl;
@@ -219,7 +230,13 @@ export async function handleFeedRequest(request: Request): Promise<Response> {
       // redirect Location, or anything this route did not anticipate) maps
       // to the generic upstream-failure code rather than escaping as an
       // unhandled exception — which is exactly what this guard prevents.
-      return errorResponse(deploymentOrigin, 502, "UPSTREAM_ERROR", `could not reach ${targetHost}`, targetHost);
+      return errorResponse(
+        deploymentOrigin,
+        502,
+        "UPSTREAM_ERROR",
+        `could not reach ${targetHost}`,
+        targetHost,
+      );
     }
   }
 }

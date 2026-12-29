@@ -3,7 +3,9 @@
  * document (via `applyVisualSettings` from `src/app/theme.ts`), and persists
  * every change to `config/visual`.
  *
- * - Loads persisted settings on mount (defaults when absent/corrupt).
+ * - Starts from `initialSettings` when the composition root already loaded them
+ *   (it does, so the first paint has the saved theme); otherwise loads the
+ *   persisted settings on mount (defaults when absent/corrupt).
  * - `updateSettings(patch)` merges optimistically, persists immediately, and
  *   marks `saveError` (non-blocking) when the write fails. The optimistic
  *   change is KEPT in the session so the user always sees the theme/font/
@@ -19,7 +21,14 @@
  * stay deps-injected and are called here directly).
  */
 import { createContext, type ComponentChildren } from "preact";
-import { useContext, useEffect, useMemo, useState } from "preact/hooks";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "preact/hooks";
 import type { VisualSettings } from "../../domain/visual/visualSettings";
 import { DEFAULT_VISUAL_SETTINGS } from "../../domain/visual/visualSettings";
 import { loadVisualSettings, saveVisualSettings } from "../../services/visualSettings";
@@ -38,15 +47,22 @@ const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 const DARK_MEDIA_QUERY = "(prefers-color-scheme: dark)";
 
-export function SettingsProvider({ children }: { children: ComponentChildren }) {
+export interface SettingsProviderProps {
+  children: ComponentChildren;
+  initialSettings?: VisualSettings;
+}
+
+export function SettingsProvider({ children, initialSettings }: SettingsProviderProps) {
   const services = useServices();
-  const [settings, setSettings] = useState<VisualSettings>(DEFAULT_VISUAL_SETTINGS);
-  const [status, setStatus] = useState<"loading" | "ready">("loading");
+  const [settings, setSettings] = useState<VisualSettings>(
+    initialSettings ?? DEFAULT_VISUAL_SETTINGS,
+  );
+  const [status, setStatus] = useState<"loading" | "ready">(initialSettings ? "ready" : "loading");
   const [saveError, setSaveError] = useState<string | null>(null);
   const prefersDark = useMediaQuery(DARK_MEDIA_QUERY);
 
-  // Load persisted settings on mount (before first render of settings-aware UI).
   useEffect(() => {
+    if (initialSettings) return;
     let cancelled = false;
     loadVisualSettings(services).then((loaded) => {
       if (cancelled) return;
@@ -56,37 +72,37 @@ export function SettingsProvider({ children }: { children: ComponentChildren }) 
     return () => {
       cancelled = true;
     };
-    // `services` is a stable identity for the provider's lifetime, so it is
-    // intentionally not listed as a dependency.
-  }, []);
+  }, [services, initialSettings]);
 
   const resolvedTheme = resolveTheme(settings.theme, prefersDark);
 
   // Apply the resolved theme + font tokens to <html> whenever they change.
-  useEffect(() => {
+  // A LAYOUT effect: it runs before the browser paints, so no frame is ever
+  // shown in the wrong theme.
+  useLayoutEffect(() => {
     applyVisualSettings(settings, resolvedTheme, document.documentElement);
   }, [settings, resolvedTheme]);
 
-  const updateSettings = (patch: Partial<VisualSettings>) => {
-    // Merge optimistically and apply immediately. The new value stays in the
-    // session even if the persist write fails, so the user always sees the
-    // change take effect (a failed write must not silently undo the click).
-    const next = { ...settings, ...patch };
-    setSettings(next);
-    setSaveError(null);
-    saveVisualSettings(services, next).then((result) => {
-      if (result.status === "error") {
-        setSaveError(result.message);
-      }
-    });
-  };
+  const updateSettings = useCallback(
+    (patch: Partial<VisualSettings>) => {
+      // Merge optimistically and apply immediately. The new value stays in the
+      // session even if the persist write fails, so the user always sees the
+      // change take effect (a failed write must not silently undo the click).
+      const next = { ...settings, ...patch };
+      setSettings(next);
+      setSaveError(null);
+      saveVisualSettings(services, next).then((result) => {
+        if (result.status === "error") {
+          setSaveError(result.message);
+        }
+      });
+    },
+    [services, settings],
+  );
 
   const value = useMemo<SettingsContextValue>(
     () => ({ settings, status, saveError, updateSettings }),
-    // `updateSettings` is recreated each render; including it would re-create
-    // the value every render. Its closure captures the latest `settings`, so
-    // consumers reading `settings` directly stay correct regardless.
-    [settings, status, saveError],
+    [settings, status, saveError, updateSettings],
   );
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;

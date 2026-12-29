@@ -1,5 +1,1 @@
-export {
-  SearchPanel,
-  type SearchPanelProps,
-  type SearchPanelStatus,
-} from "./SearchPanel";
+export { SearchPanel, type SearchPanelProps, type SearchPanelStatus } from "./SearchPanel";

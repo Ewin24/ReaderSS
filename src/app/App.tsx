@@ -22,28 +22,25 @@ import { OpmlContainer } from "../ui/containers/OpmlContainer";
 import { FeedNoteContainer } from "../ui/containers/FeedNoteContainer";
 import { RefreshContainer } from "../ui/containers/RefreshContainer";
 import { SearchContainer } from "../ui/containers/SearchContainer";
-import type { SearchResult } from "../domain/search/librarySearch";
+import { SettingsPanel } from "../ui/components/SettingsPanel";
 import type { ReadingPaneEntry } from "../ui/components/ReadingPane";
-import { DESKTOP_QUERY, useMediaQuery } from "./useMediaQuery";
-import { useRefreshSignals } from "./useRefreshSignals";
+import { useSanitizer } from "../ui/components/SafeHtml";
+import { describeError } from "../domain/errors/describeError";
+import { STARRED_VIEW, UNREAD_VIEW, VIEW_LABELS } from "../domain/feeds/libraryViews";
+import { shortHash } from "../domain/identity/hash";
+import type { SearchResult } from "../domain/search/librarySearch";
+import { contentPageCount, splitTopLevelHtmlBlocks } from "../domain/visual/contentPagination";
+import { PAGINATED_PAGE_SIZE, pageCount, paginate } from "../domain/visual/pagination";
+import { markEntriesRead } from "../services/markEntriesRead";
 import { useServices } from "./providers/ServicesContext";
 import { useVisualSettings } from "./providers/SettingsProvider";
-import { SettingsPanel } from "../ui/components/SettingsPanel";
-import { describeError } from "../domain/errors/describeError";
-import {
-  PAGINATED_PAGE_SIZE,
-  clampPage,
-  pageCount,
-  paginate,
-} from "../domain/visual/pagination";
-import {
-  contentPageCount,
-  splitTopLevelHtmlBlocks,
-} from "../domain/visual/contentPagination";
-import { shortHash } from "../domain/identity/hash";
-import { useSanitizer } from "../ui/components/SafeHtml";
-import { useViewportPageSize } from "./useViewportPageSize";
 import type { AppEntry, AppFeed } from "./types";
+import { useDismissable } from "./useDismissable";
+import { useLibraryData } from "./useLibraryData";
+import { DESKTOP_QUERY, useMediaQuery } from "./useMediaQuery";
+import { usePageMemory } from "./usePageMemory";
+import { useRefreshSignals } from "./useRefreshSignals";
+import { useViewportPageSize } from "./useViewportPageSize";
 import "../styles/grid.css";
 import "../styles/visual.css";
 import "../styles/ui.css";
@@ -58,54 +55,21 @@ export interface AppProps {
 
 type MobileView = "list" | "reading";
 
-interface LoadState {
-  readonly status: "loading" | "loaded" | "error";
-  readonly message?: string;
-}
+const EMPTY_MESSAGES: Readonly<Record<string, string>> = {
+  [UNREAD_VIEW]: "You're all caught up.",
+  [STARRED_VIEW]: "No starred articles yet.",
+};
 
-const LOADED: LoadState = { status: "loaded" };
-
-function toAppFeed(feed: {
-  id: string;
-  title: string;
-  folder: string | null;
-  note: string | null;
-}): AppFeed {
-  return { id: feed.id, title: feed.title, folder: feed.folder, note: feed.note };
-}
-
-function toAppEntry(entry: {
-  id: string;
-  feedId: string;
-  title: string;
-  publishedAt: string;
-  read: 0 | 1;
-  starred: 0 | 1;
-  link: string;
-  summaryHtml: string | null;
-  contentHtml: string | null;
-}): AppEntry {
-  return {
-    id: entry.id,
-    feedId: entry.feedId,
-    title: entry.title,
-    publishedAt: entry.publishedAt,
-    read: entry.read,
-    starred: entry.starred,
-    link: entry.link,
-    summary: entry.summaryHtml,
-    content: entry.contentHtml,
-  };
+function emptyMessageFor(selection: string | null): string {
+  if (selection === null) return "Add a feed to see its entries.";
+  return EMPTY_MESSAGES[selection] ?? "This feed has no entries yet.";
 }
 
 export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps = {}) {
   const services = useServices();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const usingOverride = feedsOverride !== undefined;
-  const { settings, updateSettings } = useVisualSettings();
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [listPage, setListPage] = useState(1);
-  const [contentPage, setContentPage] = useState(1);
+  const { settings, updateSettings, saveError } = useVisualSettings();
   const paginated = settings.navMode === "paginated";
   // The same single sanitize choke point SafeHtml uses (DOMPurify), needed
   // here only to derive the content page count from the clean body.
@@ -115,16 +79,13 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
   // the domain constant (6) in test environments without ResizeObserver.
   const contentBlocksPerPage = useViewportPageSize();
 
-  const [storeFeeds, setStoreFeeds] = useState<AppFeed[]>([]);
-  const [storeEntries, setStoreEntries] = useState<AppEntry[]>([]);
-  const [feedsState, setFeedsState] = useState<LoadState>(usingOverride ? LOADED : { status: "loading" });
-  const [entriesState, setEntriesState] = useState<LoadState>(LOADED);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsPanelRef = useRef<HTMLDivElement>(null);
+  const settingsToggleRef = useRef<HTMLButtonElement>(null);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
+  useDismissable(settingsOpen, closeSettings, settingsPanelRef, settingsToggleRef);
+
   const [toggleErrorMessage, setToggleErrorMessage] = useState<string | null>(null);
-  // The three refresh-signal counters (feed list changed, an entry's state
-  // changed, a manual refresh completed) and their bump handlers used to
-  // live inline here as three separate `useState`s, and
-  // `FeedSidebarContainer`'s prop was an opaque arithmetic sum of two of
-  // them. See `useRefreshSignals.ts` for the full rationale.
   const {
     feedListVersion,
     entriesVersion,
@@ -134,11 +95,9 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
     bumpEntries,
   } = useRefreshSignals();
 
-  const feeds = usingOverride ? (feedsOverride as AppFeed[]) : storeFeeds;
-  const allEntries = usingOverride ? (entriesOverride as AppEntry[]) : storeEntries;
-
+  /** A feed id, or one of the library-wide views. */
   const [selectedFeedId, setSelectedFeedId] = useState<string | null>(
-    usingOverride ? (feedsOverride as AppFeed[])[0]?.id ?? null : null,
+    feedsOverride?.[0]?.id ?? null,
   );
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<MobileView>("list");
@@ -146,79 +105,30 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
   const entryListRef = useRef<HTMLUListElement>(null);
   const previousMobileViewRef = useRef<MobileView>(mobileView);
 
-  // Feeds load (store-driven mode only): runs once on mount. The override
-  // path never touches the store for its OWN data, but toggle clicks still
-  // route through the real services regardless (see the container wiring
-  // below), which is why every test still needs a ServicesProvider.
-  useEffect(() => {
-    if (usingOverride) return;
-    let cancelled = false;
-    setFeedsState({ status: "loading" });
-    services.localStore
-      .listFeeds()
-      .then((loadedFeeds) => {
-        if (cancelled) return;
-        setStoreFeeds(loadedFeeds.map(toAppFeed));
-        setFeedsState(LOADED);
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        setFeedsState({ status: "error", message: describeError(error) });
-      });
-    return () => {
-      cancelled = true;
-    };
-    // `services` is intentionally not a dependency: it comes from
-    // `ServicesContext` and is expected to be a stable object identity for
-    // the lifetime of the provider (constructed once by `buildServices()`
-    // in `main.tsx`). `feedListVersion` IS a dependency: it is what makes an
-    // added or removed feed show up here.
-  }, [usingOverride, feedListVersion]);
+  const library = useLibraryData({
+    localStore: services.localStore,
+    enabled: !usingOverride,
+    selection: selectedFeedId,
+    openEntryId: selectedEntryId,
+    feedListVersion,
+    entriesVersion,
+  });
+  const { feedsState, entriesState, patchFeed, replaceEntry } = library;
+  const feeds = feedsOverride ?? library.feeds;
 
   // Default feed selection once the store's feed list has loaded (mirrors
   // the override path's lazy-initializer default of "first feed").
   useEffect(() => {
     if (usingOverride || feedsState.status !== "loaded") return;
-    setSelectedFeedId((current) => current ?? storeFeeds[0]?.id ?? null);
-  }, [usingOverride, feedsState.status, storeFeeds]);
-
-  // Entries load for the selected feed (store-driven mode only): re-runs on
-  // every selection change.
-  useEffect(() => {
-    if (usingOverride) return;
-    if (selectedFeedId === null) {
-      setStoreEntries([]);
-      setEntriesState(LOADED);
-      return;
-    }
-    let cancelled = false;
-    setEntriesState({ status: "loading" });
-    services.localStore
-      .listEntriesByFeedPublished(selectedFeedId)
-      .then((loadedEntries) => {
-        if (cancelled) return;
-        setStoreEntries(loadedEntries.map(toAppEntry));
-        setEntriesState(LOADED);
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        setEntriesState({ status: "error", message: describeError(error) });
-      });
-    return () => {
-      cancelled = true;
-    };
-    // See the feeds-load effect above for why `services` is not listed.
-    // `entriesVersion` IS a dependency: it is what makes a manual refresh's
-    // newly fetched entries show up here, since a refresh does
-    // not itself change `selectedFeedId`.
-  }, [usingOverride, selectedFeedId, entriesVersion]);
+    setSelectedFeedId((current) => current ?? library.feeds[0]?.id ?? null);
+  }, [usingOverride, feedsState.status, library.feeds]);
 
   const feedEntries = useMemo(
     () =>
       usingOverride
-        ? allEntries.filter((entry) => entry.feedId === selectedFeedId)
-        : allEntries,
-    [allEntries, selectedFeedId, usingOverride],
+        ? (entriesOverride ?? []).filter((entry) => entry.feedId === selectedFeedId)
+        : library.entries,
+    [usingOverride, entriesOverride, library.entries, selectedFeedId],
   );
 
   const selectedEntry = useMemo(
@@ -226,88 +136,26 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
     [feedEntries, selectedEntryId],
   );
 
-  const selectedFeed = useMemo(
-    () => feeds.find((feed) => feed.id === selectedFeedId) ?? null,
-    [feeds, selectedFeedId],
-  );
+  const feedTitles = useMemo(() => new Map(feeds.map((feed) => [feed.id, feed.title])), [feeds]);
+  const selectedFeed = feeds.find((feed) => feed.id === selectedFeedId) ?? null;
 
   const entryListItems = useMemo(
     () =>
       feedEntries.map((entry) => ({
         id: entry.id,
         title: entry.title,
-        feedTitle: selectedFeed?.title ?? "Unknown feed",
+        feedTitle: feedTitles.get(entry.feedId) ?? "Unknown feed",
         publishedAt: entry.publishedAt,
         read: entry.read,
         starred: entry.starred,
       })),
-    [feedEntries, selectedFeed],
+    [feedEntries, feedTitles],
   );
 
-  /**
-   * Remembered list page per feed: switching to another feed and coming back
-   * lands where you left off instead of on page 1.
-   *
-   * Session-scoped and in-memory ON PURPOSE -- a reload starts fresh. A page
-   * NUMBER is only meaningful against the exact list it was taken from, and
-   * that list is rebuilt from the store on every load (and pruned by the
-   * retention policy), so persisting the number would restore a position
-   * that may no longer point at the same entries.
-   */
-  const listPageByFeedRef = useRef(new Map<string | null, number>());
+  const listPageCount = pageCount(entryListItems);
+  const [listPage, goToListPage] = usePageMemory(selectedFeedId, listPageCount);
+  const visibleEntryItems = paginated ? paginate(entryListItems, listPage) : entryListItems;
 
-  // Reset the pagination page whenever the data shown or the navigation mode
-  // changes (design D5: "page state in App, reset on feed/entries/navMode
-  // change"). A ref guards against Preact re-running an effect whose deps are
-  // referentially equal, so advancing pages (which changes none of these) can
-  // never be clobbered by a spurious reset.
-  const prevResetRef = useRef<{
-    feedId: string | null;
-    entries: readonly AppEntry[] | null;
-    paginated: boolean;
-  } | null>(null);
-  const prevReset = prevResetRef.current;
-  useEffect(() => {
-    if (
-      prevReset &&
-      prevReset.feedId === selectedFeedId &&
-      prevReset.entries === allEntries &&
-      prevReset.paginated === paginated
-    ) {
-      return;
-    }
-    // Only the selected feed changed: the underlying list is the same one the
-    // remembered page numbers were taken from, so restoring is safe.
-    const feedChangedOnly =
-      prevReset !== null &&
-      prevReset.entries === allEntries &&
-      prevReset.paginated === paginated &&
-      prevReset.feedId !== selectedFeedId;
-    prevResetRef.current = { feedId: selectedFeedId, entries: allEntries, paginated };
-
-    if (feedChangedOnly) {
-      setListPage(listPageByFeedRef.current.get(selectedFeedId) ?? 1);
-      return;
-    }
-    // The data itself or the navigation mode changed, so a remembered page
-    // number no longer describes the same list -- drop it rather than restore
-    // a position that may not exist any more.
-    listPageByFeedRef.current.clear();
-    setListPage(1);
-  }, [selectedFeedId, allEntries, paginated]);
-
-  const totalPageCount = pageCount(entryListItems);
-  const currentPage = clampPage(listPage, totalPageCount);
-
-  /** Single writer for the list page, so every move is also remembered. */
-  const goToListPage = useCallback(
-    (next: number) => {
-      const target = clampPage(next, totalPageCount);
-      listPageByFeedRef.current.set(selectedFeedId, target);
-      setListPage(target);
-    },
-    [totalPageCount, selectedFeedId],
-  );
   /**
    * The article a search result asked for, waiting for its feed's entries to
    * arrive.
@@ -329,116 +177,52 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
       return;
     }
     const index = entryListItems.findIndex((item) => item.id === pending.entryId);
-    // NOT found is not a failure yet: until this feed's entries land, the list
-    // still holds the previous feed's. Held rather than dropped, so the jump
-    // happens on the render where the entries actually arrive.
+    // NOT found is not a failure yet: this feed's entries may still be loading.
+    // Held rather than dropped, so the jump happens on the render where they
+    // actually arrive.
     if (index < 0) return;
     pendingSearchEntryRef.current = null;
     goToListPage(Math.floor(index / PAGINATED_PAGE_SIZE) + 1);
-    // Declared AFTER the page-reset effect above on purpose: loading a feed's
-    // entries makes that effect reset the list to page 1, and effects run in
-    // declaration order, so this one has the last word.
   }, [entryListItems, selectedFeedId, goToListPage]);
-
-  const visibleEntryItems = paginated ? paginate(entryListItems, currentPage) : entryListItems;
 
   // Content pagination (navMode=paginated): the reading pane's body is split
   // into pages. `contentBody` is what `ReadingPane` renders (`content` else
-  // `summary`); `contentHash` keys the reset effect so opening a different
-  // entry or a changed body lands on page 1. The page count is derived from
-  // the CLEAN body (single sanitize choke point, same cacheKey ReadingPane
-  // uses so the LRU memo dedupes) -- we never split raw feed HTML here.
+  // `summary`). The page count is derived from the CLEAN body (single sanitize
+  // choke point, same cacheKey ReadingPane uses so the LRU memo dedupes) -- we
+  // never split raw feed HTML here.
   const contentBody = selectedEntry ? (selectedEntry.content ?? selectedEntry.summary) : null;
-  const contentHash = contentBody ? shortHash(contentBody) : null;
-  const contentPageCountValue = useMemo(() => {
-    if (!paginated || contentBody === null || contentHash === null || selectedEntry === null) {
-      return 1;
-    }
-    const cleanBody = sanitize(contentBody, `${selectedEntry.id}:${contentHash}`);
-    return contentPageCount(splitTopLevelHtmlBlocks(cleanBody), contentBlocksPerPage);
-  }, [paginated, contentBody, contentHash, selectedEntry, sanitize, contentBlocksPerPage]);
-
-  // Reset the content page whenever the selected entry or its content changes
-  // (mirrors the list's ref-guarded reset, D5). A ref guards against Preact
-  // re-running an effect whose deps are referentially equal, so advancing
-  // content pages can never be clobbered by a spurious reset. Note: the
-  // navigation mode (`paginated`) is deliberately NOT a dependency -- it flips
-  // once when the settings load asynchronously on mount, and depending on it
-  // would race a user's page advance against that initial load, silently
-  // reverting it to page 1.
-  const prevContentResetRef = useRef<{
-    entryId: string | null;
-    contentHash: string | null;
-  } | null>(null);
-  const prevContentReset = prevContentResetRef.current;
-
-  /**
-   * Remembered content page per entry, keyed by entry id AND body hash: an
-   * entry whose content actually changed (a corrected post re-fetched from
-   * the feed) is a different document, so its old page number is dropped
-   * rather than pointing into text that no longer exists. Same session-only
-   * rationale as `listPageByFeedRef`.
-   */
-  const contentPageByEntryRef = useRef(new Map<string, number>());
-  const contentMemoKey =
-    selectedEntryId !== null && contentHash !== null ? `${selectedEntryId}:${contentHash}` : null;
-
-  useEffect(() => {
-    if (
-      prevContentReset &&
-      prevContentReset.entryId === selectedEntryId &&
-      prevContentReset.contentHash === contentHash
-    ) {
-      return;
-    }
-    prevContentResetRef.current = { entryId: selectedEntryId, contentHash };
-    setContentPage(
-      contentMemoKey === null ? 1 : (contentPageByEntryRef.current.get(contentMemoKey) ?? 1),
-    );
-  }, [selectedEntryId, contentHash, contentMemoKey]);
-
-  const contentPaginationActive = paginated && contentPageCountValue > 1;
-  const clampedContentPage = clampPage(contentPage, contentPageCountValue);
-
-  /** Single writer for the content page, so every move is also remembered. */
-  const goToContentPage = useCallback(
-    (next: number) => {
-      const target = clampPage(next, contentPageCountValue);
-      if (contentMemoKey !== null) {
-        contentPageByEntryRef.current.set(contentMemoKey, target);
-      }
-      setContentPage(target);
-    },
-    [contentPageCountValue, contentMemoKey],
+  /** Entry id AND body hash: a corrected post is a different document, so its
+   * old page number does not apply to it. */
+  const contentKey = useMemo(
+    () => (contentBody === null ? null : `${selectedEntryId}:${shortHash(contentBody)}`),
+    [contentBody, selectedEntryId],
   );
+  const contentPages = useMemo(() => {
+    if (!paginated || contentBody === null || contentKey === null) return 1;
+    const blocks = splitTopLevelHtmlBlocks(sanitize(contentBody, contentKey));
+    return contentPageCount(blocks, contentBlocksPerPage);
+  }, [paginated, contentBody, contentKey, sanitize, contentBlocksPerPage]);
+  const [contentPage, goToContentPage] = usePageMemory(contentKey, contentPages);
+  const contentPaginationActive = paginated && contentPages > 1;
 
   // Only used in override/test mode: the store-driven sidebar renders
   // through `FeedSidebarContainer` below instead, which loads its own feed
   // list and unread counts directly from `services.localStore`.
   const overrideFeedSidebarItems: FeedSidebarItem[] = useMemo(
     () =>
-      feeds.map((feed) => ({
+      (feedsOverride ?? []).map((feed) => ({
         id: feed.id,
         title: feed.title,
         folder: feed.folder,
-        unreadCount: allEntries.filter((entry) => entry.feedId === feed.id && entry.read === 0)
-          .length,
+        unreadCount: (entriesOverride ?? []).filter(
+          (entry) => entry.feedId === feed.id && entry.read === 0,
+        ).length,
       })),
-    [feeds, allEntries],
+    [feedsOverride, entriesOverride],
   );
 
   const readingPaneEntry: ReadingPaneEntry | null = selectedEntry
-    ? {
-        id: selectedEntry.id,
-        title: selectedEntry.title,
-        feedTitle: selectedFeed?.title ?? "Unknown feed",
-        publishedAt: selectedEntry.publishedAt,
-        link: selectedEntry.link,
-        summary: selectedEntry.summary,
-        content: selectedEntry.content,
-        read: selectedEntry.read,
-        starred: selectedEntry.starred,
-      }
+    ? { ...selectedEntry, feedTitle: feedTitles.get(selectedEntry.feedId) ?? "Unknown feed" }
     : null;
 
   function handleSelectFeed(feedId: string) {
@@ -484,61 +268,55 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
 
   // Refreshes one entry from the store after its toggle write settles, so
   // the store-driven list/pane reflect the new read/starred state. A no-op
-  // in override mode: `allEntries` there is a static test prop, not state
-  // this component owns, so there is nothing to update in place -- the
-  // click still reaches the real service and `putEntry` (asserted by the
-  // container-level tests), it just does not re-render the override's
-  // fixed props.
+  // in override mode: the entries there are a static test prop, so there is
+  // nothing to update in place.
   const handleEntryChanged = useCallback(
     (entryId: string) => {
       // A toggle that went through means the last failure no longer describes
       // the current state, so its banner goes away (also in override mode).
       setToggleErrorMessage(null);
       if (usingOverride) return;
-      services.localStore.getEntry(entryId).then((entry) => {
-        if (entry === undefined) return;
-        setStoreEntries((current) =>
-          current.map((existing) => (existing.id === entryId ? toAppEntry(entry) : existing)),
-        );
-        bumpEntryState();
-      });
+      services.localStore
+        .getEntry(entryId)
+        .then((entry) => {
+          if (entry === undefined) return;
+          replaceEntry(entry);
+          bumpEntryState();
+        })
+        .catch((error: unknown) => setToggleErrorMessage(describeError(error)));
     },
-    [usingOverride, services, bumpEntryState],
+    [usingOverride, services, replaceEntry, bumpEntryState],
   );
 
   const handleToggleError = useCallback((_entryId: string, message: string) => {
     setToggleErrorMessage(message);
   }, []);
 
-  /**
-   * The feed list is the single owner of a note's value; `FeedNoteContainer`
-   * reports the saved text back here instead of keeping its own copy, so the
-   * two can never drift.
-   *
-   * The override path is left alone on purpose: it renders exactly the data a
-   * test handed in, and quietly rewriting that data would make the override
-   * lie about what it was given.
-   */
+  const unreadIds = useMemo(
+    () => entryListItems.filter((entry) => entry.read === 0).map((entry) => entry.id),
+    [entryListItems],
+  );
+  const handleMarkAllRead = useCallback(() => {
+    markEntriesRead(services, unreadIds)
+      .then(({ errorMessage }) => setToggleErrorMessage(errorMessage))
+      .catch((error: unknown) => setToggleErrorMessage(describeError(error)))
+      .finally(() => {
+        bumpEntries();
+        bumpEntryState();
+      });
+  }, [services, unreadIds, bumpEntries, bumpEntryState]);
+
+  /** The feed list is the single owner of a note's value; the container reports
+   * the saved text back here instead of keeping its own copy. */
   const handleNoteSaved = useCallback(
-    (feedId: string, note: string | null) => {
-      if (usingOverride) return;
-      setStoreFeeds((current) =>
-        current.map((feed) => (feed.id === feedId ? { ...feed, note } : feed)),
-      );
-    },
-    [usingOverride],
+    (feedId: string, note: string | null) => patchFeed(feedId, { note }),
+    [patchFeed],
   );
 
-  /** Keeps App's own copy of the feed list in step when the sidebar files a
-   * feed into a collection. Same single-owner rule as `handleNoteSaved`. */
+  /** Same single-owner rule as `handleNoteSaved`. */
   const handleFeedMoved = useCallback(
-    (feedId: string, folder: string | null) => {
-      if (usingOverride) return;
-      setStoreFeeds((current) =>
-        current.map((feed) => (feed.id === feedId ? { ...feed, folder } : feed)),
-      );
-    },
-    [usingOverride],
+    (feedId: string, folder: string | null) => patchFeed(feedId, { folder }),
+    [patchFeed],
   );
 
   /**
@@ -563,21 +341,23 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
     [bumpFeedList],
   );
 
-  // If the removed feed was the selected one, clear the
-  // selection -- the entries-load effect above then naturally clears
-  // `storeEntries` for a null `selectedFeedId`.
+  // Removing the selected feed clears the selection. In a library-wide view
+  // the selection stays, but the list has to drop that feed's entries.
+  const openEntryFeedId = selectedEntry?.feedId ?? null;
   const handleFeedRemoved = useCallback(
     (feedId: string) => {
-      bumpFeedList();
+      if (openEntryFeedId === feedId) setSelectedEntryId(null);
       setSelectedFeedId((current) => (current === feedId ? null : current));
+      bumpFeedList();
+      bumpEntries();
     },
-    [bumpFeedList],
+    [openEntryFeedId, bumpFeedList, bumpEntries],
   );
 
   // A refresh does not add/remove feeds, only fetches new
   // content for existing ones, so only the entries/entry-state signals are
   // bumped -- never `bumpFeedList`, which would needlessly reload
-  // `storeFeeds` (feed titles/folders do not change on refresh).
+  // the feed list (feed titles/folders do not change on refresh).
   const handleRefreshCompleted = useCallback(() => {
     bumpEntries();
     bumpEntryState();
@@ -600,9 +380,8 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
     if (mobileView === "reading") {
       readingHeadingRef.current?.focus();
     } else {
-      const selectedItem = entryListRef.current?.querySelector<HTMLButtonElement>(
-        '[aria-current="true"]',
-      );
+      const selectedItem =
+        entryListRef.current?.querySelector<HTMLButtonElement>('[aria-current="true"]');
       (selectedItem ?? entryListRef.current)?.focus();
     }
   }, [mobileView, isDesktop]);
@@ -610,33 +389,45 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
   const showList = isDesktop || mobileView === "list";
   const showReadingPane = isDesktop || mobileView === "reading";
 
-  const entryListArea = (() => {
-    if (!usingOverride && feedsState.status === "loading") {
+  /** Loading and failure states for the list column, or `null` when there is
+   * a list to show. */
+  function listStatus() {
+    if (usingOverride) return null;
+    if (feedsState.status === "loading") return "Loading your feeds…";
+    if (entriesState.status === "loading") return "Loading entries…";
+    return null;
+  }
+
+  function listError() {
+    if (usingOverride) return null;
+    if (feedsState.status === "error") {
+      return `Could not load your feeds from local storage. ${feedsState.message}`;
+    }
+    if (entriesState.status === "error") {
+      return `Could not load these entries from local storage. ${entriesState.message}`;
+    }
+    return null;
+  }
+
+  function renderEntryList() {
+    const error = listError();
+    if (error !== null) {
       return (
-        <p class="entry-list entry-list--loading" aria-live="polite">
-          Loading your feeds…
-        </p>
+        <div class="entry-list-pane">
+          <p class="entry-list entry-list--error" role="alert">
+            {error}
+          </p>
+        </div>
       );
     }
-    if (!usingOverride && feedsState.status === "error") {
+    const status = listStatus();
+    if (status !== null) {
       return (
-        <p class="entry-list entry-list--error" role="alert">
-          Could not load your feeds from local storage. {feedsState.message}
-        </p>
-      );
-    }
-    if (!usingOverride && selectedFeedId !== null && entriesState.status === "loading") {
-      return (
-        <p class="entry-list entry-list--loading" aria-live="polite">
-          Loading entries…
-        </p>
-      );
-    }
-    if (!usingOverride && selectedFeedId !== null && entriesState.status === "error") {
-      return (
-        <p class="entry-list entry-list--error" role="alert">
-          Could not load this feed's entries from local storage. {entriesState.message}
-        </p>
+        <div class="entry-list-pane">
+          <p class="entry-list entry-list--loading" aria-live="polite">
+            {status}
+          </p>
+        </div>
       );
     }
     return (
@@ -645,29 +436,29 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
         selectedEntryId={selectedEntryId}
         onSelectEntry={handleSelectEntry}
         listRef={entryListRef}
-        emptyMessage={
-          selectedFeedId === null
-            ? "Add a feed to see its entries."
-            : "This feed has no entries yet."
-        }
+        title={selectedFeed?.title ?? VIEW_LABELS[selectedFeedId ?? ""]}
+        emptyMessage={emptyMessageFor(selectedFeedId)}
+        onMarkAllRead={unreadIds.length > 0 ? handleMarkAllRead : undefined}
         onEntryChanged={handleEntryChanged}
         onToggleError={handleToggleError}
-        page={paginated ? currentPage : undefined}
-        pageCount={paginated ? totalPageCount : undefined}
-        onPrevPage={paginated ? () => goToListPage(currentPage - 1) : undefined}
-        onNextPage={paginated ? () => goToListPage(currentPage + 1) : undefined}
+        page={paginated ? listPage : undefined}
+        pageCount={paginated ? listPageCount : undefined}
+        onPrevPage={paginated ? () => goToListPage(listPage - 1) : undefined}
+        onNextPage={paginated ? () => goToListPage(listPage + 1) : undefined}
       />
     );
-  })();
+  }
 
   return (
-    <div class="app-shell">
+    // `data-view` lets grid.css give the whole screen to the open article on a
+    // narrow viewport; it has no effect at the desktop breakpoint.
+    <div class="app-shell" data-view={mobileView}>
       {toggleErrorMessage && (
         <p class="app-shell__toggle-error" role="alert">
           {toggleErrorMessage}
           <button
             type="button"
-            class="app-shell__toggle-error-dismiss"
+            class="btn app-shell__toggle-error-dismiss"
             aria-label="Dismiss error"
             onClick={() => setToggleErrorMessage(null)}
           >
@@ -679,8 +470,9 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
         <AddFeedContainer onSubscribed={handleFeedSubscribed} />
         <RefreshContainer onRefreshed={handleRefreshCompleted} />
         <button
+          ref={settingsToggleRef}
           type="button"
-          class="app-shell__settings-toggle"
+          class="btn app-shell__settings-toggle"
           aria-expanded={settingsOpen}
           aria-controls="app-settings-panel"
           onClick={() => setSettingsOpen((open) => !open)}
@@ -689,36 +481,42 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
         </button>
       </div>
       {/* Its own full-width row (see grid.css's placement contract). Rendered
-        * in override/test mode too: like the read/star toggles, it routes
-        * through the real services rather than the override's fixed props, and
-        * it reads nothing at all until someone types. */}
+       * in override/test mode too: like the read/star toggles, it routes
+       * through the real services rather than the override's fixed props, and
+       * it reads nothing at all until someone types. */}
       <div class="app-shell__search">
-        <SearchContainer
-          onSelectResult={handleSearchResult}
-          refreshSignal={feedSidebarSignal}
-        />
+        <SearchContainer onSelectResult={handleSearchResult} refreshSignal={feedSidebarSignal} />
       </div>
       <div
         id="app-settings-panel"
+        ref={settingsPanelRef}
         class="app-shell__settings"
         hidden={!settingsOpen}
       >
+        {saveError !== null && (
+          <p class="app-shell__settings-error" role="alert">
+            Your settings could not be saved, so they will be lost on reload. {saveError}
+          </p>
+        )}
         <SettingsPanel settings={settings} onUpdateSettings={updateSettings} />
         {/* Lives inside the settings row rather than the actions bar: an
-          * import is an occasional, deliberate act, not a per-session control,
-          * and putting it here keeps it out of the way without hiding it. It
-          * is a child of this row's div, NOT of `.app-shell` -- adding a
-          * direct `.app-shell` child would need its own grid area (see
-          * grid.css's placement contract and `grid.test.ts`'s guard). */}
+         * import is an occasional, deliberate act, not a per-session control,
+         * and putting it here keeps it out of the way without hiding it. It
+         * is a child of this row's div, NOT of `.app-shell` -- adding a
+         * direct `.app-shell` child would need its own grid area (see
+         * grid.css's placement contract and `grid.test.ts`'s guard). */}
         <OpmlContainer onImported={handleFeedsImported} />
       </div>
       {/* Its own full-width row (see grid.css's placement contract): the note
-        * is about the whole feed, so it belongs above the panes rather than
-        * inside the list or the reading pane. Renders nothing at all when no
-        * feed is selected, and the row is `auto`, so it costs no space. */}
+       * is about the whole feed, so it belongs above the panes rather than
+       * inside the list or the reading pane. Renders nothing at all when no
+       * feed is selected, and the row is `auto`, so it costs no space. */}
       <div class="app-shell__feed-note">
+        {/* Keyed by feed: a half-typed draft or an error never carries over to
+         * another feed, even one with the same title. */}
         <FeedNoteContainer
-          feedId={selectedFeedId}
+          key={selectedFeedId}
+          feedId={selectedFeed?.id ?? null}
           feedTitle={selectedFeed?.title ?? null}
           note={selectedFeed?.note ?? null}
           onNoteSaved={handleNoteSaved}
@@ -739,7 +537,7 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
           onFeedMoved={handleFeedMoved}
         />
       )}
-      {showList && entryListArea}
+      {showList && renderEntryList()}
       {showReadingPane && (
         <ReadingPaneContainer
           entry={readingPaneEntry}
@@ -747,18 +545,14 @@ export function App({ feeds: feedsOverride, entries: entriesOverride }: AppProps
           headingRef={readingHeadingRef}
           onEntryChanged={handleEntryChanged}
           onToggleError={handleToggleError}
-          page={contentPaginationActive ? clampedContentPage : undefined}
-          pageCount={contentPaginationActive ? contentPageCountValue : undefined}
-          // Same size used to derive `contentPageCountValue` above: counting
+          page={contentPaginationActive ? contentPage : undefined}
+          pageCount={contentPaginationActive ? contentPages : undefined}
+          // Same size used to derive `contentPages` above: counting
           // and slicing must agree, or the pane renders the wrong slice and
           // the trailing pages come out empty.
           blocksPerPage={contentPaginationActive ? contentBlocksPerPage : undefined}
-          onPrevPage={
-            contentPaginationActive ? () => goToContentPage(clampedContentPage - 1) : undefined
-          }
-          onNextPage={
-            contentPaginationActive ? () => goToContentPage(clampedContentPage + 1) : undefined
-          }
+          onPrevPage={contentPaginationActive ? () => goToContentPage(contentPage - 1) : undefined}
+          onNextPage={contentPaginationActive ? () => goToContentPage(contentPage + 1) : undefined}
         />
       )}
     </div>

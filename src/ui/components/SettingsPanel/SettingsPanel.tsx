@@ -1,6 +1,6 @@
 /**
- * Presentational settings panel: four control groups (theme, font family,
- * font size, nav mode), props-in / callbacks-out. This component never
+ * Presentational settings panel: five control groups (theme, font family,
+ * font size, nav mode, design), props-in / callbacks-out. This component never
  * touches the store or the DOM — it renders the current `settings` and
  * reports each change via `onUpdateSettings` with the smallest partial patch.
  * Persistence is the SettingsProvider's job; this panel is pure UI.

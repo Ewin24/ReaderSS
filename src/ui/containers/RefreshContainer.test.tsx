@@ -36,12 +36,12 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listFeeds: vi.fn().mockResolvedValue([]),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn().mockResolvedValue(undefined),
-    putFeedWithEntries: vi.fn().mockResolvedValue(undefined),
+    updateFeed: vi.fn().mockResolvedValue(true),
     deleteFeed: vi.fn(),
     getEntry: vi.fn(),
     getEntryByFeedAndGuid: vi.fn(),
     putEntry: vi.fn(),
-    deleteEntry: vi.fn(),
+    pruneEntry: vi.fn(),
     listEntriesByFeed: vi.fn().mockResolvedValue([]),
     listEntriesByFeedPublished: vi.fn(),
     listEntriesByPublished: vi.fn(),
@@ -61,7 +61,9 @@ function renderContainer(
   onRefreshed?: () => void,
 ) {
   return render(
-    <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+    <ServicesProvider
+      services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+    >
       <RefreshContainer onRefreshed={onRefreshed} />
     </ServicesProvider>,
   );
@@ -117,8 +119,16 @@ describe("RefreshContainer", () => {
     const feedSource: FeedSourcePort = {
       fetchFeed: vi.fn(async (url: string) =>
         url === feedA.id
-          ? ({ status: "error", code: "UPSTREAM_TIMEOUT", message: "timed out" } satisfies FeedFetchResult)
-          : ({ status: "error", code: "UPSTREAM_ERROR", message: "returned 500" } satisfies FeedFetchResult),
+          ? ({
+              status: "error",
+              code: "UPSTREAM_TIMEOUT",
+              message: "timed out",
+            } satisfies FeedFetchResult)
+          : ({
+              status: "error",
+              code: "UPSTREAM_ERROR",
+              message: "returned 500",
+            } satisfies FeedFetchResult),
       ),
     };
 

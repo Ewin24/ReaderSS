@@ -47,17 +47,17 @@ describe("setFeedNote", () => {
     expect(putFeed).toHaveBeenCalledWith(expect.objectContaining({ note: "keep this" }));
   });
 
-  it.each([["an empty string", ""], ["only whitespace", "   \n  "]])(
-    "clears the note to null for %s, rather than storing a blank one",
-    async (_label, input) => {
-      const { deps, putFeed } = makeDeps(makeFeed({ note: "an old note" }));
+  it.each([
+    ["an empty string", ""],
+    ["only whitespace", "   \n  "],
+  ])("clears the note to null for %s, rather than storing a blank one", async (_label, input) => {
+    const { deps, putFeed } = makeDeps(makeFeed({ note: "an old note" }));
 
-      const result = await setFeedNote(deps, FEED_ID, input);
+    const result = await setFeedNote(deps, FEED_ID, input);
 
-      expect(result).toEqual({ status: "saved", note: null });
-      expect(putFeed).toHaveBeenCalledWith(expect.objectContaining({ note: null }));
-    },
-  );
+    expect(result).toEqual({ status: "saved", note: null });
+    expect(putFeed).toHaveBeenCalledWith(expect.objectContaining({ note: null }));
+  });
 
   it("preserves multi-line notes as written", async () => {
     const { deps, putFeed } = makeDeps(makeFeed());

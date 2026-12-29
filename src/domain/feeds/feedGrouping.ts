@@ -58,9 +58,7 @@ export function collectionNames(feeds: readonly GroupableFeed[]): string[] {
  * DISPLAY grouping only: no feed's `folder` is changed, and nothing named
  * "Uncategorized" is ever written to disk or into an OPML export.
  */
-export function groupFeedsByFolder<T extends GroupableFeed>(
-  feeds: readonly T[],
-): FeedGroup<T>[] {
+export function groupFeedsByFolder<T extends GroupableFeed>(feeds: readonly T[]): FeedGroup<T>[] {
   const byFolder = new Map<string, T[]>();
   const ungrouped: T[] = [];
 

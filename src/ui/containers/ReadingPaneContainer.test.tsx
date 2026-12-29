@@ -46,12 +46,12 @@ function makeLocalStore(entry: Entry, overrides: Partial<LocalStorePort> = {}): 
     listFeeds: vi.fn(),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn(),
-    putFeedWithEntries: vi.fn(),
+    updateFeed: vi.fn().mockResolvedValue(true),
     deleteFeed: vi.fn(),
     getEntry: vi.fn().mockResolvedValue(entry),
     getEntryByFeedAndGuid: vi.fn(),
     putEntry: vi.fn().mockResolvedValue(undefined),
-    deleteEntry: vi.fn(),
+    pruneEntry: vi.fn(),
     listEntriesByFeed: vi.fn(),
     listEntriesByFeedPublished: vi.fn(),
     listEntriesByPublished: vi.fn(),
@@ -106,7 +106,9 @@ describe("ReadingPaneContainer", () => {
     const onEntryChanged = vi.fn();
 
     render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
         <ReadingPaneContainer entry={toReadingPaneEntry(entry)} onEntryChanged={onEntryChanged} />
       </ServicesProvider>,
     );
@@ -124,7 +126,9 @@ describe("ReadingPaneContainer", () => {
     const localStore = makeLocalStore(entry);
 
     render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
         <ReadingPaneContainer entry={toReadingPaneEntry(entry)} />
       </ServicesProvider>,
     );
@@ -141,7 +145,9 @@ describe("ReadingPaneContainer", () => {
     const localStore = makeLocalStore(entry);
 
     render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
         <ReadingPaneContainer entry={toReadingPaneEntry(entry)} />
       </ServicesProvider>,
     );
@@ -164,7 +170,9 @@ describe("ReadingPaneContainer", () => {
     const onToggleError = vi.fn();
 
     render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
         <ReadingPaneContainer
           entry={toReadingPaneEntry(entry)}
           onEntryChanged={onEntryChanged}
@@ -187,7 +195,9 @@ describe("ReadingPaneContainer", () => {
     const onToggleError = vi.fn();
 
     render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
         <ReadingPaneContainer entry={toReadingPaneEntry(entry)} onToggleError={onToggleError} />
       </ServicesProvider>,
     );
@@ -204,7 +214,9 @@ describe("ReadingPaneContainer", () => {
     const localStore = makeLocalStore(entry);
 
     render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
         <ReadingPaneContainer entry={toReadingPaneEntry(entry)} />
       </ServicesProvider>,
     );
@@ -229,7 +241,9 @@ describe("ReadingPaneContainer", () => {
     });
 
     render(
-      <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+      <ServicesProvider
+        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      >
         <LiveEntryHarness initialEntry={toReadingPaneEntry(entry)} localStore={localStore} />
       </ServicesProvider>,
     );

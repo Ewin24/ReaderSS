@@ -41,6 +41,17 @@ describe("FeedNote", () => {
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
+  it("closes the editor, without saving, when the note was not changed", () => {
+    const onSave = vi.fn();
+    renderNote({ note: "same text", onSave });
+
+    fireEvent.click(screen.getByRole("button", { name: /edit note/i }));
+    fireEvent.click(screen.getByRole("button", { name: /save/i }));
+
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
   it("opens an editor seeded with the current note", () => {
     renderNote({ note: "existing text" });
 

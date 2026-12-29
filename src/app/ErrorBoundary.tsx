@@ -36,8 +36,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <div class="app-error" role="alert">
           <h1>Something went wrong</h1>
           <p>
-            A part of the app failed to render. Your saved articles are still
-            on this device; reloading the page may fix this.
+            A part of the app failed to render. Your saved articles are still on this device;
+            reloading the page may fix this.
           </p>
         </div>
       );

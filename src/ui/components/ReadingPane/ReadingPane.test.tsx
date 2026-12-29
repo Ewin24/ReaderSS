@@ -54,9 +54,10 @@ describe("ReadingPane", () => {
     expect(screen.getByRole("heading", { name: /indexeddb in practice/i })).toBeInTheDocument();
     expect(screen.getByText("The full article body.")).toBeInTheDocument();
     expect(screen.queryByText(/this is a summary/i)).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /read the original article/i }),
-    ).toHaveAttribute("href", baseEntry.link);
+    expect(screen.getByRole("link", { name: /read the original article/i })).toHaveAttribute(
+      "href",
+      baseEntry.link,
+    );
   });
 
   it("labels summary-only content as partial, without an ellipsis, and links to the original", () => {
@@ -65,18 +66,20 @@ describe("ReadingPane", () => {
     expect(screen.getByText(/this is a summary/i)).toBeInTheDocument();
     expect(screen.getByText("A short summary.")).toBeInTheDocument();
     expect(screen.queryByText(/…$/)).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /read the original article/i }),
-    ).toHaveAttribute("href", baseEntry.link);
+    expect(screen.getByRole("link", { name: /read the original article/i })).toHaveAttribute(
+      "href",
+      baseEntry.link,
+    );
   });
 
   it("states plainly when the feed provided no content and still offers the original link", () => {
     renderReadingPane({ entry: { ...baseEntry, summary: null, content: null } });
 
     expect(screen.getByText(/no content/i)).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /read the original article/i }),
-    ).toHaveAttribute("href", baseEntry.link);
+    expect(screen.getByRole("link", { name: /read the original article/i })).toHaveAttribute(
+      "href",
+      baseEntry.link,
+    );
   });
 
   it("omits the original-article link when the feed-supplied link uses a disallowed scheme", () => {
@@ -193,7 +196,10 @@ describe("ReadingPane", () => {
         onToggleStar: vi.fn(),
       });
 
-      expect(screen.getByRole("button", { name: "Unstar" })).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByRole("button", { name: "Unstar" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
     });
   });
 
@@ -290,7 +296,6 @@ describe("ReadingPane", () => {
       expect(screen.queryByText(/page \d+ of \d+/i)).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /next page/i })).not.toBeInTheDocument();
     });
-
   });
 });
 

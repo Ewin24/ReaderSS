@@ -72,8 +72,12 @@ describe("feeds — CRUD and by-folder", () => {
 
   it("deleting a feed cascades to its entries", async () => {
     await store.putFeed(feed({ id: "https://a.example/feed.xml" }));
-    await store.putEntry(entry({ id: "https://a.example/feed.xml:1", feedId: "https://a.example/feed.xml" }));
-    await store.putEntry(entry({ id: "https://a.example/feed.xml:2", feedId: "https://a.example/feed.xml" }));
+    await store.putEntry(
+      entry({ id: "https://a.example/feed.xml:1", feedId: "https://a.example/feed.xml" }),
+    );
+    await store.putEntry(
+      entry({ id: "https://a.example/feed.xml:2", feedId: "https://a.example/feed.xml" }),
+    );
 
     await store.deleteFeed("https://a.example/feed.xml");
 
@@ -93,7 +97,7 @@ describe("entries — CRUD and by-feed / by-feed-guid", () => {
   it("deletes a single entry", async () => {
     await store.putEntry(entry({ id: "feed:1", feedId: "feed" }));
 
-    await store.deleteEntry("feed:1");
+    await store.pruneEntry("feed:1");
 
     expect(await store.getEntry("feed:1")).toBeUndefined();
   });
@@ -205,19 +209,78 @@ describe("entries — starred/starredChangedAt write guard", () => {
   });
 });
 
-describe("putFeedWithEntries — atomic feed+entries write", () => {
-  it("persists the feed and every entry together in one transaction", async () => {
+describe("updateFeed — atomic patch of an existing feed plus its entries", () => {
+  it("keeps the fields the patch does not name, as they are NOW in the store", async () => {
+    const f = feed({ id: "https://patch.example/feed.xml" });
+    await store.putFeed({ ...f, note: "typed during the refresh", folder: "Tech" });
+
+    expect(await store.updateFeed(f.id, { etag: "v2" })).toBe(true);
+
+    expect(await store.getFeed(f.id)).toEqual({
+      ...f,
+      note: "typed during the refresh",
+      folder: "Tech",
+      etag: "v2",
+    });
+  });
+
+  it("keeps the read and starred state each entry has NOW, not the one it was handed", async () => {
+    const f = feed({ id: "https://state.example/feed.xml" });
+    const stale = entry({ id: `${f.id}:1`, feedId: f.id });
+    const changed = {
+      ...stale,
+      read: 1 as const,
+      readChangedAt: "2026-01-02T00:00:00.000Z",
+      starred: 1 as const,
+      starredChangedAt: "2026-01-02T00:00:00.000Z",
+    };
+    await store.putFeed(f);
+    await store.putEntry(changed);
+
+    await store.updateFeed(f.id, {}, [{ ...stale, title: "Corrected title" }]);
+
+    expect(await store.getEntry(stale.id)).toEqual({ ...changed, title: "Corrected title" });
+  });
+
+  it("never prunes an entry that was starred after it was chosen for pruning", async () => {
+    const starred = {
+      ...entry({
+        id: "https://prune.example/feed.xml:1",
+        feedId: "https://prune.example/feed.xml",
+      }),
+      starred: 1 as const,
+      starredChangedAt: "2026-01-02T00:00:00.000Z",
+    };
+    await store.putEntry(starred);
+
+    await store.pruneEntry(starred.id);
+
+    expect(await store.getEntry(starred.id)).toEqual(starred);
+  });
+
+  it("writes nothing at all when the feed no longer exists", async () => {
+    const id = "https://gone.example/feed.xml";
+    const e = entry({ id: `${id}:1`, feedId: id });
+
+    expect(await store.updateFeed(id, { etag: "v2" }, [e])).toBe(false);
+
+    expect(await store.getFeed(id)).toBeUndefined();
+    expect(await store.getEntry(e.id)).toBeUndefined();
+  });
+
+  it("persists the patch and every entry together in one transaction", async () => {
     const f = feed({ id: "https://atomic.example/feed.xml" });
     const e1 = entry({ id: "https://atomic.example/feed.xml:1", feedId: f.id });
     const e2 = entry({ id: "https://atomic.example/feed.xml:2", feedId: f.id });
 
-    await store.putFeedWithEntries(f, [e1, e2]);
+    await store.putFeed(f);
+    await store.updateFeed(f.id, { etag: "v2" }, [e1, e2]);
 
-    expect(await store.getFeed(f.id)).toEqual(f);
+    expect(await store.getFeed(f.id)).toEqual({ ...f, etag: "v2" });
     expect((await store.listEntriesByFeed(f.id)).map((e) => e.id).sort()).toEqual([e1.id, e2.id]);
   });
 
-  it("rolls back the feed AND every already-queued entry when a later entry in the batch is invalid", async () => {
+  it("rolls back the patch AND every already-queued entry when a later entry in the batch is invalid", async () => {
     const f = feed({ id: "https://rollback.example/feed.xml" });
     const validEntry = entry({ id: "https://rollback.example/feed.xml:1", feedId: f.id });
     // The same invalid shape `assertValidEntryState` already rejects
@@ -228,22 +291,22 @@ describe("putFeedWithEntries — atomic feed+entries write", () => {
       starred: 1,
     });
 
-    await expect(store.putFeedWithEntries(f, [validEntry, invalidEntry])).rejects.toThrow(
-      /starredChangedAt/,
-    );
+    await store.putFeed(f);
+    await expect(
+      store.updateFeed(f.id, { etag: "v2" }, [validEntry, invalidEntry]),
+    ).rejects.toThrow(/starredChangedAt/);
 
-    // Not a partial write: the feed row and the entry that WAS valid must
+    // Not a partial write: the patch and the entry that WAS valid must
     // both be rolled back along with the invalid one -- this is the
-    // atomicity `putFeedWithEntries` adds, replacing
-    // the previous independent-auto-committing `putFeed` + `putEntry` loop.
-    expect(await store.getFeed(f.id)).toBeUndefined();
+    // atomicity `updateFeed` adds over a `putFeed` + `putEntry` loop.
+    expect(await store.getFeed(f.id)).toEqual(f);
     expect(await store.getEntry(validEntry.id)).toBeUndefined();
     expect(await store.getEntry(invalidEntry.id)).toBeUndefined();
   });
 });
 
 describe("addFeedWithEntries — atomic create-only write", () => {
-  it("persists the feed and every entry together, the same as putFeedWithEntries, when no feed with this id exists yet", async () => {
+  it("persists the feed and every entry together when no feed with this id exists yet", async () => {
     const f = feed({ id: "https://atomic-add.example/feed.xml" });
     const e1 = entry({ id: "https://atomic-add.example/feed.xml:1", feedId: f.id });
 
@@ -263,7 +326,7 @@ describe("addFeedWithEntries — atomic create-only write", () => {
     // evaluated "does this feed exist?" before the first writer's add above
     // committed, and now attempts to create the same id with DIFFERENT
     // content -- the exact shape of the pre-fix race `subscribeToFeed`'s
-    // `getFeed` + `putFeedWithEntries` could lose silently.
+    // `getFeed` + a separate write could lose silently.
     const second = feed({ id: f.id, title: "Second writer's title (must not win)" });
     const secondEntry = entry({ id: "https://race.example/feed.xml:2", feedId: f.id });
 
@@ -279,9 +342,12 @@ describe("addFeedWithEntries — atomic create-only write", () => {
     expect(await store.getEntry(secondEntry.id)).toBeUndefined();
   });
 
-  it("rolls back the feed row too when a later entry in the batch is invalid, same as putFeedWithEntries's own guarantee", async () => {
+  it("rolls back the feed row too when a later entry in the batch is invalid", async () => {
     const f = feed({ id: "https://atomic-add-rollback.example/feed.xml" });
-    const validEntry = entry({ id: "https://atomic-add-rollback.example/feed.xml:1", feedId: f.id });
+    const validEntry = entry({
+      id: "https://atomic-add-rollback.example/feed.xml:1",
+      feedId: f.id,
+    });
     const invalidEntry = entry({
       id: "https://atomic-add-rollback.example/feed.xml:2",
       feedId: f.id,

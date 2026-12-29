@@ -88,7 +88,9 @@ const feedParser: FeedParserPort = { parse: vi.fn() };
 /** Wraps the provider inside a ServicesProvider, mirroring bootstrap.tsx. */
 function renderProvider(localStore: LocalStorePort, children: h.JSX.Element) {
   return render(
-    <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}>
+    <ServicesProvider
+      services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+    >
       <SettingsProvider>{children}</SettingsProvider>
     </ServicesProvider>,
   );
@@ -180,9 +182,7 @@ describe("SettingsProvider", () => {
 
     renderProvider(localStore, <Harness>{null}</Harness>);
 
-    await waitFor(() =>
-      expect(document.documentElement).toHaveAttribute("data-theme", "dark"),
-    );
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme", "dark"));
     expect(document.documentElement).toHaveAttribute("data-font", "serif");
     expect(document.documentElement).toHaveAttribute("data-font-size", "lg");
   });
@@ -193,17 +193,13 @@ describe("SettingsProvider", () => {
 
     renderProvider(localStore, <Harness>{null}</Harness>);
 
-    await waitFor(() =>
-      expect(document.documentElement).toHaveAttribute("data-theme", "light"),
-    );
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme", "light"));
 
     // Simulate the OS switching to dark while theme is auto.
     mql.matches = true;
     listeners.forEach((listener) => listener({ matches: true } as MediaQueryListEvent));
 
-    await waitFor(() =>
-      expect(document.documentElement).toHaveAttribute("data-theme", "dark"),
-    );
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme", "dark"));
   });
 
   it("useVisualSettings throws outside a provider", () => {

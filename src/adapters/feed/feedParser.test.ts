@@ -14,7 +14,11 @@ const FETCHED_AT = "2024-06-01T00:00:00.000Z";
 
 describe("parseFeedBody", () => {
   it("parses RSS 2.0 into normalized entries", () => {
-    const result = parseFeedBody({ body: readFixture("rss2.xml"), feedId: FEED_ID, fetchedAt: FETCHED_AT });
+    const result = parseFeedBody({
+      body: readFixture("rss2.xml"),
+      feedId: FEED_ID,
+      fetchedAt: FETCHED_AT,
+    });
 
     expect(result.status).toBe("parsed");
     if (result.status !== "parsed") return;
@@ -40,7 +44,11 @@ describe("parseFeedBody", () => {
   });
 
   it("parses RSS 1.0/RDF into normalized entries", () => {
-    const result = parseFeedBody({ body: readFixture("rdf.xml"), feedId: FEED_ID, fetchedAt: FETCHED_AT });
+    const result = parseFeedBody({
+      body: readFixture("rdf.xml"),
+      feedId: FEED_ID,
+      fetchedAt: FETCHED_AT,
+    });
 
     expect(result.status).toBe("parsed");
     if (result.status !== "parsed") return;
@@ -55,7 +63,11 @@ describe("parseFeedBody", () => {
   });
 
   it("parses Atom into normalized entries", () => {
-    const result = parseFeedBody({ body: readFixture("atom.xml"), feedId: FEED_ID, fetchedAt: FETCHED_AT });
+    const result = parseFeedBody({
+      body: readFixture("atom.xml"),
+      feedId: FEED_ID,
+      fetchedAt: FETCHED_AT,
+    });
 
     expect(result.status).toBe("parsed");
     if (result.status !== "parsed") return;
@@ -74,7 +86,11 @@ describe("parseFeedBody", () => {
   });
 
   it("parses JSON Feed into normalized entries", () => {
-    const result = parseFeedBody({ body: readFixture("jsonfeed.json"), feedId: FEED_ID, fetchedAt: FETCHED_AT });
+    const result = parseFeedBody({
+      body: readFixture("jsonfeed.json"),
+      feedId: FEED_ID,
+      fetchedAt: FETCHED_AT,
+    });
 
     expect(result.status).toBe("parsed");
     if (result.status !== "parsed") return;
@@ -96,8 +112,16 @@ describe("parseFeedBody", () => {
   });
 
   it("derives a deterministic id when the entry supplies no guid/id", () => {
-    const first = parseFeedBody({ body: readFixture("missing-guid.xml"), feedId: FEED_ID, fetchedAt: FETCHED_AT });
-    const second = parseFeedBody({ body: readFixture("missing-guid.xml"), feedId: FEED_ID, fetchedAt: "2024-07-01T00:00:00.000Z" });
+    const first = parseFeedBody({
+      body: readFixture("missing-guid.xml"),
+      feedId: FEED_ID,
+      fetchedAt: FETCHED_AT,
+    });
+    const second = parseFeedBody({
+      body: readFixture("missing-guid.xml"),
+      feedId: FEED_ID,
+      fetchedAt: "2024-07-01T00:00:00.000Z",
+    });
 
     expect(first.status).toBe("parsed");
     expect(second.status).toBe("parsed");
@@ -115,7 +139,11 @@ describe("parseFeedBody", () => {
       parseFeedBody({ body: readFixture("malformed.xml"), feedId: FEED_ID, fetchedAt: FETCHED_AT }),
     ).not.toThrow();
 
-    const result = parseFeedBody({ body: readFixture("malformed.xml"), feedId: FEED_ID, fetchedAt: FETCHED_AT });
+    const result = parseFeedBody({
+      body: readFixture("malformed.xml"),
+      feedId: FEED_ID,
+      fetchedAt: FETCHED_AT,
+    });
     expect(result.status).toBe("error");
     if (result.status !== "error") return;
     expect(result.code).toBe("PARSE_FAILED");
@@ -124,10 +152,18 @@ describe("parseFeedBody", () => {
 
   it("fails with a taxonomy error on content that is not any supported feed format, never a throw", () => {
     expect(() =>
-      parseFeedBody({ body: "<html><body>not a feed</body></html>", feedId: FEED_ID, fetchedAt: FETCHED_AT }),
+      parseFeedBody({
+        body: "<html><body>not a feed</body></html>",
+        feedId: FEED_ID,
+        fetchedAt: FETCHED_AT,
+      }),
     ).not.toThrow();
 
-    const result = parseFeedBody({ body: "<html><body>not a feed</body></html>", feedId: FEED_ID, fetchedAt: FETCHED_AT });
+    const result = parseFeedBody({
+      body: "<html><body>not a feed</body></html>",
+      feedId: FEED_ID,
+      fetchedAt: FETCHED_AT,
+    });
     expect(result.status).toBe("error");
     if (result.status !== "error") return;
     expect(result.code).toBe("PARSE_FAILED");
@@ -137,7 +173,11 @@ describe("parseFeedBody", () => {
     // fetch()/Response#text() always hands the parser an already UTF-16 JS
     // string; the <?xml encoding="..."?> declaration is metadata only at
     // that point and must not cause a parse failure.
-    const result = parseFeedBody({ body: readFixture("wrong-charset.xml"), feedId: FEED_ID, fetchedAt: FETCHED_AT });
+    const result = parseFeedBody({
+      body: readFixture("wrong-charset.xml"),
+      feedId: FEED_ID,
+      fetchedAt: FETCHED_AT,
+    });
     expect(result.status).toBe("parsed");
     if (result.status !== "parsed") return;
     expect(result.feed.entries[0].title).toBe("Café Post");

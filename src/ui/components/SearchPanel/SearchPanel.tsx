@@ -109,11 +109,7 @@ function ResultRow({
  * matches while implying that is all of them is the kind of quiet lie this
  * project keeps out.
  */
-function statusText(
-  status: SearchPanelStatus,
-  shown: number,
-  totalCount: number,
-): string | null {
+function statusText(status: SearchPanelStatus, shown: number, totalCount: number): string | null {
   // The error has its own alert below; saying it twice is noise.
   if (status === "error") return null;
   if (status === "searching") return "Searching…";
@@ -159,14 +155,14 @@ export function SearchPanel({
           onInput={(event) => onQueryChange((event.currentTarget as HTMLInputElement).value)}
         />
         {query.length > 0 && (
-          <button type="button" class="search-panel__clear" onClick={onClear}>
+          <button type="button" class="btn search-panel__clear" onClick={onClear}>
             Clear
           </button>
         )}
       </form>
 
       {/* Always in the DOM, even while empty: a live region that appears only
-        * when it already has text is announced inconsistently, or not at all. */}
+       * when it already has text is announced inconsistently, or not at all. */}
       <p class="search-panel__status" role="status" aria-live="polite">
         {message}
       </p>

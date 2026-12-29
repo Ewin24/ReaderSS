@@ -92,10 +92,11 @@ export function createIdbLocalStore(db: ReaderSSDatabase): LocalStorePort {
       assertValidEntryState(entry);
       await db.put("entries", entry);
     },
-    async putFeedWithEntries(feed, entries) {
+    async updateFeed(id, patch, entries = []) {
       // One shared, explicitly-aborted transaction -- mirrors the pattern
       // `deleteFeed` above already established for a multi-store write.
-      // Requests are queued
+      // The feed and entries are re-read INSIDE it, before any write, so the
+      // patch lands on the current rows. Writes are then queued
       // synchronously (no `await` between them) so the transaction stays
       // active for the whole batch; on any failure -- including a state
       // guard rejecting one entry partway through -- the transaction is
@@ -114,21 +115,43 @@ export function createIdbLocalStore(db: ReaderSSDatabase): LocalStorePort {
       // already-queued request whenever a later entry in the batch fails.
       const pending: Promise<unknown>[] = [];
       try {
-        pending.push(feedsStore.put(feed));
-        for (const entry of entries) {
+        const current = await feedsStore.get(id);
+        if (current === undefined) {
+          await tx.done;
+          return false;
+        }
+        const storedEntries = await Promise.all(entries.map((entry) => entriesStore.get(entry.id)));
+        pending.push(feedsStore.put({ ...current, ...patch, id }));
+        for (const [index, incoming] of entries.entries()) {
+          const stored = storedEntries[index];
+          const entry =
+            stored === undefined
+              ? incoming
+              : {
+                  ...incoming,
+                  read: stored.read,
+                  readChangedAt: stored.readChangedAt,
+                  starred: stored.starred,
+                  starredChangedAt: stored.starredChangedAt,
+                };
           assertValidEntryState(entry);
           pending.push(entriesStore.put(entry));
         }
         await Promise.all(pending);
         await tx.done;
+        return true;
       } catch (error) {
-        tx.abort();
+        try {
+          tx.abort();
+        } catch {
+          // Already aborted by the failed request itself; nothing further to do.
+        }
         await Promise.allSettled([...pending, tx.done]);
         throw error;
       }
     },
     async addFeedWithEntries(feed, entries) {
-      // Mirrors `putFeedWithEntries`'s own transaction pattern (requests
+      // Mirrors `updateFeed`'s own transaction pattern (requests
       // queued synchronously, explicit try/catch/abort), but the FIRST
       // queued request is `feedsStore.add()` rather than `.put()` --
       // IndexedDB's own atomic, keyed uniqueness check. `add()` rejects
@@ -136,7 +159,7 @@ export function createIdbLocalStore(db: ReaderSSDatabase): LocalStorePort {
       // and per the IndexedDB spec an
       // unhandled request error auto-aborts the transaction, so nothing
       // queued here (the `add` itself, or any entry `put`) survives either
-      // way -- the same rollback guarantee `putFeedWithEntries` documents.
+      // way -- the same rollback guarantee `updateFeed` documents.
       const tx = db.transaction(["feeds", "entries"], "readwrite");
       const feedsStore = tx.objectStore("feeds");
       const entriesStore = tx.objectStore("entries");
@@ -165,8 +188,11 @@ export function createIdbLocalStore(db: ReaderSSDatabase): LocalStorePort {
         throw error;
       }
     },
-    async deleteEntry(id) {
-      await db.delete("entries", id);
+    async pruneEntry(id) {
+      const tx = db.transaction("entries", "readwrite");
+      const entry = await tx.store.get(id);
+      if (entry?.starred === 0) await tx.store.delete(id);
+      await tx.done;
     },
 
     async listEntriesByFeed(feedId) {

@@ -8,14 +8,16 @@ import { validateTargetUrl } from "./targetUrlGuard";
  * accident on a guard that rejects everything.
  */
 describe("validateTargetUrl — rejects disallowed schemes", () => {
-  test.each(["file:///etc/passwd", "data:text/plain;base64,aGVsbG8=", "gopher://example.com/", "ftp://example.com/"])(
-    "rejects %s as unsupported_scheme",
-    (raw) => {
-      const result = validateTargetUrl(raw);
-      expect(result.allowed).toBe(false);
-      if (!result.allowed) expect(result.reason).toBe("unsupported_scheme");
-    },
-  );
+  test.each([
+    "file:///etc/passwd",
+    "data:text/plain;base64,aGVsbG8=",
+    "gopher://example.com/",
+    "ftp://example.com/",
+  ])("rejects %s as unsupported_scheme", (raw) => {
+    const result = validateTargetUrl(raw);
+    expect(result.allowed).toBe(false);
+    if (!result.allowed) expect(result.reason).toBe("unsupported_scheme");
+  });
 });
 
 describe("validateTargetUrl — rejects unparseable input", () => {

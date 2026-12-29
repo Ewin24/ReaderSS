@@ -3,15 +3,11 @@ import { toSafeHref } from "./safeUrl";
 
 describe("toSafeHref", () => {
   it("accepts an https URL", () => {
-    expect(toSafeHref("https://example.com/article")).toBe(
-      "https://example.com/article",
-    );
+    expect(toSafeHref("https://example.com/article")).toBe("https://example.com/article");
   });
 
   it("accepts an http URL", () => {
-    expect(toSafeHref("http://example.com/article")).toBe(
-      "http://example.com/article",
-    );
+    expect(toSafeHref("http://example.com/article")).toBe("http://example.com/article");
   });
 
   it("rejects a javascript: URL", () => {

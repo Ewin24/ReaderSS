@@ -17,8 +17,7 @@
  */
 
 export type OriginGuardResult =
-  | { readonly allowed: true }
-  | { readonly allowed: false; readonly detail: string };
+  { readonly allowed: true } | { readonly allowed: false; readonly detail: string };
 
 function originsMatch(candidate: string, deploymentOrigin: string): boolean {
   try {
@@ -35,7 +34,10 @@ export function validateOrigin(request: Request): OriginGuardResult {
   if (origin !== null) {
     return origin === deploymentOrigin
       ? { allowed: true }
-      : { allowed: false, detail: `Origin "${origin}" does not match deployment origin "${deploymentOrigin}"` };
+      : {
+          allowed: false,
+          detail: `Origin "${origin}" does not match deployment origin "${deploymentOrigin}"`,
+        };
   }
 
   // No Origin header: a same-origin GET fetch commonly omits it. Accept if

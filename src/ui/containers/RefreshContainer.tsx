@@ -65,7 +65,7 @@ export function RefreshContainer({ onRefreshed }: RefreshContainerProps) {
     <div class="refresh-container">
       <button
         type="button"
-        class="refresh-container__button"
+        class="btn refresh-container__button"
         aria-busy={refreshing}
         disabled={refreshing}
         onClick={() => void handleRefresh()}

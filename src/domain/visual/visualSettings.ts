@@ -92,9 +92,7 @@ export function normalizeVisualSettings(raw: unknown): VisualSettings {
   }
   return {
     theme: isTheme(raw.theme) ? raw.theme : DEFAULT_VISUAL_SETTINGS.theme,
-    fontFamily: isFontFamily(raw.fontFamily)
-      ? raw.fontFamily
-      : DEFAULT_VISUAL_SETTINGS.fontFamily,
+    fontFamily: isFontFamily(raw.fontFamily) ? raw.fontFamily : DEFAULT_VISUAL_SETTINGS.fontFamily,
     fontSize: isFontSize(raw.fontSize) ? raw.fontSize : DEFAULT_VISUAL_SETTINGS.fontSize,
     navMode: isNavMode(raw.navMode) ? raw.navMode : DEFAULT_VISUAL_SETTINGS.navMode,
     visualTheme: isVisualTheme(raw.visualTheme)

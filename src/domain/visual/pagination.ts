@@ -25,4 +25,3 @@ export function clampPage(page: number, count: number): number {
   if (count <= 0) return 1;
   return Math.min(Math.max(page, 1), count);
 }
-

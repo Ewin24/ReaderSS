@@ -27,13 +27,13 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listFeeds: vi.fn().mockResolvedValue([]),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn(),
-    putFeedWithEntries: vi.fn().mockResolvedValue(undefined),
+    updateFeed: vi.fn().mockResolvedValue(true),
     addFeedWithEntries: vi.fn().mockResolvedValue("created"),
     deleteFeed: vi.fn(),
     getEntry: vi.fn(),
     getEntryByFeedAndGuid: vi.fn(),
     putEntry: vi.fn(),
-    deleteEntry: vi.fn(),
+    pruneEntry: vi.fn(),
     listEntriesByFeed: vi.fn(),
     listEntriesByFeedPublished: vi.fn(),
     listEntriesByPublished: vi.fn(),
@@ -64,7 +64,9 @@ function renderContainer(services: {
 }) {
   const { localStore, feedSource, feedParser, onSubscribed } = services;
   return render(
-    <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}>
+    <ServicesProvider
+      services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+    >
       <AddFeedContainer onSubscribed={onSubscribed} />
     </ServicesProvider>,
   );
@@ -266,6 +268,8 @@ describe("AddFeedContainer", () => {
     expect(await screen.findByRole("button", { name: /adding/i })).toBeInTheDocument();
 
     resolveFetch({ status: "error", code: "UPSTREAM_TIMEOUT", message: "timed out" });
-    await waitFor(() => expect(screen.getByRole("button", { name: /add feed/i })).not.toBeDisabled());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /add feed/i })).not.toBeDisabled(),
+    );
   });
 });

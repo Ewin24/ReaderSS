@@ -107,13 +107,13 @@ function makeLocalStore(domainFeeds: Feed[], domainEntries: Entry[]): LocalStore
     listFeeds: vi.fn(async () => domainFeeds),
     listFeedsByFolder: vi.fn(),
     putFeed: vi.fn(),
-    putFeedWithEntries: vi.fn(),
+    updateFeed: vi.fn().mockResolvedValue(true),
     addFeedWithEntries: vi.fn().mockResolvedValue("created"),
     deleteFeed: vi.fn(),
     getEntry: vi.fn(async (id: string) => domainEntries.find((entry) => entry.id === id)),
     getEntryByFeedAndGuid: vi.fn(),
     putEntry: vi.fn().mockResolvedValue(undefined),
-    deleteEntry: vi.fn(),
+    pruneEntry: vi.fn(),
     listEntriesByFeed: vi.fn(async (feedId: string) =>
       domainEntries.filter((entry) => entry.feedId === feedId),
     ),
@@ -136,7 +136,9 @@ function renderApp(
   localStore: LocalStorePort = makeLocalStore(feeds.map(toDomainFeed), entries.map(toDomainEntry)),
 ) {
   return render(
-    <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}>
+    <ServicesProvider
+      services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+    >
       <SettingsProvider>
         <SanitizerContext.Provider value={identitySanitize}>
           <App {...props} />
@@ -245,12 +247,11 @@ describe("App", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /^indexeddb in practice/i }));
 
-      expect(
-        screen.getByRole("button", { name: /^indexeddb in practice/i }),
-      ).toHaveAttribute("aria-current", "true");
-      expect(
-        screen.getByRole("heading", { name: /indexeddb in practice/i }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^indexeddb in practice/i })).toHaveAttribute(
+        "aria-current",
+        "true",
+      );
+      expect(screen.getByRole("heading", { name: /indexeddb in practice/i })).toBeInTheDocument();
     });
 
     it("switching feeds clears the previous entry selection", () => {
@@ -299,7 +300,9 @@ describe("App", () => {
       const localStore = makeLocalStore([feed], [entry]);
 
       render(
-        <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}>
+        <ServicesProvider
+          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+        >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
               <App />
@@ -315,7 +318,11 @@ describe("App", () => {
 
       await waitFor(() => {
         expect(localStore.putEntry).toHaveBeenCalledWith(
-          expect.objectContaining({ id: "entry-1", read: 1, readChangedAt: "2026-08-19T10:00:00.000Z" }),
+          expect.objectContaining({
+            id: "entry-1",
+            read: 1,
+            readChangedAt: "2026-08-19T10:00:00.000Z",
+          }),
         );
       });
     });
@@ -337,7 +344,9 @@ describe("App", () => {
       const localStore = makeLocalStore([feed], [entry]);
 
       render(
-        <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}>
+        <ServicesProvider
+          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+        >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
               <App />
@@ -365,7 +374,9 @@ describe("App", () => {
       );
 
       render(
-        <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}>
+        <ServicesProvider
+          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+        >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
               <App />
@@ -389,7 +400,9 @@ describe("App", () => {
       localStore.listFeeds = vi.fn().mockRejectedValue(new Error("IDB closed"));
 
       render(
-        <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}>
+        <ServicesProvider
+          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+        >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
               <App />
@@ -446,7 +459,9 @@ describe("App", () => {
       };
 
       render(
-        <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}>
+        <ServicesProvider
+          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+        >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
               <App />
@@ -514,7 +529,9 @@ describe("App", () => {
       };
 
       render(
-        <ServicesProvider services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}>
+        <ServicesProvider
+          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+        >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
               <App />
@@ -565,7 +582,9 @@ describe("App", () => {
         .mockRejectedValueOnce(new Error("disk full"));
       renderApp({ feeds, entries }, localStore);
       const toggle = () =>
-        fireEvent.click(screen.getByRole("button", { name: /mark "indexeddb in practice" as read/i }));
+        fireEvent.click(
+          screen.getByRole("button", { name: /mark "indexeddb in practice" as read/i }),
+        );
 
       toggle();
       expect(await screen.findByRole("alert")).toBeInTheDocument();
@@ -834,7 +853,7 @@ describe("App", () => {
   /**
    * `AddFeedContainer` and `RefreshContainer` mounted
    * inside `App.tsx`. Uses a stateful fake `LocalStorePort` (mutated by
-   * `putFeedWithEntries`/`putEntry`/`deleteFeed`, the same way the real
+   * `updateFeed`/`putEntry`/`deleteFeed`, the same way the real
    * `idbLocalStore` would be) rather than the shared static-array
    * `makeLocalStore` helper, since these flows genuinely change which feeds
    * and entries exist.
@@ -850,10 +869,14 @@ describe("App", () => {
         putFeed: vi.fn(async (feed: Feed) => {
           feedsState = [...feedsState.filter((f) => f.id !== feed.id), feed];
         }),
-        putFeedWithEntries: vi.fn(async (feed: Feed, entries: readonly Entry[]) => {
-          feedsState = [...feedsState.filter((f) => f.id !== feed.id), feed];
-          entriesState = [...entriesState, ...entries];
-        }),
+        updateFeed: vi.fn(
+          async (id: string, patch: Partial<Feed>, entries: readonly Entry[] = []) => {
+            if (!feedsState.some((f) => f.id === id)) return false;
+            feedsState = feedsState.map((f) => (f.id === id ? { ...f, ...patch } : f));
+            entriesState = [...entriesState, ...entries];
+            return true;
+          },
+        ),
         addFeedWithEntries: vi.fn(async (feed: Feed, entries: readonly Entry[]) => {
           if (feedsState.some((f) => f.id === feed.id)) {
             return "duplicate" as const;
@@ -871,7 +894,7 @@ describe("App", () => {
         putEntry: vi.fn(async (entry: Entry) => {
           entriesState = entriesState.map((e) => (e.id === entry.id ? entry : e));
         }),
-        deleteEntry: vi.fn(),
+        pruneEntry: vi.fn(),
         listEntriesByFeed: vi.fn(async (feedId: string) =>
           entriesState.filter((e) => e.feedId === feedId),
         ),
@@ -925,7 +948,13 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource: feedSourceStub, feedParser: feedParserStub, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource: feedSourceStub,
+            feedParser: feedParserStub,
+            opmlCodec: feedsmithOpmlCodec,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -993,7 +1022,13 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource: feedSourceStub, feedParser: feedParserStub, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource: feedSourceStub,
+            feedParser: feedParserStub,
+            opmlCodec: feedsmithOpmlCodec,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -1006,7 +1041,9 @@ describe("App", () => {
       await screen.findByRole("button", { name: /hacker news.*unread/i });
       fireEvent.click(screen.getByRole("button", { name: /^refresh$/i }));
 
-      expect(await screen.findByRole("button", { name: /^freshly refreshed post/i })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("button", { name: /^freshly refreshed post/i }),
+      ).toBeInTheDocument();
     });
 
     it("removing the selected feed clears the selection and its entry list", async () => {
@@ -1019,7 +1056,13 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource: feedSourceStub, feedParser: feedParserStub, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource: feedSourceStub,
+            feedParser: feedParserStub,
+            opmlCodec: feedsmithOpmlCodec,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -1199,6 +1242,7 @@ describe("App — every direct child of the shell has a placement", () => {
     "app-shell__search",
     "app-shell__feed-note",
     "feed-sidebar",
+    "feed-sidebar-pane",
     "entry-list-pane",
     "reading-pane",
   ];
@@ -1212,7 +1256,9 @@ describe("App — every direct child of the shell has a placement", () => {
 
     const unplaced = [...(shell as HTMLElement).children]
       .map((child) => child.className)
-      .filter((className) => !PLACED_CLASSES.some((known) => className.split(/\s+/).includes(known)));
+      .filter(
+        (className) => !PLACED_CLASSES.some((known) => className.split(/\s+/).includes(known)),
+      );
 
     expect(unplaced).toEqual([]);
   });
@@ -1241,7 +1287,9 @@ describe("App — every direct child of the shell has a placement", () => {
     const shell = container.querySelector(".app-shell") as HTMLElement;
     const unplaced = [...shell.children]
       .map((child) => child.className)
-      .filter((className) => !PLACED_CLASSES.some((known) => className.split(/\s+/).includes(known)));
+      .filter(
+        (className) => !PLACED_CLASSES.some((known) => className.split(/\s+/).includes(known)),
+      );
 
     expect(unplaced).toEqual([]);
   });
@@ -1260,9 +1308,7 @@ describe("App — opening a search result", () => {
   function searchableStore(navMode: "auto" | "paginated", allEntries: AppEntry[]) {
     const store = makeLocalStore(feeds.map(toDomainFeed), allEntries.map(toDomainEntry));
     store.listEntriesByPublished = vi.fn(async () =>
-      allEntries
-        .map(toDomainEntry)
-        .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
+      allEntries.map(toDomainEntry).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
     ) as LocalStorePort["listEntriesByPublished"];
     store.getConfigValue = vi.fn(async <T,>(key: string): Promise<T | undefined> => {
       if (key === "visual") return { navMode } as T;
@@ -1290,9 +1336,7 @@ describe("App — opening a search result", () => {
 
     // The reading pane is on the found article...
     await waitFor(() =>
-      expect(
-        screen.getByRole("heading", { name: "Service worker gotchas" }),
-      ).toBeInTheDocument(),
+      expect(screen.getByRole("heading", { name: "Service worker gotchas" })).toBeInTheDocument(),
     );
     // ...and the list beside it is that article's feed, not the old one.
     await waitFor(() =>
@@ -1349,5 +1393,178 @@ describe("App — opening a search result", () => {
     expect(
       screen.getByRole("button", { name: /^deep buried needle, .*unread/i }),
     ).toBeInTheDocument();
+  });
+});
+
+/** Behavior of the store-driven shell that only shows up across reloads. */
+describe("App — views, reloads and placement of the non-list states", () => {
+  /** A store whose reads reflect its writes, over the shared fixtures. */
+  function liveStore(initial: AppEntry[] = entries, navMode?: "paginated") {
+    let state = initial.map(toDomainEntry);
+    const store = makeLocalStore(feeds.map(toDomainFeed), []);
+    const newestFirst = (items: Entry[]) =>
+      [...items].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+    Object.assign(store, {
+      getEntry: vi.fn(async (id: string) => state.find((entry) => entry.id === id)),
+      putEntry: vi.fn(async (next: Entry) => {
+        state = state.map((entry) => (entry.id === next.id ? next : entry));
+      }),
+      listEntriesByFeed: vi.fn(async (id: string) => state.filter((e) => e.feedId === id)),
+      listEntriesByFeedPublished: vi.fn(async (id: string) =>
+        newestFirst(state.filter((entry) => entry.feedId === id)),
+      ),
+      listUnreadEntries: vi.fn(async () => newestFirst(state.filter((e) => e.read === 0))),
+      listStarredEntries: vi.fn(async () => newestFirst(state.filter((e) => e.starred === 1))),
+      countUnreadByFeed: vi.fn(async () => unreadCounts(state)),
+      getConfigValue: vi.fn(async (key: string) =>
+        key === "visual" && navMode ? { navMode } : undefined,
+      ),
+    });
+    return store;
+  }
+
+  function manyEntries(count: number): AppEntry[] {
+    return Array.from({ length: count }, (_, i) => ({
+      ...entries[0],
+      id: `e-${i + 1}`,
+      title: `Article ${i + 1}`,
+      publishedAt: new Date(Date.UTC(2026, 0, 1, 0, 0, count - i)).toISOString(),
+    }));
+  }
+
+  it("lists unread articles from every feed, and keeps the open one when it becomes read", async () => {
+    stubMatchMedia(true);
+    renderApp({}, liveStore());
+    fireEvent.click(await screen.findByRole("button", { name: /^all unread, 2 articles$/i }));
+
+    fireEvent.click(await screen.findByRole("button", { name: /^service worker gotchas/i }));
+    expect(screen.getByRole("button", { name: /^indexeddb in practice/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /mark all read/i }));
+
+    await screen.findByRole("button", { name: /^all unread, 0 articles$/i });
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: /^indexeddb in practice/i }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("heading", { name: "Service worker gotchas" })).toBeInTheDocument();
+  });
+
+  it("lists starred articles only", async () => {
+    stubMatchMedia(true);
+    renderApp({}, liveStore());
+
+    fireEvent.click(await screen.findByRole("button", { name: /^starred$/i }));
+
+    await waitFor(() =>
+      expect(document.querySelector(".entry-list-header__title")).toHaveTextContent("Starred"),
+    );
+    expect(await screen.findByRole("button", { name: /^indexeddb in practice/i })).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^service worker/i })).not.toBeInTheDocument();
+  });
+
+  it("marks every article of the feed read, not only the visible page", async () => {
+    stubMatchMedia(true);
+    const store = liveStore(manyEntries(25), "paginated");
+    renderApp({}, store);
+    await screen.findByText(/page 1 of 2/i);
+
+    fireEvent.click(screen.getByRole("button", { name: /mark all read/i }));
+
+    await screen.findByRole("button", { name: /^all unread, 0 articles$/i });
+    expect(store.putEntry).toHaveBeenCalledTimes(25);
+  });
+
+  it("stays on the current page when an article on it is opened and marked read", async () => {
+    stubMatchMedia(true);
+    renderApp({}, liveStore(manyEntries(25), "paginated"));
+    await screen.findByText(/page 1 of 2/i);
+    fireEvent.click(screen.getByRole("button", { name: /next page/i }));
+
+    fireEvent.click(await screen.findByRole("button", { name: /^article 25,/i }));
+
+    await screen.findByRole("button", { name: /^all unread, 24 articles$/i });
+    expect(screen.getByText(/page 2 of 2/i)).toBeInTheDocument();
+  });
+
+  it("keeps the same list element, and so its scroll, while a refresh reloads it", async () => {
+    stubMatchMedia(true);
+    const store = liveStore();
+    renderApp({}, store);
+    await screen.findByRole("button", { name: /^indexeddb in practice/i });
+    const list = screen.getByRole("list", { name: "Entries" });
+    const loads = vi.mocked(store.listEntriesByFeedPublished).mock.calls.length;
+    vi.mocked(feedSource.fetchFeed).mockResolvedValue({ status: "not-modified" });
+
+    fireEvent.click(screen.getByRole("button", { name: /^refresh/i }));
+
+    await waitFor(() =>
+      expect(vi.mocked(store.listEntriesByFeedPublished).mock.calls.length).toBeGreaterThan(loads),
+    );
+    await act(async () => {});
+    expect(screen.getByRole("list", { name: "Entries" })).toBe(list);
+  });
+
+  it("places the loading, empty and error states in the list's own area", async () => {
+    stubMatchMedia(true);
+    const store = liveStore([]);
+    const { container, unmount } = renderApp({}, store);
+    expect(
+      container.querySelector(".app-shell > .entry-list-pane .entry-list--loading"),
+    ).not.toBeNull();
+    await screen.findByText(/no entries yet/i);
+    expect(
+      container.querySelector(".app-shell > .entry-list-pane .entry-list--empty"),
+    ).not.toBeNull();
+    unmount();
+
+    store.listEntriesByFeedPublished = vi.fn().mockRejectedValue(new Error("disk"));
+    const failed = renderApp({}, store);
+    expect(await screen.findByText(/could not load these entries.*disk/i)).toBeInTheDocument();
+    expect(
+      failed.container.querySelector(".app-shell > .entry-list-pane .entry-list--error"),
+    ).not.toBeNull();
+  });
+
+  it("starts each article at its top", async () => {
+    stubMatchMedia(true);
+    renderApp({}, liveStore(manyEntries(2)));
+    fireEvent.click(await screen.findByRole("button", { name: /^article 1,/i }));
+    const pane = screen.getByRole("region", { name: "Reading pane" });
+    pane.scrollTop = 300;
+
+    fireEvent.click(screen.getByRole("button", { name: /^article 2,/i }));
+
+    await waitFor(() => expect(pane.scrollTop).toBe(0));
+  });
+
+  it("says so when the settings could not be saved", async () => {
+    stubMatchMedia(true);
+    const store = liveStore();
+    store.putConfigValue = vi.fn().mockRejectedValue(new Error("quota"));
+    renderApp({}, store);
+    fireEvent.click(await screen.findByRole("button", { name: /^settings$/i }));
+
+    fireEvent.click(screen.getByRole("radio", { name: /^dark$/i }));
+
+    expect(await screen.findByText(/settings could not be saved.*quota/i)).toBeInTheDocument();
+  });
+
+  it("closes the settings on Escape and on a press outside, not inside", async () => {
+    stubMatchMedia(true);
+    renderApp({}, liveStore());
+    const toggle = await screen.findByRole("button", { name: /^settings$/i });
+    const panel = document.getElementById("app-settings-panel") as HTMLElement;
+
+    fireEvent.click(toggle);
+    fireEvent.pointerDown(panel);
+    expect(panel).not.toHaveAttribute("hidden");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(panel).toHaveAttribute("hidden");
+    expect(document.activeElement).toBe(toggle);
+
+    fireEvent.click(toggle);
+    fireEvent.pointerDown(document.body);
+    expect(panel).toHaveAttribute("hidden");
   });
 });

@@ -7,30 +7,40 @@ import {
 
 describe("buildOriginRequestHeaders", () => {
   test("forwards If-None-Match verbatim to the origin request", () => {
-    const client = new Request("https://readerss.example/api/feed?url=https://blog.example.com/feed.xml", {
-      headers: { "If-None-Match": '"abc"' },
-    });
+    const client = new Request(
+      "https://readerss.example/api/feed?url=https://blog.example.com/feed.xml",
+      {
+        headers: { "If-None-Match": '"abc"' },
+      },
+    );
     const headers = buildOriginRequestHeaders(client);
     expect(headers.get("if-none-match")).toBe('"abc"');
   });
 
   test("forwards If-Modified-Since verbatim to the origin request", () => {
-    const client = new Request("https://readerss.example/api/feed?url=https://blog.example.com/feed.xml", {
-      headers: { "If-Modified-Since": "Wed, 21 Oct 2015 07:28:00 GMT" },
-    });
+    const client = new Request(
+      "https://readerss.example/api/feed?url=https://blog.example.com/feed.xml",
+      {
+        headers: { "If-Modified-Since": "Wed, 21 Oct 2015 07:28:00 GMT" },
+      },
+    );
     const headers = buildOriginRequestHeaders(client);
     expect(headers.get("if-modified-since")).toBe("Wed, 21 Oct 2015 07:28:00 GMT");
   });
 
   test("omits both conditional headers when the client sent neither", () => {
-    const client = new Request("https://readerss.example/api/feed?url=https://blog.example.com/feed.xml");
+    const client = new Request(
+      "https://readerss.example/api/feed?url=https://blog.example.com/feed.xml",
+    );
     const headers = buildOriginRequestHeaders(client);
     expect(headers.has("if-none-match")).toBe(false);
     expect(headers.has("if-modified-since")).toBe(false);
   });
 
   test("always sets a fixed Accept and User-Agent regardless of client headers", () => {
-    const client = new Request("https://readerss.example/api/feed?url=https://blog.example.com/feed.xml");
+    const client = new Request(
+      "https://readerss.example/api/feed?url=https://blog.example.com/feed.xml",
+    );
     const headers = buildOriginRequestHeaders(client);
     expect(headers.get("accept")).toContain("application/rss+xml");
     expect(headers.get("user-agent")).toBe("ReaderSS/1.0 (+relay)");

@@ -248,10 +248,7 @@ async function recreateDatabaseDestructively(
   const preservedConfigs = await tryReadPreservedConfigs();
 
   const deleteGuard = armBlockedTimeout(blockedTimeoutMs);
-  await Promise.race([
-    deleteDB(DB_NAME, { blocked: deleteGuard.arm }),
-    deleteGuard.promise,
-  ]);
+  await Promise.race([deleteDB(DB_NAME, { blocked: deleteGuard.arm }), deleteGuard.promise]);
   deleteGuard.disarm();
 
   const db = await openDB<ReaderSSSchema>(DB_NAME, DB_VERSION, {

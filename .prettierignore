@@ -1,0 +1,9 @@
+dist
+coverage
+.wrangler
+.codegraph
+.atl
+openspec
+odd
+package-lock.json
+*.md

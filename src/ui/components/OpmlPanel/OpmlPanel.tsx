@@ -107,9 +107,7 @@ function ImportStatus({ state }: { state: OpmlImportState }) {
         </p>
       );
     case "error":
-      return (
-        <p class="opml-panel__status opml-panel__status--error">{state.message}</p>
-      );
+      return <p class="opml-panel__status opml-panel__status--error">{state.message}</p>;
     case "done": {
       const problems = state.outcomes.filter(isProblem);
       return (
@@ -170,8 +168,8 @@ export function OpmlPanel({
     <section class="opml-panel" aria-label="Subscription list (OPML)">
       <h3 class="opml-panel__title">Subscription list (OPML)</h3>
       <p class="opml-panel__hint">
-        Import feeds from another reader, or export yours to move them elsewhere. Subscriptions
-        only — an OPML file carries no entries, read state, or stars.
+        Import feeds from another reader, or export yours to move them elsewhere. Subscriptions only
+        — an OPML file carries no entries, read state, or stars.
       </p>
 
       <div class="opml-panel__actions">
@@ -186,14 +184,14 @@ export function OpmlPanel({
         </label>
 
         {busy && onCancelImport && (
-          <button type="button" class="opml-panel__cancel" onClick={onCancelImport}>
+          <button type="button" class="btn opml-panel__cancel" onClick={onCancelImport}>
             Cancel import
           </button>
         )}
 
         <button
           type="button"
-          class="opml-panel__export"
+          class="btn opml-panel__export"
           disabled={busy || exportState.kind === "exporting"}
           onClick={onExport}
         >
@@ -202,8 +200,8 @@ export function OpmlPanel({
       </div>
 
       {/* One live region for both actions: only one of them ever runs at a
-        * time (the controls disable each other), and a screen reader should
-        * hear the outcome without having to go looking for it. */}
+       * time (the controls disable each other), and a screen reader should
+       * hear the outcome without having to go looking for it. */}
       <div class="opml-panel__feedback" role="status" aria-live="polite">
         <ImportStatus state={importState} />
         <ExportStatus state={exportState} />

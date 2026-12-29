@@ -30,6 +30,7 @@
  * apply on that feed's next `refreshFeeds` pass. This remains a stated,
  * deliberate scope boundary, not an oversight.
  */
+import { describeError } from "../domain/errors/describeError";
 import { createFeed, type Feed } from "../domain/models/Feed";
 import { normalizeFeedUrl } from "../domain/url/normalizeFeedUrl";
 import { toSafeHref } from "../domain/url/safeUrl";
@@ -76,7 +77,7 @@ export type SubscribeToFeedResult =
   // the feed WAS reached, it was just too large to relay.
   | { readonly status: "too-large"; readonly message: string }
   // The fetch and parse both
-  // succeeded, but the atomic local-store write (`putFeedWithEntries`)
+  // succeeded, but the atomic local-store write (`addFeedWithEntries`)
   // rejected -- e.g. an IndexedDB quota error. Surfaced as a defined
   // outcome instead of letting the exception escape this function.
   | { readonly status: "persist-failed"; readonly message: string };
@@ -106,7 +107,10 @@ export async function subscribeToFeed(
     return { status: "duplicate", existing };
   }
 
-  const fetchResult = await deps.feedSource.fetchFeed(input.url, { etag: null, lastModified: null });
+  const fetchResult = await deps.feedSource.fetchFeed(input.url, {
+    etag: null,
+    lastModified: null,
+  });
 
   if (fetchResult.status === "error") {
     if (fetchResult.code === "RELAY_UNAVAILABLE") {
@@ -126,7 +130,11 @@ export async function subscribeToFeed(
   }
 
   const now = deps.clock.now();
-  const parseResult = deps.feedParser.parse({ body: fetchResult.body, feedId: normalizedUrl, fetchedAt: now });
+  const parseResult = deps.feedParser.parse({
+    body: fetchResult.body,
+    feedId: normalizedUrl,
+    fetchedAt: now,
+  });
 
   if (parseResult.status === "error") {
     return { status: "not-a-feed", message: parseResult.message };
@@ -153,8 +161,7 @@ export async function subscribeToFeed(
   try {
     writeResult = await deps.localStore.addFeedWithEntries(feed, parseResult.feed.entries);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return { status: "persist-failed", message };
+    return { status: "persist-failed", message: describeError(error) };
   }
 
   if (writeResult === "duplicate") {

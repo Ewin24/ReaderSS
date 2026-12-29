@@ -23,13 +23,13 @@ function makeLocalStore(overrides: Partial<LocalStorePort> = {}): LocalStorePort
     listFeeds: vi.fn().mockResolvedValue([]),
     listFeedsByFolder: vi.fn().mockResolvedValue([]),
     putFeed: vi.fn().mockResolvedValue(undefined),
-    putFeedWithEntries: vi.fn().mockResolvedValue(undefined),
+    updateFeed: vi.fn().mockResolvedValue(true),
     addFeedWithEntries: vi.fn().mockResolvedValue("created"),
     deleteFeed: vi.fn().mockResolvedValue(undefined),
     getEntry: vi.fn().mockResolvedValue(undefined),
     getEntryByFeedAndGuid: vi.fn().mockResolvedValue(undefined),
     putEntry: vi.fn().mockResolvedValue(undefined),
-    deleteEntry: vi.fn().mockResolvedValue(undefined),
+    pruneEntry: vi.fn().mockResolvedValue(undefined),
     listEntriesByFeed: vi.fn().mockResolvedValue([]),
     listEntriesByFeedPublished: vi.fn().mockResolvedValue([]),
     listEntriesByPublished: vi.fn().mockResolvedValue([]),
@@ -114,7 +114,9 @@ describe("OpmlContainer — import", () => {
   it("notifies the parent so the feed list can refresh, but only when something was added", async () => {
     const onImported = vi.fn();
     renderContainer(
-      { localStore: makeLocalStore({ addFeedWithEntries: vi.fn().mockResolvedValue("duplicate") }) },
+      {
+        localStore: makeLocalStore({ addFeedWithEntries: vi.fn().mockResolvedValue("duplicate") }),
+      },
       { onImported },
     );
 
@@ -185,7 +187,9 @@ describe("OpmlContainer — export", () => {
       clicked.push(this);
     });
 
-    renderContainer({ localStore: makeLocalStore({ listFeeds: vi.fn().mockResolvedValue(feeds) }) });
+    renderContainer({
+      localStore: makeLocalStore({ listFeeds: vi.fn().mockResolvedValue(feeds) }),
+    });
     fireEvent.click(screen.getByRole("button", { name: /export opml/i }));
 
     expect(await screen.findByText(/exported 1 subscription\./i)).toBeInTheDocument();

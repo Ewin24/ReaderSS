@@ -33,7 +33,10 @@ export function SafeHtml({ html, cacheKey }: SafeHtmlProps) {
   try {
     clean = sanitize(html, cacheKey);
   } catch (error) {
-    console.error("SafeHtml: sanitize() threw; rendering a local fallback instead of this entry's content.", error);
+    console.error(
+      "SafeHtml: sanitize() threw; rendering a local fallback instead of this entry's content.",
+      error,
+    );
     return (
       <div class="prose safe-html-fallback" role="alert">
         Unable to display this entry&apos;s content.

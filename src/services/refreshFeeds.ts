@@ -24,6 +24,7 @@
  *      reporting that as a failure would be exactly the dishonesty this
  *      rule exists to prevent, just inverted.
  */
+import { describeError } from "../domain/errors/describeError";
 import { detectsUnstableGuid } from "../domain/identity/entryIdentity";
 import type { Entry } from "../domain/models/Entry";
 import type { Feed } from "../domain/models/Feed";
@@ -109,27 +110,43 @@ async function refreshOneFeed(deps: RefreshFeedsDeps, feed: Feed): Promise<FeedR
     // Honest failure: lastFetchedAt advances -- the attempt
     // is recorded -- but lastSuccessAt does NOT. The UI can never claim
     // freshness it does not have.
-    await deps.localStore.putFeed({
-      ...feed,
+    await deps.localStore.updateFeed(feed.id, {
       lastFetchedAt: now,
       lastError: { code: fetchResult.code, at: now },
     });
-    return { feedId: feed.id, status: "failed", errorCode: fetchResult.code, errorMessage: fetchResult.message };
+    return {
+      feedId: feed.id,
+      status: "failed",
+      errorCode: fetchResult.code,
+      errorMessage: fetchResult.message,
+    };
   }
 
   if (fetchResult.status === "not-modified") {
-    await deps.localStore.putFeed({ ...feed, lastFetchedAt: now, lastSuccessAt: now, lastError: null });
+    await deps.localStore.updateFeed(feed.id, {
+      lastFetchedAt: now,
+      lastSuccessAt: now,
+      lastError: null,
+    });
     return { feedId: feed.id, status: "unchanged" };
   }
 
-  const parseResult = deps.feedParser.parse({ body: fetchResult.body, feedId: feed.id, fetchedAt: now });
+  const parseResult = deps.feedParser.parse({
+    body: fetchResult.body,
+    feedId: feed.id,
+    fetchedAt: now,
+  });
   if (parseResult.status === "error") {
-    await deps.localStore.putFeed({
-      ...feed,
+    await deps.localStore.updateFeed(feed.id, {
       lastFetchedAt: now,
       lastError: { code: parseResult.code, at: now },
     });
-    return { feedId: feed.id, status: "failed", errorCode: parseResult.code, errorMessage: parseResult.message };
+    return {
+      feedId: feed.id,
+      status: "failed",
+      errorCode: parseResult.code,
+      errorMessage: parseResult.message,
+    };
   }
 
   const existingEntries = await deps.localStore.listEntriesByFeed(feed.id);
@@ -165,18 +182,17 @@ async function refreshOneFeed(deps: RefreshFeedsDeps, feed: Feed): Promise<FeedR
     // `await`s above. A `toggleRead`/`toggleStar` write can land in that
     // window; merging against the stale snapshot would silently revert it
     // the moment this refresh also happens to change the entry's content.
-    // This does not make the read-then-write atomic -- IndexedDB gives no
-    // compare-and-swap primitive through this port -- but it shrinks the
-    // race window down to the gap between this read and the write below,
-    // instead of spanning the entire fetch+parse duration.
+    // A toggle landing between this read and the write is covered too:
+    // `updateFeed` keeps the state stored at the moment it writes.
     const current = (await deps.localStore.getEntry(existing.id)) ?? existing;
     const merged = preserveLocalState(incoming, current, now);
     entriesToWrite.push(merged);
     finalEntriesById.set(merged.id, merged);
   }
 
-  const updatedFeed: Feed = {
-    ...feed,
+  // Only the fields a refresh owns. `feed` was read before the fetch, so
+  // writing it back whole would undo a note or collection edited since.
+  const bookkeeping: Partial<Feed> = {
     etag: fetchResult.etag,
     lastModified: fetchResult.lastModified,
     lastFetchedAt: now,
@@ -185,7 +201,11 @@ async function refreshOneFeed(deps: RefreshFeedsDeps, feed: Feed): Promise<FeedR
     unstableGuid,
   };
 
-  await deps.localStore.putFeedWithEntries(updatedFeed, entriesToWrite);
+  const stillSubscribed = await deps.localStore.updateFeed(feed.id, bookkeeping, entriesToWrite);
+  if (!stillSubscribed) {
+    // Removed while it was being fetched: nothing was written, nothing to prune.
+    return { feedId: feed.id, status: "unchanged" };
+  }
 
   // Retention, deferred from subscribeToFeed to
   // here: runs after every successful refresh, over the feed's full
@@ -194,11 +214,15 @@ async function refreshOneFeed(deps: RefreshFeedsDeps, feed: Feed): Promise<FeedR
   // not exercised here -- reading `navigator.storage.estimate()` and
   // passing a live ratio in is not wired, and is a stated follow-up, not
   // silently assumed to already work.
+  // An entry the feed still serves is never pruned: the next refresh would see
+  // it as new and bring it back UNREAD. It becomes prunable once the feed
+  // itself drops it, so what is kept is bounded by the feed's own size.
+  const servedIds = new Set(parseResult.feed.entries.map((entry) => entry.id));
   const prunableIds = selectPrunableEntries(
     [...finalEntriesById.values()].map(toPrunable),
     deps.retentionPolicy ?? DEFAULT_RETENTION_POLICY,
     new Date(now),
-  );
+  ).filter((id) => !servedIds.has(id));
   // The feed's content was already fetched, parsed, and committed above by
   // the time pruning runs. A prune
   // failure here is a distinct, non-fatal problem -- it must never surface
@@ -208,7 +232,7 @@ async function refreshOneFeed(deps: RefreshFeedsDeps, feed: Feed): Promise<FeedR
   let pruneFailedCount = 0;
   for (const id of prunableIds) {
     try {
-      await deps.localStore.deleteEntry(id);
+      await deps.localStore.pruneEntry(id);
     } catch {
       pruneFailedCount += 1;
     }
@@ -238,10 +262,16 @@ export async function refreshFeeds(deps: RefreshFeedsDeps): Promise<RefreshFeeds
         outcomes.push(result.value);
         return;
       }
-      const message = result.reason instanceof Error ? result.reason.message : String(result.reason);
-      outcomes.push({ feedId: batch[index].id, status: "failed", errorMessage: message });
+      outcomes.push({
+        feedId: batch[index].id,
+        status: "failed",
+        errorMessage: describeError(result.reason),
+      });
     });
   }
 
-  return { outcomes, failedCount: outcomes.filter((outcome) => outcome.status === "failed").length };
+  return {
+    outcomes,
+    failedCount: outcomes.filter((outcome) => outcome.status === "failed").length,
+  };
 }

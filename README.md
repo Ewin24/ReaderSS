@@ -36,6 +36,8 @@ every possible outcome and what to do about it.
 | Mark as unread | Explicit action in the reading pane; only shown on entries that are currently read. |
 | Star / unstar | Toggles independently of read state. Starred entries are exempt from the retention prune (see below). |
 | Refresh | Re-fetches every subscribed feed using conditional GET (`ETag`/`If-Modified-Since`), so unchanged feeds cost near-nothing. Each feed's outcome is reported on its own. |
+| All unread / Starred | Lists every unread, or every starred, article across all your feeds. Newest first; starred ones by when you starred them. |
+| Mark all read | Marks every article in the current list read, not only the visible page. |
 | Search | Searches feed titles, your notes, article titles, and article text across **every** feed, previews each match, and takes you to it. See [Searching your library](#searching-your-library). |
 
 Every read/unread and star/unstar change records its own timestamp
@@ -264,6 +266,8 @@ browser's IndexedDB, scoped to the app's origin. Practically, this means:
   are dropped once they cross a 90-day age cap or a feed exceeds its
   per-feed cap, and this tightens further if the browser's storage quota is
   under pressure. **Starred entries are never pruned**, regardless of age.
+  Neither is anything the feed itself still serves: deleting it would only make
+  the next refresh bring it back as unread.
 
 ### What removal destroys
 

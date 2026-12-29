@@ -161,7 +161,9 @@ describe("OpmlPanel", () => {
   });
 
   it("shows an import error message", () => {
-    renderPanel({ importState: { kind: "error", message: "That file could not be read as OPML." } });
+    renderPanel({
+      importState: { kind: "error", message: "That file could not be read as OPML." },
+    });
 
     expect(screen.getByText(/could not be read as opml/i)).toBeInTheDocument();
   });

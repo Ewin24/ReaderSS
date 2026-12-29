@@ -25,8 +25,7 @@ body {
  * The UA stylesheet's `[hidden] { display: none }` is a type-level rule, so
  * ANY class that sets its own `display` outranks it — and then an element
  * carrying the `hidden` attribute stays on screen. This has now bitten the
- * project twice: the settings panel (patched below with its own `[hidden]`
- * rule) and the collapsible feed collections, whose `.feed-sidebar__list` is
+ * project twice: the settings panel and the collapsible feed collections, whose `.feed-sidebar__list` is
  * `display: flex`. Collapsing a collection flipped the caret and set the
  * attribute, and the feeds just sat there.
  *
@@ -71,13 +70,15 @@ body {
  * `grid-auto-rows` rule (a single sizing function cannot tell a banner's
  * row apart from a pane's row).
  */
+/* Positioned, so the floating settings panel is placed against its grid area. */
 .app-shell {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr;
   /* One `auto` row per non-pane child (toggle-error, actions, search,
    * settings, feed-note), then the two pane rows. `auto` means each collapses
    * to nothing when its child renders nothing. */
-  grid-template-rows: auto auto auto auto auto 1fr 1fr;
+  grid-template-rows: auto auto auto auto auto fit-content(35%) minmax(0, 1fr);
   grid-template-areas:
     "toggle-error"
     "actions"
@@ -123,14 +124,18 @@ body {
   grid-area: search;
 }
 
-/* The settings panel is its own full-width row (D7) so it can never collide
- * with a pane's column; it is collapsed (0 height) when hidden. */
+/* The settings panel FLOATS over the panes instead of pushing them down: it is
+ * absolutely positioned inside its own (empty) row, so opening it moves
+ * nothing. */
 .app-shell__settings {
   grid-area: settings;
-}
-
-.app-shell__settings[hidden] {
-  display: none;
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-4);
+  z-index: 20;
+  width: min(44rem, calc(100% - 2 * var(--space-4)));
+  max-height: 65vh;
+  overflow-y: auto;
 }
 
 /* Your own note about the selected feed, full width above the panes: it is
@@ -141,6 +146,19 @@ body {
   grid-area: feed-note;
 }
 
+/* Holds the sidebar and any error about it. The pane inside scrolls. */
+.feed-sidebar-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.feed-sidebar-pane .feed-sidebar {
+  flex: 1 1 auto;
+}
+
+.feed-sidebar-pane,
 .feed-sidebar {
   grid-area: sidebar;
 }
@@ -207,14 +225,6 @@ body {
   padding: 0;
 }
 
-.entry-list-item__button {
-  width: 100%;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
 .entry-list-item--selected .entry-list-item__button {
   font-weight: 600;
 }
@@ -233,7 +243,7 @@ body {
      * ~228px for the reading pane at 768px. The 1024px step below restores
      * them once there is room. */
     grid-template-columns: 180px 240px 1fr;
-    grid-template-rows: auto auto auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
     grid-template-areas:
       "toggle-error toggle-error toggle-error"
       "actions actions actions"
@@ -255,5 +265,20 @@ body {
 @media (min-width: 1024px) {
   .app-shell {
     grid-template-columns: 220px 320px 1fr;
+  }
+}
+
+/* Reading on a narrow viewport: the article gets the whole screen. Everything
+ * else is one "Back to list" away, still mounted, so nothing loses its state. */
+@media (max-width: 767.98px) {
+  .app-shell[data-view="reading"] {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "toggle-error"
+      "pane";
+  }
+
+  .app-shell[data-view="reading"] > :not(.reading-pane, .app-shell__toggle-error) {
+    display: none;
   }
 }

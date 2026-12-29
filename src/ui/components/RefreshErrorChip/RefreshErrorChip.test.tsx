@@ -4,13 +4,18 @@ import { RefreshErrorChip } from "./RefreshErrorChip";
 
 describe("RefreshErrorChip", () => {
   it("renders the failing feed's title and its specific error message", () => {
-    render(<RefreshErrorChip feedTitle="Example Blog" errorMessage="example.com did not respond within 10s" />);
+    render(
+      <RefreshErrorChip
+        feedTitle="Example Blog"
+        errorMessage="example.com did not respond within 10s"
+      />,
+    );
 
     expect(screen.getByText("Example Blog")).toBeInTheDocument();
     expect(screen.getByText(/did not respond within 10s/)).toBeInTheDocument();
   });
 
-  it("announces itself immediately via role=\"alert\"", () => {
+  it('announces itself immediately via role="alert"', () => {
     render(<RefreshErrorChip feedTitle="Example Blog" errorMessage="feed returned 404" />);
 
     // Refresh failure must be visible, never silent: a
