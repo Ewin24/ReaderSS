@@ -20,6 +20,7 @@ import { FeedSidebarContainer } from "../ui/containers/FeedSidebarContainer";
 import { AddFeedContainer } from "../ui/containers/AddFeedContainer";
 import { BackupContainer } from "../ui/containers/BackupContainer";
 import { OpmlContainer } from "../ui/containers/OpmlContainer";
+import { ExploreContainer } from "../ui/containers/ExploreContainer";
 import { FeedNoteContainer } from "../ui/containers/FeedNoteContainer";
 import { RefreshContainer } from "../ui/containers/RefreshContainer";
 import { SearchContainer } from "../ui/containers/SearchContainer";
@@ -58,6 +59,8 @@ export interface AppProps {
   /** Refresh old feeds on open and on return. On in production; off by default
    * so a test only sees the requests it makes. */
   autoRefresh?: boolean;
+  /** Opens Explore on this topic (a link from the landing page). */
+  exploreTopic?: string;
 }
 
 type MobileView = "list" | "reading";
@@ -68,7 +71,7 @@ const EMPTY_MESSAGES: Readonly<Record<string, string>> = {
 };
 
 function emptyMessageFor(selection: string | null): string {
-  if (selection === null) return "Add a feed to see its entries.";
+  if (selection === null) return "Add a feed to see its entries, or pick one in Explore.";
   return EMPTY_MESSAGES[selection] ?? "This feed has no entries yet.";
 }
 
@@ -76,6 +79,7 @@ export function App({
   feeds: feedsOverride,
   entries: entriesOverride,
   autoRefresh = false,
+  exploreTopic,
 }: AppProps = {}) {
   const services = useServices();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
@@ -95,6 +99,12 @@ export function App({
   const settingsToggleRef = useRef<HTMLButtonElement>(null);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
   useDismissable(settingsOpen, closeSettings, settingsPanelRef, settingsToggleRef);
+
+  const [exploreOpen, setExploreOpen] = useState(exploreTopic !== undefined);
+  const explorePanelRef = useRef<HTMLDivElement>(null);
+  const exploreToggleRef = useRef<HTMLButtonElement>(null);
+  const closeExplore = useCallback(() => setExploreOpen(false), []);
+  useDismissable(exploreOpen, closeExplore, explorePanelRef, exploreToggleRef);
 
   const [toggleErrorMessage, setToggleErrorMessage] = useState<string | null>(null);
   const {
@@ -126,12 +136,22 @@ export function App({
   });
   const { feedsState, entriesState, patchFeed, replaceEntry } = library;
   const feeds = feedsOverride ?? library.feeds;
+  const subscribedIds = useMemo(() => new Set(feeds.map((feed) => feed.id)), [feeds]);
 
   // Default feed selection once the store's feed list has loaded (mirrors
   // the override path's lazy-initializer default of "first feed").
   useEffect(() => {
     if (usingOverride || feedsState.status !== "loaded") return;
     setSelectedFeedId((current) => current ?? library.feeds[0]?.id ?? null);
+  }, [usingOverride, feedsState.status, library.feeds]);
+
+  // An empty library opens on Explore, once: closing it, or removing the last
+  // feed later, does not bring it back.
+  const welcomedRef = useRef(false);
+  useEffect(() => {
+    if (usingOverride || feedsState.status !== "loaded" || welcomedRef.current) return;
+    welcomedRef.current = true;
+    if (library.feeds.length === 0) setExploreOpen(true);
   }, [usingOverride, feedsState.status, library.feeds]);
 
   const feedEntries = useMemo(
@@ -331,7 +351,8 @@ export function App({
   );
 
   /**
-   * An OPML import or a restored backup adds feeds in bulk. Unlike a single subscribe it does NOT
+   * An OPML import, a restored backup and Explore add feeds one after another.
+   * Unlike a single subscribe this does NOT
    * select anything: picking one of forty imported feeds for the user would be
    * an arbitrary jump away from wherever they were.
    */
@@ -434,7 +455,7 @@ export function App({
     if (list?.contains(document.activeElement)) item?.focus();
   }, [selectedEntryId, listPage]);
 
-  useShortcuts(settings.shortcuts === "on" && !settingsOpen, {
+  useShortcuts(settings.shortcuts === "on" && !settingsOpen && !exploreOpen, {
     j: () => openNeighbour(1),
     k: () => openNeighbour(-1),
     s: () => {
@@ -526,12 +547,28 @@ export function App({
         <AddFeedContainer onSubscribed={handleFeedSubscribed} />
         <RefreshContainer autoRefresh={autoRefresh} onRefreshed={handleRefreshCompleted} />
         <button
+          ref={exploreToggleRef}
+          type="button"
+          class="btn app-shell__explore-toggle"
+          aria-expanded={exploreOpen}
+          aria-controls="app-explore-panel"
+          onClick={() => {
+            closeSettings();
+            setExploreOpen((open) => !open);
+          }}
+        >
+          {exploreOpen ? "Close Explore" : "Explore"}
+        </button>
+        <button
           ref={settingsToggleRef}
           type="button"
           class="btn app-shell__settings-toggle"
           aria-expanded={settingsOpen}
           aria-controls="app-settings-panel"
-          onClick={() => setSettingsOpen((open) => !open)}
+          onClick={() => {
+            closeExplore();
+            setSettingsOpen((open) => !open);
+          }}
         >
           {settingsOpen ? "Close settings" : "Settings"}
         </button>
@@ -563,6 +600,24 @@ export function App({
          * grid.css's placement contract and `grid.test.ts`'s guard). */}
         <BackupContainer onRestored={handleFeedsImported} />
         <OpmlContainer onImported={handleFeedsImported} />
+        <p class="app-shell__about">
+          <a href="/#about">About ReaderSS</a>
+        </p>
+      </div>
+      {/* Floats in the settings' place: only one of the two is open. */}
+      <div
+        id="app-explore-panel"
+        ref={explorePanelRef}
+        class="app-shell__settings"
+        hidden={!exploreOpen}
+      >
+        {exploreOpen && (
+          <ExploreContainer
+            subscribedIds={subscribedIds}
+            initialTopic={exploreTopic}
+            onSubscribed={handleFeedsImported}
+          />
+        )}
       </div>
       {/* Its own full-width row (see grid.css's placement contract): the note
        * is about the whole feed, so it belongs above the panes rather than
