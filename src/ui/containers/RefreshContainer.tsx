@@ -52,7 +52,11 @@ export function RefreshContainer({ autoRefresh = false, onRefreshed }: RefreshCo
       setRefreshing(true);
       try {
         const result = await refreshFeeds(services, only);
-        const failed = result.outcomes.filter((outcome) => outcome.status === "failed");
+        // With no connection an automatic pass says so once, not once per feed.
+        const reached = only
+          ? result.outcomes.filter((outcome) => !outcome.notReached)
+          : result.outcomes;
+        const failed = reached.filter((outcome) => outcome.status === "failed");
         const withTitles = await Promise.all(
           failed.map(async (outcome) => {
             const feed = await services.localStore.getFeed(outcome.feedId);
@@ -63,10 +67,21 @@ export function RefreshContainer({ autoRefresh = false, onRefreshed }: RefreshCo
             };
           }),
         );
-        // A partial pass says nothing about the feeds it did not try.
-        const tried = new Set(["refresh", ...result.outcomes.map((outcome) => outcome.feedId)]);
+        if (reached.length < result.outcomes.length) {
+          withTitles.push({
+            feedId: "refresh",
+            feedTitle: "Refresh",
+            errorMessage: "Could not connect. It will try again when you come back.",
+          });
+        }
+        // A partial pass says nothing about the feeds it did not reach, unless
+        // they are no longer subscribed.
+        const keep = new Set(
+          only ? (await services.localStore.listFeeds()).map((feed) => feed.id) : [],
+        );
+        for (const outcome of reached) keep.delete(outcome.feedId);
         setFailedFeeds((current) => [
-          ...(only ? current.filter((failed) => !tried.has(failed.feedId)) : []),
+          ...current.filter((failed) => keep.has(failed.feedId)),
           ...withTitles,
         ]);
       } catch (error) {

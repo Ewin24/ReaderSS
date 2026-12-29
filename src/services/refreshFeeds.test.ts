@@ -535,3 +535,30 @@ describe("refreshFeeds", () => {
     expect(result.outcomes.find((o) => o.feedId === "f3")?.status).toBe("unchanged");
   });
 });
+
+describe("refreshFeeds — the relay was never reached", () => {
+  it.each(["NETWORK_ERROR", "RELAY_UNAVAILABLE", "CLIENT_TIMEOUT"] as const)(
+    "%s does not count as having checked the feed",
+    async (code) => {
+      const feed = makeFeed();
+      const localStore = makeLocalStore({ listFeeds: vi.fn().mockResolvedValue([feed]) });
+      const fetchFeed = async (): Promise<FeedFetchResult> => ({
+        status: "error",
+        code,
+        message: "no relay",
+      });
+
+      const result = await refreshFeeds({
+        localStore,
+        clock: makeClock(),
+        feedSource: { fetchFeed },
+        feedParser: { parse: vi.fn() },
+      });
+
+      expect(result.failedCount).toBe(1);
+      expect(localStore.updateFeed).toHaveBeenCalledExactlyOnceWith(feed.id, {
+        lastError: { code, at: FIXED_NOW },
+      });
+    },
+  );
+});

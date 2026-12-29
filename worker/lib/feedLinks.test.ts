@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { findFeedLinks, readBodyPrefix } from "./feedLinks";
+import { findFeedLinks, readFeedLinks } from "./feedLinks";
 
 const BASE = new URL("https://blog.example.com/posts/");
 
@@ -16,6 +16,11 @@ describe("findFeedLinks", () => {
       "https://blog.example.com/posts/atom.xml",
       "https://cdn.example.net/f.json",
     ]);
+  });
+
+  test("reads past a > inside a quoted title", () => {
+    const html = `<link rel="alternate" type="application/rss+xml" title="Blog > News" href="/rss">`;
+    expect(findFeedLinks(html, BASE)).toEqual(["https://blog.example.com/rss"]);
   });
 
   test("ignores links that are not feeds or not http(s)", () => {
@@ -36,7 +41,7 @@ describe("findFeedLinks", () => {
     ).toHaveLength(5);
   });
 
-  test.each(["<link", "<link ", '<link a="', "<link rel=alternate a"])(
+  test.each(["<link", "<link ", '<link a="', "<link rel=alternate a", '<link "', '" <link a="b>"'])(
     "stays fast on a hostile page repeating %j",
     (piece) => {
       const html = piece.repeat(Math.floor((512 * 1024) / piece.length));
@@ -47,17 +52,48 @@ describe("findFeedLinks", () => {
   );
 });
 
-describe("readBodyPrefix", () => {
-  test("stops at the limit instead of reading the rest", async () => {
+describe("readFeedLinks", () => {
+  const LINK = '<link rel="alternate" type="application/rss+xml" href="/rss">';
+  const RSS = "https://blog.example.com/rss";
+
+  /** Sends the chunks one by one, then does `then`: stall (default) or fail. */
+  function page(chunks: string[], then: "stall" | "fail" | "close" = "stall") {
+    const queue = [...chunks];
     let pulls = 0;
-    const stream = new ReadableStream<Uint8Array>({
-      pull(controller) {
-        pulls += 1;
-        controller.enqueue(new Uint8Array(1000).fill(97));
+    const stream = new ReadableStream<Uint8Array>(
+      {
+        pull(controller) {
+          pulls += 1;
+          const next = queue.shift();
+          if (next !== undefined) controller.enqueue(new TextEncoder().encode(next));
+          else if (then === "fail") controller.error(new Error("reset"));
+          else if (then === "close") controller.close();
+          else return new Promise(() => {});
+        },
       },
-    });
-    const text = await readBodyPrefix(new Response(stream), 2500);
-    expect(text).toHaveLength(2500);
-    expect(pulls).toBeLessThan(6);
+      { highWaterMark: 0 },
+    );
+    return { response: new Response(stream), pulls: () => pulls };
+  }
+
+  test("stops at the limit instead of reading the rest", async () => {
+    const { response, pulls } = page(Array.from({ length: 50 }, () => "a".repeat(1000)));
+    expect(await readFeedLinks(response, BASE, 2500)).toEqual([]);
+    expect(pulls()).toBe(3);
+  });
+
+  test("does not wait for the body once the head has given its feeds", async () => {
+    const { response } = page(["<head>" + LINK + "</he", "ad><body>"]);
+    expect(await readFeedLinks(response, BASE)).toEqual([RSS]);
+  });
+
+  test("keeps looking past a head without feeds", async () => {
+    const { response } = page(["<head></head><body>", LINK], "close");
+    expect(await readFeedLinks(response, BASE)).toEqual([RSS]);
+  });
+
+  test("keeps the feeds already read when the page breaks off, and fails without any", async () => {
+    expect(await readFeedLinks(page([LINK], "fail").response, BASE)).toEqual([RSS]);
+    await expect(readFeedLinks(page(["<head>"], "fail").response, BASE)).rejects.toThrow("reset");
   });
 });

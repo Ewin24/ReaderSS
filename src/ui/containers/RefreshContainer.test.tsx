@@ -215,7 +215,9 @@ describe("RefreshContainer — refreshing on its own", () => {
     );
     const localStore = makeLocalStore({
       getFeed: vi.fn().mockResolvedValue(broken),
-      listFeeds: vi.fn(async () => (checked ? [fresh, stale] : [broken])),
+      listFeeds: vi.fn(async () =>
+        checked ? [stale, { ...broken, lastFetchedAt: fresh.lastFetchedAt }] : [broken],
+      ),
     });
     const onRefreshed = vi.fn();
     render(
@@ -239,4 +241,55 @@ describe("RefreshContainer — refreshing on its own", () => {
     await waitFor(() => expect(onRefreshed).toHaveBeenCalledTimes(2));
     expect(screen.getByText(/broken/i)).toBeInTheDocument();
   });
+
+  it("drops the error of a feed that was removed meanwhile", async () => {
+    let feeds: Feed[] = [never];
+    const fetchFeed = vi.fn(async (url: string): Promise<FeedFetchResult> =>
+      url === never.url
+        ? { status: "error", code: "UPSTREAM_ERROR", message: "down" }
+        : { status: "not-modified" },
+    );
+    const localStore = makeLocalStore({
+      getFeed: vi.fn().mockResolvedValue(never),
+      listFeeds: vi.fn(async () => feeds),
+    });
+    renderWith(localStore, fetchFeed);
+    await screen.findByText(/never/i);
+
+    feeds = [stale];
+    document.dispatchEvent(new Event("visibilitychange"));
+
+    await waitFor(() => expect(screen.queryByText(/never/i)).not.toBeInTheDocument());
+  });
+
+  it("shows one message, not one per feed, when nothing could be reached", async () => {
+    const localStore = makeLocalStore({
+      listFeeds: vi.fn().mockResolvedValue([stale, never]),
+      getFeed: vi.fn().mockResolvedValue(stale),
+    });
+    renderWith(localStore, async () => ({
+      status: "error",
+      code: "NETWORK_ERROR",
+      message: "the relay could not be reached",
+    }));
+
+    expect(await screen.findAllByText(/could not connect/i)).toHaveLength(1);
+    expect(screen.queryByText(/stale|never/i)).not.toBeInTheDocument();
+  });
+
+  function renderWith(localStore: LocalStorePort, fetchFeed: FeedSourcePort["fetchFeed"]) {
+    render(
+      <ServicesProvider
+        services={{
+          localStore,
+          clock,
+          feedSource: { fetchFeed },
+          feedParser,
+          opmlCodec: opmlCodecStub,
+        }}
+      >
+        <RefreshContainer autoRefresh />
+      </ServicesProvider>,
+    );
+  }
 });

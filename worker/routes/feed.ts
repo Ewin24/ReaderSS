@@ -24,7 +24,7 @@ import {
   buildNotModifiedResponse,
 } from "../lib/conditional";
 import { readLimitedBody, MAX_BODY_BYTES, PayloadTooLargeError } from "../lib/limitedBody";
-import { findFeedLinks, MAX_HTML_PREFIX_BYTES, readBodyPrefix } from "../lib/feedLinks";
+import { readFeedLinks } from "../lib/feedLinks";
 import type { RelayErrorCode } from "../../shared/feedErrorCodes";
 
 const UPSTREAM_TIMEOUT_MS = 10_000;
@@ -201,7 +201,7 @@ export async function handleFeedRequest(request: Request): Promise<Response> {
         // A web page is still refused, but the refusal says which feeds it has.
         const feedUrls =
           mediaType === "text/html" || mediaType === "application/xhtml+xml"
-            ? findFeedLinks(await readBodyPrefix(upstream, MAX_HTML_PREFIX_BYTES), guardResult.url)
+            ? await readFeedLinks(upstream, guardResult.url)
             : [];
         return errorResponse(
           deploymentOrigin,

@@ -24,8 +24,12 @@ export async function exportBackup(deps: {
   readonly clock: ClockPort;
 }): Promise<ExportBackupResult> {
   try {
+    // Two reads, so the library can change in between. Feeds last: one added
+    // meanwhile is saved without articles, never the other way round.
+    const allEntries = await deps.localStore.listEntriesByPublished();
     const feeds = await deps.localStore.listFeeds();
-    const entries = await deps.localStore.listEntriesByPublished();
+    const feedIds = new Set(feeds.map((feed) => feed.id));
+    const entries = allEntries.filter((entry) => feedIds.has(entry.feedId));
     const exportedAt = deps.clock.now();
     return {
       status: "exported",

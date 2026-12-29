@@ -31,6 +31,14 @@ export const FEED_FETCH_ERROR_CODES = [
 
 export type FeedFetchErrorCode = (typeof FEED_FETCH_ERROR_CODES)[number];
 
+/** The request never got as far as the relay, so it says nothing about the feed.
+ * `CLIENT_TIMEOUT` is one: the relay's own, shorter deadline answers first. */
+export const RELAY_NOT_REACHED_CODES: ReadonlySet<string | undefined> = new Set([
+  "NETWORK_ERROR",
+  "RELAY_UNAVAILABLE",
+  "CLIENT_TIMEOUT",
+] satisfies FeedFetchErrorCode[]);
+
 export interface FeedFetchValidators {
   readonly etag: string | null;
   readonly lastModified: string | null;

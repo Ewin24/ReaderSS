@@ -8,9 +8,10 @@
  * relay like any other, so the target guard applies to it in full.
  */
 
-/** Feed links live in `<head>`; nothing past this is worth reading. */
-export const MAX_HTML_PREFIX_BYTES = 512 * 1024;
+/** Nothing past this is worth reading. */
+const MAX_HTML_PREFIX_BYTES = 512 * 1024;
 const MAX_FEED_LINKS = 5;
+const HEAD_END = "</head";
 
 // `application/json` is left out: pages use it to advertise their APIs.
 const FEED_TYPES = new Set([
@@ -20,8 +21,8 @@ const FEED_TYPES = new Set([
 ]);
 
 // Bounded, and stopping at the next `<`, so a hostile page cannot make either
-// pattern backtrack over the whole document.
-const LINK_TAG = /<link\s([^<>]{1,2048})>/gi;
+// pattern backtrack over the whole document. A quoted value may hold a `>`.
+const LINK_TAG = /<link\s((?:[^<>"']|"[^<"]{0,2048}"|'[^<']{0,2048}'){1,2048})>/gi;
 const ATTRIBUTE = /([a-z-]{1,32})\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+))/gi;
 
 export function findFeedLinks(html: string, pageUrl: URL): string[] {
@@ -44,19 +45,43 @@ export function findFeedLinks(html: string, pageUrl: URL): string[] {
   return [...found];
 }
 
-/** The first `limitBytes` of a body as text; the rest is never downloaded. */
-export async function readBodyPrefix(response: Response, limitBytes: number): Promise<string> {
-  if (response.body === null) return "";
+/**
+ * Reads only as much of the page as it takes: up to the end of its `<head>` when
+ * the feeds are there, and never past `limitBytes`. A page that breaks off or
+ * stalls still gives the feeds read so far; with none, the failure is reported,
+ * because "has no feed" would be a guess.
+ */
+export async function readFeedLinks(
+  response: Response,
+  pageUrl: URL,
+  limitBytes = MAX_HTML_PREFIX_BYTES,
+): Promise<string[]> {
+  if (response.body === null) return [];
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let text = "";
   let remaining = limitBytes;
-  while (remaining > 0) {
-    const { done, value } = await reader.read();
-    if (done) return text;
-    text += decoder.decode(value.subarray(0, remaining), { stream: true });
-    remaining -= value.byteLength;
+  let headEnded = false;
+  try {
+    while (remaining > 0) {
+      const { done, value } = await reader.read();
+      if (done) return findFeedLinks(text, pageUrl);
+      // Only the new part is searched, plus what a tag cut in two needs.
+      const searchFrom = Math.max(0, text.length - HEAD_END.length);
+      text += decoder.decode(value.subarray(0, remaining), { stream: true });
+      remaining -= value.byteLength;
+      if (!headEnded && text.slice(searchFrom).toLowerCase().includes(HEAD_END)) {
+        headEnded = true;
+        // Some sites put them in the body, so an empty head is not the end.
+        if (findFeedLinks(text, pageUrl).length > 0) break;
+      }
+    }
+  } catch (error) {
+    const found = findFeedLinks(text, pageUrl);
+    if (found.length === 0) throw error;
+    return found;
   }
-  await reader.cancel();
-  return text;
+  // Not waited for: a stalled page could hold the answer back.
+  reader.cancel().catch(() => {});
+  return findFeedLinks(text, pageUrl);
 }

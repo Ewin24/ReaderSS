@@ -34,7 +34,11 @@ import {
   type RetentionPolicy,
 } from "../domain/retention/prunePolicy";
 import type { ClockPort } from "../ports/ClockPort";
-import type { FeedFetchErrorCode, FeedSourcePort } from "../ports/FeedSourcePort";
+import {
+  RELAY_NOT_REACHED_CODES,
+  type FeedFetchErrorCode,
+  type FeedSourcePort,
+} from "../ports/FeedSourcePort";
 import type { FeedParseErrorCode, FeedParserPort } from "../ports/FeedParserPort";
 import type { LocalStorePort } from "../ports/LocalStorePort";
 
@@ -53,6 +57,8 @@ export interface FeedRefreshOutcome {
   readonly entryCount?: number;
   readonly errorCode?: FeedFetchErrorCode | FeedParseErrorCode;
   readonly errorMessage?: string;
+  /** Failed without reaching the relay: a connection problem, not the feed's. */
+  readonly notReached?: boolean;
   /**
    * Number of retention-prune deletions that failed after an otherwise
    * successful refresh. A pruning failure is a distinct, non-fatal signal --
@@ -109,9 +115,10 @@ async function refreshOneFeed(deps: RefreshFeedsDeps, feed: Feed): Promise<FeedR
   if (fetchResult.status === "error") {
     // Honest failure: lastFetchedAt advances -- the attempt
     // is recorded -- but lastSuccessAt does NOT. The UI can never claim
-    // freshness it does not have.
+    // freshness it does not have. With no connection there was no attempt on
+    // the feed itself, so it stays due and is retried on the next visit.
     await deps.localStore.updateFeed(feed.id, {
-      lastFetchedAt: now,
+      ...(RELAY_NOT_REACHED_CODES.has(fetchResult.code) ? {} : { lastFetchedAt: now }),
       lastError: { code: fetchResult.code, at: now },
     });
     return {
@@ -119,6 +126,7 @@ async function refreshOneFeed(deps: RefreshFeedsDeps, feed: Feed): Promise<FeedR
       status: "failed",
       errorCode: fetchResult.code,
       errorMessage: fetchResult.message,
+      ...(RELAY_NOT_REACHED_CODES.has(fetchResult.code) ? { notReached: true } : {}),
     };
   }
 

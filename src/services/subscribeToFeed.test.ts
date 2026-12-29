@@ -139,6 +139,48 @@ describe("subscribeToFeed", () => {
     ]);
   });
 
+  describe("when the first feed a page advertises fails", () => {
+    const PAGE: FeedFetchResult = {
+      status: "error",
+      code: "UNSUPPORTED_CONTENT_TYPE",
+      message: "html",
+      feedUrls: ["https://example.com/dead.xml", "https://example.com/live.xml"],
+    };
+    const DOWN: FeedFetchResult = { status: "error", code: "UPSTREAM_ERROR", message: "gone" };
+    const LIVE: FeedFetchResult = {
+      status: "updated",
+      body: VALID_RSS_BODY,
+      contentType: "application/rss+xml",
+      etag: null,
+      lastModified: null,
+    };
+    function subscribe(answers: Record<string, FeedFetchResult>) {
+      const fetchFeed = async (url: string) => answers[url] ?? DOWN;
+      return subscribeToFeed(
+        {
+          feedSource: { fetchFeed },
+          feedParser,
+          localStore: makeLocalStore(),
+          clock: makeClock(),
+        },
+        { url: "example.com", discover: true },
+      );
+    }
+
+    it("subscribes to the next one", async () => {
+      expect(
+        await subscribe({ "https://example.com": PAGE, "https://example.com/live.xml": LIVE }),
+      ).toMatchObject({ status: "subscribed", feed: { id: "https://example.com/live.xml" } });
+    });
+
+    it("names the feed that failed when none works", async () => {
+      expect(await subscribe({ "https://example.com": PAGE })).toMatchObject({
+        status: "unreachable",
+        url: "https://example.com/dead.xml",
+      });
+    });
+  });
+
   it("does not follow a page that advertises another page", async () => {
     const feedSource = makeFeedSource({
       status: "error",
@@ -169,7 +211,11 @@ describe("subscribeToFeed", () => {
     const dead = await subscribeToFeed(deps, { url: "https://dead.example/feed.xml" });
     const bare = await subscribeToFeed(deps, { url: "example.com" });
 
-    expect(dead.status).toBe("not-a-feed");
+    // It says where the feed may have gone, and leaves the choice to the reader.
+    expect(dead).toMatchObject({
+      status: "not-a-feed",
+      message: expect.stringContaining("https://parked.example/rss"),
+    });
     expect(bare.status).toBe("invalid-url");
     expect(feedSource.fetchFeed).toHaveBeenCalledTimes(1);
     expect(localStore.addFeedWithEntries).not.toHaveBeenCalled();

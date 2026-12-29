@@ -24,7 +24,7 @@ server component at all, small as it is.
 
 Type a site's address (`example.com`) or a feed's own URL and submit. For a
 site, the relay looks for the feeds its page advertises and the app subscribes
-to the first one; the page itself is never sent to your browser. The app reports exactly what happened — see the table below for
+to the first one that works; the page itself is never sent to your browser. The app reports exactly what happened — see the table below for
 every possible outcome and what to do about it.
 
 ### What each action does
