@@ -31,6 +31,9 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],
       injectRegister: "script",
+      // Said here because the plugin only adds it for other `injectRegister`
+      // values; without it a new version waits until every tab is closed.
+      workbox: { skipWaiting: true },
       manifest: {
         name: "ReaderSS",
         short_name: "ReaderSS",
