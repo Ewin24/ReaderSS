@@ -28,10 +28,11 @@ settings brings you back to the first page.
 
 ### Adding your first feed
 
-Nothing in mind? **Explore** offers about 130 feeds by topic, in English and
-Spanish, and opens by itself while your library is empty. One click subscribes
-and puts the feed in a collection named after its topic. The list ships with the
-app, so browsing it contacts nobody.
+Nothing in mind? **Explore** offers more than 550 feeds by topic, in
+English and Spanish, with a search across all of them, and opens by itself while
+your library is empty. One click subscribes and puts the feed in a collection
+named after its topic. The list ships with the app, so browsing it contacts
+nobody.
 
 Type a site's address (`example.com`) or a feed's own URL and submit. For a
 site, the relay looks for the feeds its page advertises and the app subscribes

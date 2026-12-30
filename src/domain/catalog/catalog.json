@@ -12,10 +12,6 @@
         "url": "https://www.theverge.com/rss/index.xml"
       },
       {
-        "title": "Hacker News",
-        "url": "https://news.ycombinator.com/rss"
-      },
-      {
         "title": "TechCrunch",
         "url": "https://techcrunch.com/feed/"
       },
@@ -38,6 +34,104 @@
       {
         "title": "Stratechery",
         "url": "https://stratechery.com/feed/"
+      },
+      {
+        "title": "Hacker News",
+        "url": "https://hnrss.org/frontpage"
+      },
+      {
+        "title": "Techmeme",
+        "url": "https://www.techmeme.com/feed.xml"
+      },
+      {
+        "title": "MIT Technology Review",
+        "url": "https://www.technologyreview.com/feed/"
+      },
+      {
+        "title": "WIRED",
+        "url": "https://www.wired.com/feed/rss"
+      },
+      {
+        "title": "404 Media",
+        "url": "https://www.404media.co/rss/"
+      },
+      {
+        "title": "Rest of World",
+        "url": "https://restofworld.org/feed/latest/"
+      },
+      {
+        "title": "IEEE Spectrum",
+        "url": "https://spectrum.ieee.org/feeds/feed.rss"
+      },
+      {
+        "title": "The Register",
+        "url": "https://www.theregister.com/headlines.atom"
+      },
+      {
+        "title": "Daring Fireball",
+        "url": "https://daringfireball.net/feeds/main"
+      }
+    ]
+  },
+  {
+    "name": "AI",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "OpenAI News",
+        "url": "https://openai.com/news/rss.xml"
+      },
+      {
+        "title": "Google AI",
+        "url": "https://blog.google/technology/ai/rss/"
+      },
+      {
+        "title": "Google DeepMind",
+        "url": "https://deepmind.google/blog/rss.xml"
+      },
+      {
+        "title": "Hugging Face",
+        "url": "https://huggingface.co/blog/feed.xml"
+      },
+      {
+        "title": "Import AI",
+        "url": "https://importai.substack.com/feed"
+      },
+      {
+        "title": "Interconnects",
+        "url": "https://www.interconnects.ai/feed"
+      },
+      {
+        "title": "One Useful Thing",
+        "url": "https://www.oneusefulthing.org/feed"
+      },
+      {
+        "title": "Ahead of AI",
+        "url": "https://magazine.sebastianraschka.com/feed"
+      },
+      {
+        "title": "MIT News: AI",
+        "url": "https://news.mit.edu/rss/topic/artificial-intelligence2"
+      },
+      {
+        "title": "BAIR Blog",
+        "url": "https://bair.berkeley.edu/blog/feed.xml"
+      },
+      {
+        "title": "The Verge AI",
+        "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"
+      },
+      {
+        "title": "TechCrunch AI",
+        "url": "https://techcrunch.com/category/artificial-intelligence/feed/"
+      },
+      {
+        "title": "Ars Technica AI",
+        "url": "https://arstechnica.com/ai/feed/"
+      },
+      {
+        "title": "NVIDIA Blog",
+        "url": "https://blogs.nvidia.com/feed/"
       }
     ]
   },
@@ -76,6 +170,238 @@
       {
         "title": "Simon Willison",
         "url": "https://simonwillison.net/atom/everything/"
+      },
+      {
+        "title": "Lobsters",
+        "url": "https://lobste.rs/rss"
+      },
+      {
+        "title": "Stack Overflow Blog",
+        "url": "https://stackoverflow.blog/feed/"
+      },
+      {
+        "title": "The Pragmatic Engineer",
+        "url": "https://newsletter.pragmaticengineer.com/feed"
+      },
+      {
+        "title": "Cloudflare Blog",
+        "url": "https://blog.cloudflare.com/rss/"
+      },
+      {
+        "title": "Netflix TechBlog",
+        "url": "https://netflixtechblog.com/feed"
+      },
+      {
+        "title": "Rust Blog",
+        "url": "https://blog.rust-lang.org/feed.xml"
+      },
+      {
+        "title": "Go Blog",
+        "url": "https://go.dev/blog/feed.atom"
+      },
+      {
+        "title": "Real Python",
+        "url": "https://realpython.com/atom.xml"
+      },
+      {
+        "title": "Changelog",
+        "url": "https://changelog.com/feed"
+      },
+      {
+        "title": "DEV Community",
+        "url": "https://dev.to/feed"
+      }
+    ]
+  },
+  {
+    "name": "Web development",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "web.dev",
+        "url": "https://web.dev/static/blog/feed.xml"
+      },
+      {
+        "title": "Chrome for Developers",
+        "url": "https://developer.chrome.com/static/blog/feed.xml"
+      },
+      {
+        "title": "WebKit",
+        "url": "https://webkit.org/feed/"
+      },
+      {
+        "title": "Josh W. Comeau",
+        "url": "https://www.joshwcomeau.com/rss.xml"
+      },
+      {
+        "title": "Master.dev",
+        "url": "https://frontendmasters.com/blog/feed/"
+      },
+      {
+        "title": "Adrian Roselli",
+        "url": "https://adrianroselli.com/feed"
+      },
+      {
+        "title": "Node.js Blog",
+        "url": "https://nodejs.org/en/feed/blog.xml"
+      },
+      {
+        "title": "JavaScript Weekly",
+        "url": "https://javascriptweekly.com/rss/"
+      },
+      {
+        "title": "Frontend Focus",
+        "url": "https://frontendfoc.us/rss/"
+      },
+      {
+        "title": "Ahmad Shadeed",
+        "url": "https://ishadeed.com/feed.xml"
+      },
+      {
+        "title": "Piccalilli",
+        "url": "https://piccalil.li/feed.xml"
+      }
+    ]
+  },
+  {
+    "name": "Linux & open source",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "LWN.net",
+        "url": "https://lwn.net/headlines/rss"
+      },
+      {
+        "title": "Phoronix",
+        "url": "https://www.phoronix.com/rss.php"
+      },
+      {
+        "title": "OMG! Ubuntu",
+        "url": "https://www.omgubuntu.co.uk/feed"
+      },
+      {
+        "title": "GamingOnLinux",
+        "url": "https://www.gamingonlinux.com/article_rss.php"
+      },
+      {
+        "title": "Fedora Magazine",
+        "url": "https://fedoramagazine.org/feed/"
+      },
+      {
+        "title": "Planet GNOME",
+        "url": "https://planet.gnome.org/rss20.xml"
+      },
+      {
+        "title": "KDE Blogs",
+        "url": "https://blogs.kde.org/index.xml"
+      },
+      {
+        "title": "Linuxiac",
+        "url": "https://linuxiac.com/feed/"
+      },
+      {
+        "title": "Raspberry Pi",
+        "url": "https://www.raspberrypi.com/news/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Apple & Android",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "MacRumors",
+        "url": "https://feeds.macrumors.com/MacRumors-All"
+      },
+      {
+        "title": "9to5Mac",
+        "url": "https://9to5mac.com/feed/"
+      },
+      {
+        "title": "MacStories",
+        "url": "https://www.macstories.net/feed/"
+      },
+      {
+        "title": "AppleInsider",
+        "url": "https://appleinsider.com/rss/news/"
+      },
+      {
+        "title": "Six Colors",
+        "url": "https://sixcolors.com/feed/"
+      },
+      {
+        "title": "Android Authority",
+        "url": "https://www.androidauthority.com/feed/"
+      },
+      {
+        "title": "Android Police",
+        "url": "https://www.androidpolice.com/feed/"
+      },
+      {
+        "title": "9to5Google",
+        "url": "https://9to5google.com/feed/"
+      },
+      {
+        "title": "Android Developers",
+        "url": "https://android-developers.googleblog.com/feeds/posts/default"
+      }
+    ]
+  },
+  {
+    "name": "Security",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Schneier on Security",
+        "url": "https://www.schneier.com/feed/atom/"
+      },
+      {
+        "title": "The Hacker News",
+        "url": "https://feeds.feedburner.com/TheHackersNews"
+      },
+      {
+        "title": "Security Affairs",
+        "url": "https://securityaffairs.com/feed"
+      },
+      {
+        "title": "TechCrunch Cybersecurity",
+        "url": "https://techcrunch.com/tag/cybersecurity/feed/"
+      },
+      {
+        "title": "Krebs on Security",
+        "url": "https://krebsonsecurity.com/feed/"
+      },
+      {
+        "title": "Dark Reading",
+        "url": "https://www.darkreading.com/rss.xml"
+      },
+      {
+        "title": "Troy Hunt",
+        "url": "https://www.troyhunt.com/rss/"
+      },
+      {
+        "title": "Google Project Zero",
+        "url": "https://googleprojectzero.blogspot.com/feeds/posts/default"
+      },
+      {
+        "title": "The Record",
+        "url": "https://therecord.media/feed/"
+      },
+      {
+        "title": "SecurityWeek",
+        "url": "https://www.securityweek.com/feed/"
+      },
+      {
+        "title": "SANS Internet Storm Center",
+        "url": "https://isc.sans.edu/rssfeed.xml"
+      },
+      {
+        "title": "EFF Deeplinks",
+        "url": "https://www.eff.org/rss/updates.xml"
+      },
+      {
+        "title": "Graham Cluley",
+        "url": "https://grahamcluley.com/feed/"
       }
     ]
   },
@@ -114,32 +440,34 @@
       {
         "title": "Designboom",
         "url": "https://www.designboom.com/architecture/feed/"
-      }
-    ]
-  },
-  {
-    "name": "Security",
-    "lang": "en",
-    "feeds": [
-      {
-        "title": "Schneier on Security",
-        "url": "https://www.schneier.com/feed/atom/"
       },
       {
-        "title": "The Hacker News",
-        "url": "https://feeds.feedburner.com/TheHackersNews"
+        "title": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles.rss"
       },
       {
-        "title": "Security Affairs",
-        "url": "https://securityaffairs.com/feed"
+        "title": "Creative Bloq",
+        "url": "https://www.creativebloq.com/feeds/all"
       },
       {
-        "title": "BleepingComputer",
-        "url": "https://www.bleepingcomputer.com/feed/"
+        "title": "Swissmiss",
+        "url": "https://www.swiss-miss.com/feed"
       },
       {
-        "title": "TechCrunch Cybersecurity",
-        "url": "https://techcrunch.com/tag/cybersecurity/feed/"
+        "title": "Codrops",
+        "url": "https://tympanus.net/codrops/feed/"
+      },
+      {
+        "title": "Colossal",
+        "url": "https://www.thisiscolossal.com/feed/"
+      },
+      {
+        "title": "Yanko Design",
+        "url": "https://www.yankodesign.com/feed/"
+      },
+      {
+        "title": "Sidebar",
+        "url": "https://sidebar.io/feed.xml"
       }
     ]
   },
@@ -178,6 +506,42 @@
       {
         "title": "NYT Science",
         "url": "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml"
+      },
+      {
+        "title": "Science News",
+        "url": "https://www.sciencenews.org/feed"
+      },
+      {
+        "title": "Live Science",
+        "url": "https://www.livescience.com/feeds/all"
+      },
+      {
+        "title": "Nautilus",
+        "url": "https://nautil.us/feed/"
+      },
+      {
+        "title": "Smithsonian Science",
+        "url": "https://www.smithsonianmag.com/rss/science-nature/"
+      },
+      {
+        "title": "Scientific American",
+        "url": "https://www.scientificamerican.com/platform/syndication/rss/"
+      },
+      {
+        "title": "Ars Technica Science",
+        "url": "https://arstechnica.com/science/feed/"
+      },
+      {
+        "title": "Knowable Magazine",
+        "url": "https://knowablemagazine.org/rss"
+      },
+      {
+        "title": "MIT News",
+        "url": "https://news.mit.edu/rss/feed"
+      },
+      {
+        "title": "Undark",
+        "url": "https://undark.org/feed/"
       }
     ]
   },
@@ -204,6 +568,60 @@
       {
         "title": "Universe Today",
         "url": "https://www.universetoday.com/feed/"
+      },
+      {
+        "title": "SpaceNews",
+        "url": "https://spacenews.com/feed/"
+      },
+      {
+        "title": "Spaceflight Now",
+        "url": "https://spaceflightnow.com/feed/"
+      },
+      {
+        "title": "NASASpaceflight",
+        "url": "https://www.nasaspaceflight.com/feed/"
+      },
+      {
+        "title": "The Planetary Society",
+        "url": "https://www.planetary.org/rss/articles"
+      },
+      {
+        "title": "Astronomy Magazine",
+        "url": "https://www.astronomy.com/feed/"
+      },
+      {
+        "title": "EarthSky",
+        "url": "https://earthsky.org/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Mathematics",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Terence Tao",
+        "url": "https://terrytao.wordpress.com/feed/"
+      },
+      {
+        "title": "Quanta Magazine: Mathematics",
+        "url": "https://www.quantamagazine.org/mathematics/feed/"
+      },
+      {
+        "title": "John D. Cook",
+        "url": "https://www.johndcook.com/blog/feed/"
+      },
+      {
+        "title": "The Aperiodical",
+        "url": "https://aperiodical.com/feed/"
+      },
+      {
+        "title": "Statistical Modeling",
+        "url": "https://statmodeling.stat.columbia.edu/feed/"
+      },
+      {
+        "title": "Shtetl-Optimized",
+        "url": "https://scottaaronson.blog/?feed=rss2"
       }
     ]
   },
@@ -238,6 +656,50 @@
       {
         "title": "NPR News",
         "url": "https://feeds.npr.org/1001/rss.xml"
+      },
+      {
+        "title": "UN News",
+        "url": "https://news.un.org/feed/subscribe/en/news/all/rss.xml"
+      },
+      {
+        "title": "ABC News Australia",
+        "url": "https://www.abc.net.au/news/feed/51120/rss.xml"
+      },
+      {
+        "title": "CBC World",
+        "url": "https://www.cbc.ca/webfeed/rss/rss-world"
+      },
+      {
+        "title": "Foreign Policy",
+        "url": "https://foreignpolicy.com/feed/"
+      },
+      {
+        "title": "Global Voices",
+        "url": "https://globalvoices.org/feed/"
+      },
+      {
+        "title": "The Diplomat",
+        "url": "https://thediplomat.com/feed/"
+      },
+      {
+        "title": "Euronews",
+        "url": "https://www.euronews.com/rss"
+      },
+      {
+        "title": "The Hindu",
+        "url": "https://www.thehindu.com/news/international/feeder/default.rss"
+      },
+      {
+        "title": "Bellingcat",
+        "url": "https://www.bellingcat.com/feed/"
+      },
+      {
+        "title": "ProPublica",
+        "url": "https://www.propublica.org/feeds/propublica/main"
+      },
+      {
+        "title": "The Conversation",
+        "url": "https://theconversation.com/global/articles.atom"
       }
     ]
   },
@@ -272,6 +734,80 @@
       {
         "title": "Tim Ferriss",
         "url": "https://tim.blog/feed/"
+      },
+      {
+        "title": "BBC Business",
+        "url": "https://feeds.bbci.co.uk/news/business/rss.xml"
+      },
+      {
+        "title": "The Guardian Business",
+        "url": "https://www.theguardian.com/uk/business/rss"
+      },
+      {
+        "title": "Seth Godin",
+        "url": "https://seths.blog/feed/"
+      },
+      {
+        "title": "A Smart Bear",
+        "url": "https://longform.asmartbear.com/index.xml"
+      },
+      {
+        "title": "Lenny's Newsletter",
+        "url": "https://www.lennysnewsletter.com/feed"
+      },
+      {
+        "title": "Y Combinator",
+        "url": "https://www.ycombinator.com/blog/rss/"
+      },
+      {
+        "title": "Entrepreneur",
+        "url": "https://www.entrepreneur.com/latest.rss"
+      },
+      {
+        "title": "Crunchbase News",
+        "url": "https://news.crunchbase.com/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Economics & money",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Marginal Revolution",
+        "url": "https://marginalrevolution.com/feed"
+      },
+      {
+        "title": "Planet Money",
+        "url": "https://feeds.npr.org/93559255/rss.xml"
+      },
+      {
+        "title": "Noahpinion",
+        "url": "https://www.noahpinion.blog/feed"
+      },
+      {
+        "title": "VoxEU",
+        "url": "https://cepr.org/rss/vox-content"
+      },
+      {
+        "title": "Mr. Money Mustache",
+        "url": "https://www.mrmoneymustache.com/feed/"
+      },
+      {
+        "title": "A Wealth of Common Sense",
+        "url": "https://awealthofcommonsense.com/feed/"
+      },
+      {
+        "title": "Of Dollars and Data",
+        "url": "https://ofdollarsanddata.com/feed/"
+      },
+      {
+        "title": "Naked Capitalism",
+        "url": "https://www.nakedcapitalism.com/feed"
+      },
+      {
+        "title": "The Economist Finance",
+        "url": "https://www.economist.com/finance-and-economics/rss.xml"
       }
     ]
   },
@@ -298,6 +834,248 @@
       {
         "title": "Good Good Good",
         "url": "https://www.goodgoodgood.co/articles/rss.xml"
+      },
+      {
+        "title": "Grist",
+        "url": "https://grist.org/feed/"
+      },
+      {
+        "title": "Carbon Brief",
+        "url": "https://www.carbonbrief.org/feed/"
+      },
+      {
+        "title": "Inside Climate News",
+        "url": "https://insideclimatenews.org/feed/"
+      },
+      {
+        "title": "Yale Environment 360",
+        "url": "https://e360.yale.edu/feed.xml"
+      },
+      {
+        "title": "CleanTechnica",
+        "url": "https://cleantechnica.com/feed/"
+      },
+      {
+        "title": "Electrek",
+        "url": "https://electrek.co/feed/"
+      },
+      {
+        "title": "Canary Media",
+        "url": "https://www.canarymedia.com/rss.rss"
+      },
+      {
+        "title": "NASA Science",
+        "url": "https://earthobservatory.nasa.gov/feeds/earth-observatory.rss"
+      }
+    ]
+  },
+  {
+    "name": "Birds & nature",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Audubon",
+        "url": "https://www.audubon.org/rss.xml"
+      },
+      {
+        "title": "The Guardian Wildlife",
+        "url": "https://www.theguardian.com/environment/wildlife/rss"
+      },
+      {
+        "title": "10,000 Birds",
+        "url": "https://www.10000birds.com/feed"
+      },
+      {
+        "title": "Nature Conservancy Cool Green Science",
+        "url": "https://blog.nature.org/feed/"
+      },
+      {
+        "title": "Tetrapod Zoology",
+        "url": "https://tetzoo.com/blog?format=rss"
+      },
+      {
+        "title": "Bug of the Week",
+        "url": "https://bugoftheweek.com/blog?format=rss"
+      },
+      {
+        "title": "American Birding Association",
+        "url": "https://www.aba.org/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Health & fitness",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "BBC Health",
+        "url": "https://feeds.bbci.co.uk/news/health/rss.xml"
+      },
+      {
+        "title": "NYT Well",
+        "url": "https://rss.nytimes.com/services/xml/rss/nyt/Well.xml"
+      },
+      {
+        "title": "NPR Health",
+        "url": "https://feeds.npr.org/1128/rss.xml"
+      },
+      {
+        "title": "STAT",
+        "url": "https://www.statnews.com/feed/"
+      },
+      {
+        "title": "KFF Health News",
+        "url": "https://kffhealthnews.org/feed/"
+      },
+      {
+        "title": "The Guardian Health & Fitness",
+        "url": "https://www.theguardian.com/lifeandstyle/health-and-wellbeing/rss"
+      },
+      {
+        "title": "Nerd Fitness",
+        "url": "https://www.nerdfitness.com/blog/feed/"
+      },
+      {
+        "title": "iRunFar",
+        "url": "https://www.irunfar.com/feed"
+      },
+      {
+        "title": "The Ready State",
+        "url": "https://thereadystate.com/feed/"
+      },
+      {
+        "title": "Science-Based Medicine",
+        "url": "https://sciencebasedmedicine.org/feed/"
+      },
+      {
+        "title": "World Health Organization",
+        "url": "https://www.who.int/rss-feeds/news-english.xml"
+      },
+      {
+        "title": "Runner's World",
+        "url": "https://www.runnersworld.com/rss/all.xml/"
+      }
+    ]
+  },
+  {
+    "name": "Psychology & ideas",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Aeon",
+        "url": "https://aeon.co/feed.rss"
+      },
+      {
+        "title": "Psyche",
+        "url": "https://psyche.co/feed"
+      },
+      {
+        "title": "PsyPost",
+        "url": "https://www.psypost.org/feed/"
+      },
+      {
+        "title": "Farnam Street",
+        "url": "https://fs.blog/feed/"
+      },
+      {
+        "title": "Big Think",
+        "url": "https://bigthink.com/feed/"
+      },
+      {
+        "title": "Daily Nous",
+        "url": "https://dailynous.com/feed/"
+      },
+      {
+        "title": "Philosophy Now",
+        "url": "https://philosophynow.org/rss"
+      },
+      {
+        "title": "Behavioral Scientist",
+        "url": "https://behavioralscientist.org/feed/"
+      },
+      {
+        "title": "Cal Newport",
+        "url": "https://calnewport.com/feed/"
+      },
+      {
+        "title": "Kottke",
+        "url": "https://feeds.kottke.org/main"
+      },
+      {
+        "title": "Open Culture",
+        "url": "https://www.openculture.com/feed"
+      }
+    ]
+  },
+  {
+    "name": "History",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Smithsonian History",
+        "url": "https://www.smithsonianmag.com/rss/history/"
+      },
+      {
+        "title": "JSTOR Daily",
+        "url": "https://daily.jstor.org/feed/"
+      },
+      {
+        "title": "Atlas Obscura",
+        "url": "https://www.atlasobscura.com/feeds/latest"
+      },
+      {
+        "title": "Public Domain Review",
+        "url": "https://publicdomainreview.org/rss.xml"
+      },
+      {
+        "title": "Medievalists.net",
+        "url": "https://www.medievalists.net/feed/"
+      },
+      {
+        "title": "Archaeology Magazine",
+        "url": "https://archaeology.org/feed/"
+      },
+      {
+        "title": "The History Blog",
+        "url": "https://www.thehistoryblog.com/feed"
+      },
+      {
+        "title": "A Collection of Unmitigated Pedantry",
+        "url": "https://acoup.blog/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Languages & words",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Language Log",
+        "url": "https://languagelog.ldc.upenn.edu/nll/?feed=rss2"
+      },
+      {
+        "title": "Strong Language",
+        "url": "https://stronglang.wordpress.com/feed/"
+      },
+      {
+        "title": "Merriam-Webster Word of the Day",
+        "url": "https://www.merriam-webster.com/wotd/feed/rss2"
+      },
+      {
+        "title": "Wordsmith A.Word.A.Day",
+        "url": "https://wordsmith.org/awad/rss1.xml"
+      },
+      {
+        "title": "Arrant Pedantry",
+        "url": "https://www.arrantpedantry.com/feed/"
+      },
+      {
+        "title": "Languagehat",
+        "url": "https://languagehat.com/feed/"
+      },
+      {
+        "title": "Sentence first",
+        "url": "https://stancarey.wordpress.com/feed/"
       }
     ]
   },
@@ -332,6 +1110,76 @@
       {
         "title": "Indie Games Plus",
         "url": "https://indiegamesplus.com/feed"
+      },
+      {
+        "title": "Game Developer",
+        "url": "https://www.gamedeveloper.com/rss.xml"
+      },
+      {
+        "title": "Xbox Wire",
+        "url": "https://news.xbox.com/en-us/feed/"
+      },
+      {
+        "title": "Destructoid",
+        "url": "https://www.destructoid.com/feed/"
+      },
+      {
+        "title": "GamesRadar+",
+        "url": "https://www.gamesradar.com/rss/"
+      },
+      {
+        "title": "GamesIndustry.biz",
+        "url": "https://www.gamesindustry.biz/feed"
+      },
+      {
+        "title": "Aftermath",
+        "url": "https://aftermath.site/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Board games & tabletop",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Meeple Mountain",
+        "url": "https://www.meeplemountain.com/feed/"
+      },
+      {
+        "title": "Tabletop Gaming News",
+        "url": "https://www.tabletopgamingnews.com/feed/"
+      },
+      {
+        "title": "Shut Up & Sit Down",
+        "url": "https://www.shutupandsitdown.com/feed/"
+      },
+      {
+        "title": "Gnome Stew",
+        "url": "https://gnomestew.com/feed/"
+      },
+      {
+        "title": "Board Game Quest",
+        "url": "https://www.boardgamequest.com/feed/"
+      },
+      {
+        "title": "The Alexandrian",
+        "url": "https://thealexandrian.net/feed"
+      },
+      {
+        "title": "EN World",
+        "url": "https://www.enworld.org/ewr-porta/index.rss"
+      },
+      {
+        "title": "Chess.com News",
+        "url": "https://www.chess.com/rss/news"
+      },
+      {
+        "title": "Lichess Blog",
+        "url": "https://lichess.org/@/Lichess/blog.atom"
+      },
+      {
+        "title": "ChessBase",
+        "url": "https://en.chessbase.com/feed"
       }
     ]
   },
@@ -358,6 +1206,100 @@
       {
         "title": "FirstShowing",
         "url": "https://www.firstshowing.net/feed/"
+      },
+      {
+        "title": "The Hollywood Reporter",
+        "url": "https://www.hollywoodreporter.com/feed/"
+      },
+      {
+        "title": "RogerEbert.com",
+        "url": "https://www.rogerebert.com/feed"
+      },
+      {
+        "title": "Collider",
+        "url": "https://collider.com/feed/"
+      },
+      {
+        "title": "Screen Rant",
+        "url": "https://screenrant.com/feed/"
+      },
+      {
+        "title": "Den of Geek",
+        "url": "https://www.denofgeek.com/feed/"
+      },
+      {
+        "title": "The Guardian Film",
+        "url": "https://www.theguardian.com/film/rss"
+      },
+      {
+        "title": "TVLine",
+        "url": "https://tvline.com/feed/"
+      },
+      {
+        "title": "Cartoon Brew",
+        "url": "https://www.cartoonbrew.com/feed"
+      },
+      {
+        "title": "No Film School",
+        "url": "https://nofilmschool.com/rss.xml"
+      }
+    ]
+  },
+  {
+    "name": "Comics & sci-fi",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "xkcd",
+        "url": "https://xkcd.com/atom.xml"
+      },
+      {
+        "title": "Saturday Morning Breakfast Cereal",
+        "url": "https://www.smbc-comics.com/comic/rss"
+      },
+      {
+        "title": "Questionable Content",
+        "url": "https://www.questionablecontent.net/QCRSS.xml"
+      },
+      {
+        "title": "Dinosaur Comics",
+        "url": "https://www.qwantz.com/rssfeed.php"
+      },
+      {
+        "title": "Poorly Drawn Lines",
+        "url": "https://poorlydrawnlines.com/feed/"
+      },
+      {
+        "title": "Penny Arcade",
+        "url": "https://www.penny-arcade.com/feed"
+      },
+      {
+        "title": "The Beat",
+        "url": "https://www.comicsbeat.com/feed/"
+      },
+      {
+        "title": "Reactor",
+        "url": "https://reactormag.com/feed/"
+      },
+      {
+        "title": "File 770",
+        "url": "https://file770.com/feed/"
+      },
+      {
+        "title": "War and Peas",
+        "url": "https://warandpeas.com/feed/"
+      },
+      {
+        "title": "Clarkesworld",
+        "url": "https://clarkesworldmagazine.com/feed/"
+      },
+      {
+        "title": "Bleeding Cool",
+        "url": "https://bleedingcool.com/feed/"
+      },
+      {
+        "title": "Anime News Network",
+        "url": "https://www.animenewsnetwork.com/all/rss.xml"
       }
     ]
   },
@@ -392,6 +1334,50 @@
       {
         "title": "The Marginalian",
         "url": "https://www.themarginalian.org/feed/"
+      },
+      {
+        "title": "Stereogum",
+        "url": "https://www.stereogum.com/feed/"
+      },
+      {
+        "title": "NPR Music",
+        "url": "https://feeds.npr.org/1039/rss.xml"
+      },
+      {
+        "title": "The Quietus",
+        "url": "https://thequietus.com/feed/"
+      },
+      {
+        "title": "Rolling Stone Music",
+        "url": "https://www.rollingstone.com/music/feed/"
+      },
+      {
+        "title": "The Guardian Music",
+        "url": "https://www.theguardian.com/music/rss"
+      },
+      {
+        "title": "The Guardian Books",
+        "url": "https://www.theguardian.com/books/rss"
+      },
+      {
+        "title": "The Paris Review",
+        "url": "https://www.theparisreview.org/blog/feed/"
+      },
+      {
+        "title": "Electric Literature",
+        "url": "https://electricliterature.com/feed/"
+      },
+      {
+        "title": "NYT Books",
+        "url": "https://rss.nytimes.com/services/xml/rss/nyt/Books.xml"
+      },
+      {
+        "title": "MusicRadar",
+        "url": "https://www.musicradar.com/rss"
+      },
+      {
+        "title": "Longreads",
+        "url": "https://longreads.com/feed/"
       }
     ]
   },
@@ -414,6 +1400,42 @@
       {
         "title": "500px ISO",
         "url": "https://iso.500px.com/feed/"
+      },
+      {
+        "title": "Fstoppers",
+        "url": "https://fstoppers.com/feed"
+      },
+      {
+        "title": "Digital Photography Review",
+        "url": "https://www.dpreview.com/feeds/news.xml"
+      },
+      {
+        "title": "The Phoblographer",
+        "url": "https://www.thephoblographer.com/feed/"
+      },
+      {
+        "title": "Feature Shoot",
+        "url": "https://www.featureshoot.com/feed/"
+      },
+      {
+        "title": "Photography Life",
+        "url": "https://photographylife.com/feed"
+      },
+      {
+        "title": "35mmc",
+        "url": "https://www.35mmc.com/feed/"
+      },
+      {
+        "title": "Kosmo Foto",
+        "url": "https://kosmofoto.com/feed/"
+      },
+      {
+        "title": "My Modern Met",
+        "url": "https://mymodernmet.com/feed/"
+      },
+      {
+        "title": "Street Photography Magazine",
+        "url": "https://streetphotographymagazine.com/feed/"
       }
     ]
   },
@@ -444,6 +1466,50 @@
       {
         "title": "Love and Olive Oil",
         "url": "https://www.loveandoliveoil.com/feed"
+      },
+      {
+        "title": "Budget Bytes",
+        "url": "https://www.budgetbytes.com/feed/"
+      },
+      {
+        "title": "Minimalist Baker",
+        "url": "https://minimalistbaker.com/feed/"
+      },
+      {
+        "title": "Cookie and Kate",
+        "url": "https://cookieandkate.com/feed/"
+      },
+      {
+        "title": "101 Cookbooks",
+        "url": "https://www.101cookbooks.com/feed"
+      },
+      {
+        "title": "Eater",
+        "url": "https://www.eater.com/rss/index.xml"
+      },
+      {
+        "title": "RecipeTin Eats",
+        "url": "https://www.recipetineats.com/feed/"
+      },
+      {
+        "title": "Pinch of Yum",
+        "url": "https://pinchofyum.com/feed"
+      },
+      {
+        "title": "The Perfect Loaf",
+        "url": "https://www.theperfectloaf.com/feed/"
+      },
+      {
+        "title": "Just One Cookbook",
+        "url": "https://www.justonecookbook.com/feed/"
+      },
+      {
+        "title": "King Arthur Baking",
+        "url": "https://www.kingarthurbaking.com/blog/feed"
+      },
+      {
+        "title": "Sprudge",
+        "url": "https://sprudge.com/feed"
       }
     ]
   },
@@ -466,6 +1532,68 @@
       {
         "title": "Adventure.com",
         "url": "https://adventure.com/feed/"
+      },
+      {
+        "title": "The Points Guy",
+        "url": "https://thepointsguy.com/feed/"
+      },
+      {
+        "title": "Everything Everywhere",
+        "url": "https://everything-everywhere.com/feed/"
+      },
+      {
+        "title": "BBC Travel",
+        "url": "https://www.bbc.com/travel/feed.rss"
+      },
+      {
+        "title": "Wild Junket",
+        "url": "https://www.wildjunket.com/feed/"
+      },
+      {
+        "title": "Adventurous Kate",
+        "url": "https://www.adventurouskate.com/feed/"
+      },
+      {
+        "title": "Condé Nast Traveler",
+        "url": "https://www.cntraveler.com/feed/rss"
+      },
+      {
+        "title": "Skift",
+        "url": "https://skift.com/feed/"
+      },
+      {
+        "title": "Matador Network",
+        "url": "https://matadornetwork.com/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Home & garden",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Apartment Therapy",
+        "url": "https://www.apartmenttherapy.com/main.rss"
+      },
+      {
+        "title": "Garden Rant",
+        "url": "https://gardenrant.com/feed"
+      },
+      {
+        "title": "Young House Love",
+        "url": "https://www.younghouselove.com/feed/"
+      },
+      {
+        "title": "A Way to Garden",
+        "url": "https://awaytogarden.com/feed/"
+      },
+      {
+        "title": "Savvy Gardening",
+        "url": "https://savvygardening.com/feed/"
+      },
+      {
+        "title": "The Guardian Gardens",
+        "url": "https://www.theguardian.com/lifeandstyle/gardens/rss"
       }
     ]
   },
@@ -492,6 +1620,202 @@
       {
         "title": "Make:",
         "url": "https://makezine.com/feed/"
+      },
+      {
+        "title": "Adafruit",
+        "url": "https://blog.adafruit.com/feed/"
+      },
+      {
+        "title": "Arduino Blog",
+        "url": "https://blog.arduino.cc/feed/"
+      },
+      {
+        "title": "Prusa Blog",
+        "url": "https://blog.prusa3d.com/feed/"
+      },
+      {
+        "title": "iFixit News",
+        "url": "https://www.ifixit.com/News/rss"
+      }
+    ]
+  },
+  {
+    "name": "Sports",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "BBC Sport",
+        "url": "https://feeds.bbci.co.uk/sport/rss.xml"
+      },
+      {
+        "title": "ESPN",
+        "url": "https://www.espn.com/espn/rss/news"
+      },
+      {
+        "title": "The Guardian Sport",
+        "url": "https://www.theguardian.com/uk/sport/rss"
+      },
+      {
+        "title": "Sky Sports",
+        "url": "https://www.skysports.com/rss/12040"
+      },
+      {
+        "title": "CBS Sports",
+        "url": "https://www.cbssports.com/rss/headlines/"
+      },
+      {
+        "title": "Defector",
+        "url": "https://defector.com/feed"
+      },
+      {
+        "title": "FanGraphs",
+        "url": "https://blogs.fangraphs.com/feed/"
+      },
+      {
+        "title": "Cyclingnews",
+        "url": "https://www.cyclingnews.com/feeds.xml"
+      },
+      {
+        "title": "VeloNews",
+        "url": "https://velo.outsideonline.com/feed/"
+      },
+      {
+        "title": "Climbing",
+        "url": "https://www.climbing.com/feed/"
+      },
+      {
+        "title": "LetsRun",
+        "url": "https://www.letsrun.com/feed/"
+      },
+      {
+        "title": "SwimSwam",
+        "url": "https://swimswam.com/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Football",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "BBC Football",
+        "url": "https://feeds.bbci.co.uk/sport/football/rss.xml"
+      },
+      {
+        "title": "The Guardian Football",
+        "url": "https://www.theguardian.com/football/rss"
+      },
+      {
+        "title": "ESPN FC",
+        "url": "https://www.espn.com/espn/rss/soccer/news"
+      },
+      {
+        "title": "FourFourTwo",
+        "url": "https://www.fourfourtwo.com/feeds/all"
+      },
+      {
+        "title": "Football Italia",
+        "url": "https://football-italia.net/feed/"
+      },
+      {
+        "title": "World Soccer Talk",
+        "url": "https://worldsoccertalk.com/feed/"
+      },
+      {
+        "title": "Get French Football News",
+        "url": "https://www.getfootballnewsfrance.com/feed/"
+      },
+      {
+        "title": "Sky Sports Football",
+        "url": "https://www.skysports.com/rss/11095"
+      }
+    ]
+  },
+  {
+    "name": "Cars & motorsport",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Autosport F1",
+        "url": "https://www.autosport.com/rss/f1/news/"
+      },
+      {
+        "title": "Motorsport.com",
+        "url": "https://www.motorsport.com/rss/all/news/"
+      },
+      {
+        "title": "The Race",
+        "url": "https://www.the-race.com/rss/"
+      },
+      {
+        "title": "RaceFans",
+        "url": "https://www.racefans.net/feed/"
+      },
+      {
+        "title": "Jalopnik",
+        "url": "https://www.jalopnik.com/feed/"
+      },
+      {
+        "title": "Car and Driver",
+        "url": "https://www.caranddriver.com/rss/all.xml/"
+      },
+      {
+        "title": "The Drive",
+        "url": "https://www.thedrive.com/feed"
+      },
+      {
+        "title": "BBC Formula 1",
+        "url": "https://feeds.bbci.co.uk/sport/formula1/rss.xml"
+      },
+      {
+        "title": "Hagerty",
+        "url": "https://www.hagerty.com/media/feed/"
+      },
+      {
+        "title": "Carscoops",
+        "url": "https://www.carscoops.com/feed/"
+      },
+      {
+        "title": "InsideEVs",
+        "url": "https://insideevs.com/rss/articles/all/"
+      },
+      {
+        "title": "Motor1",
+        "url": "https://www.motor1.com/rss/news/all/"
+      }
+    ]
+  },
+  {
+    "name": "Aviation & trains",
+    "lang": "en",
+    "feeds": [
+      {
+        "title": "Simple Flying",
+        "url": "https://simpleflying.com/feed/"
+      },
+      {
+        "title": "The Aviationist",
+        "url": "https://theaviationist.com/feed/"
+      },
+      {
+        "title": "One Mile at a Time",
+        "url": "https://onemileatatime.com/feed/"
+      },
+      {
+        "title": "AVweb",
+        "url": "https://avweb.com/feed/"
+      },
+      {
+        "title": "View from the Wing",
+        "url": "https://viewfromthewing.com/feed/"
+      },
+      {
+        "title": "Cranky Flier",
+        "url": "https://crankyflier.com/feed/"
+      },
+      {
+        "title": "Flightradar24 Blog",
+        "url": "https://www.flightradar24.com/blog/feed/"
       }
     ]
   },
@@ -520,10 +1844,6 @@
         "url": "https://www.eldiario.es/rss/"
       },
       {
-        "title": "Infobae",
-        "url": "https://www.infobae.com/arc/outboundfeeds/rss/"
-      },
-      {
         "title": "El Tiempo Colombia",
         "url": "https://www.eltiempo.com/rss/colombia.xml"
       },
@@ -538,6 +1858,174 @@
       {
         "title": "Cerosetenta",
         "url": "https://cerosetenta.uniandes.edu.co/feed/"
+      },
+      {
+        "title": "El País",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada"
+      },
+      {
+        "title": "El País América",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/america/portada"
+      },
+      {
+        "title": "20minutos",
+        "url": "https://www.20minutos.es/rss/"
+      },
+      {
+        "title": "Euronews Español",
+        "url": "https://es.euronews.com/rss"
+      },
+      {
+        "title": "El Mundo",
+        "url": "https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml"
+      },
+      {
+        "title": "La Vanguardia",
+        "url": "https://www.lavanguardia.com/rss/home.xml"
+      },
+      {
+        "title": "ABC",
+        "url": "https://www.abc.es/rss/2.0/portada/"
+      },
+      {
+        "title": "Global Voices en Español",
+        "url": "https://es.globalvoices.org/feed/"
+      },
+      {
+        "title": "Newtral",
+        "url": "https://www.newtral.es/feed/"
+      },
+      {
+        "title": "Maldita.es",
+        "url": "https://maldita.es/feed/"
+      },
+      {
+        "title": "El Orden Mundial",
+        "url": "https://elordenmundial.com/feed/"
+      },
+      {
+        "title": "RFI Español",
+        "url": "https://www.rfi.fr/es/rss"
+      }
+    ]
+  },
+  {
+    "name": "Colombia",
+    "lang": "es",
+    "feeds": [
+      {
+        "title": "El Tiempo Bogotá",
+        "url": "https://www.eltiempo.com/rss/bogota.xml"
+      },
+      {
+        "title": "El Colombiano",
+        "url": "https://www.elcolombiano.com/rss/portada.xml"
+      },
+      {
+        "title": "La República",
+        "url": "https://www.larepublica.co/rss"
+      },
+      {
+        "title": "Vanguardia",
+        "url": "https://www.vanguardia.com/arc/outboundfeeds/rss/?outputType=xml"
+      },
+      {
+        "title": "El Heraldo",
+        "url": "https://www.elheraldo.co/arc/outboundfeeds/rss/?outputType=xml"
+      },
+      {
+        "title": "El País Cali",
+        "url": "https://www.elpais.com.co/arc/outboundfeeds/rss/?outputType=xml"
+      },
+      {
+        "title": "Razón Pública",
+        "url": "https://razonpublica.com/feed/"
+      },
+      {
+        "title": "Mutante",
+        "url": "https://mutante.org/feed/"
+      },
+      {
+        "title": "Las2Orillas",
+        "url": "https://www.las2orillas.co/feed/"
+      },
+      {
+        "title": "Cuestión Pública",
+        "url": "https://cuestionpublica.com/feed/"
+      },
+      {
+        "title": "Colombia Check",
+        "url": "https://colombiacheck.com/rss.xml"
+      },
+      {
+        "title": "Agronegocios",
+        "url": "https://www.agronegocios.co/rss"
+      },
+      {
+        "title": "Volcánicas",
+        "url": "https://volcanicas.com/feed/"
+      }
+    ]
+  },
+  {
+    "name": "América Latina",
+    "lang": "es",
+    "feeds": [
+      {
+        "title": "El Universal México",
+        "url": "https://www.eluniversal.com.mx/arc/outboundfeeds/rss/?outputType=xml"
+      },
+      {
+        "title": "La Jornada",
+        "url": "https://www.jornada.com.mx/rss/edicion.xml"
+      },
+      {
+        "title": "Expansión",
+        "url": "https://expansion.mx/rss"
+      },
+      {
+        "title": "Clarín",
+        "url": "https://www.clarin.com/rss/lo-ultimo/"
+      },
+      {
+        "title": "La Nación",
+        "url": "https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml"
+      },
+      {
+        "title": "Anfibia",
+        "url": "https://www.revistaanfibia.com/feed/"
+      },
+      {
+        "title": "Chequeado",
+        "url": "https://chequeado.com/feed/"
+      },
+      {
+        "title": "CIPER",
+        "url": "https://www.ciperchile.cl/feed/"
+      },
+      {
+        "title": "BioBioChile",
+        "url": "https://feeds.feedburner.com/radiobiobio/NNeJ"
+      },
+      {
+        "title": "El Comercio Perú",
+        "url": "https://elcomercio.pe/arc/outboundfeeds/rss/?outputType=xml"
+      },
+      {
+        "title": "GK Ecuador",
+        "url": "https://gk.city/feed/"
+      },
+      {
+        "title": "Efecto Cocuyo",
+        "url": "https://efectococuyo.com/feed/"
+      },
+      {
+        "title": "Prensa Libre",
+        "url": "https://www.prensalibre.com/feed/"
+      },
+      {
+        "title": "Confidencial",
+        "url": "https://confidencial.digital/feed/"
       }
     ]
   },
@@ -590,8 +2078,186 @@
         "url": "https://www.muyinteresante.com/feed/"
       },
       {
-        "title": "National Geographic España",
-        "url": "https://www.nationalgeographic.com.es/feeds/rss"
+        "title": "Applesfera",
+        "url": "https://www.applesfera.com/feedburner.xml"
+      },
+      {
+        "title": "Xataka Móvil",
+        "url": "https://www.xatakamovil.com/feedburner.xml"
+      },
+      {
+        "title": "Xataka Ciencia",
+        "url": "https://www.xatakaciencia.com/feedburner.xml"
+      },
+      {
+        "title": "Maldita Ciencia",
+        "url": "https://maldita.es/malditaciencia/feed/"
+      },
+      {
+        "title": "FayerWayer",
+        "url": "https://www.fayerwayer.com/arc/outboundfeeds/rss/?outputType=xml"
+      },
+      {
+        "title": "Gizmodo en Español",
+        "url": "https://es.gizmodo.com/feed"
+      },
+      {
+        "title": "Francis Naukas",
+        "url": "https://francis.naukas.com/feed/"
+      },
+      {
+        "title": "Gaussianos",
+        "url": "https://www.gaussianos.com/feed/"
+      },
+      {
+        "title": "El País Ciencia",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/ciencia/portada"
+      },
+      {
+        "title": "El País Tecnología",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/tecnologia/portada"
+      },
+      {
+        "title": "Astrobitácora",
+        "url": "https://www.astrobitacora.com/feed/"
+      },
+      {
+        "title": "Enrique Dans",
+        "url": "https://www.enriquedans.com/feed"
+      }
+    ]
+  },
+  {
+    "name": "Programación y seguridad",
+    "lang": "es",
+    "feeds": [
+      {
+        "title": "Una al día",
+        "url": "https://unaaldia.hispasec.com/feed"
+      },
+      {
+        "title": "Un informático en el lado del mal",
+        "url": "https://www.elladodelmal.com/feeds/posts/default"
+      },
+      {
+        "title": "MuyLinux",
+        "url": "https://www.muylinux.com/feed/"
+      },
+      {
+        "title": "Linux Adictos",
+        "url": "https://www.linuxadictos.com/feed"
+      },
+      {
+        "title": "Desde Linux",
+        "url": "https://blog.desdelinux.net/feed/"
+      },
+      {
+        "title": "Ubunlog",
+        "url": "https://ubunlog.com/feed/"
+      },
+      {
+        "title": "Segu-Info",
+        "url": "https://blog.segu-info.com.ar/feeds/posts/default"
+      },
+      {
+        "title": "CampusMVP",
+        "url": "https://www.campusmvp.es/recursos/syndication.axd"
+      },
+      {
+        "title": "Hackplayers",
+        "url": "https://www.hackplayers.com/feeds/posts/default"
+      },
+      {
+        "title": "Web Reactiva",
+        "url": "https://www.danielprimo.io/feed.xml"
+      },
+      {
+        "title": "midudev",
+        "url": "https://midu.dev/index.xml"
+      }
+    ]
+  },
+  {
+    "name": "Economía y negocios",
+    "lang": "es",
+    "feeds": [
+      {
+        "title": "El Blog Salmón",
+        "url": "https://www.elblogsalmon.com/feedburner.xml"
+      },
+      {
+        "title": "Pymes y Autónomos",
+        "url": "https://www.pymesyautonomos.com/feedburner.xml"
+      },
+      {
+        "title": "Expansión España",
+        "url": "https://e00-expansion.uecdn.es/rss/portada.xml"
+      },
+      {
+        "title": "Cinco Días",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada"
+      },
+      {
+        "title": "El Economista México",
+        "url": "https://www.eleconomista.com.mx/rss/ultimas-noticias"
+      },
+      {
+        "title": "Bloomberg Línea",
+        "url": "https://www.bloomberglinea.com/arc/outboundfeeds/rss/?outputType=xml"
+      },
+      {
+        "title": "Marketing4eCommerce",
+        "url": "https://marketing4ecommerce.net/feed/"
+      }
+    ]
+  },
+  {
+    "name": "Deportes",
+    "lang": "es",
+    "feeds": [
+      {
+        "title": "AS",
+        "url": "https://feeds.as.com/mrss-s/pages/as/site/as.com/portada"
+      },
+      {
+        "title": "AS Fútbol",
+        "url": "https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/portada"
+      },
+      {
+        "title": "Mundo Deportivo",
+        "url": "https://www.mundodeportivo.com/rss/home.xml"
+      },
+      {
+        "title": "Marca Fútbol",
+        "url": "https://e00-marca.uecdn.es/rss/futbol/primera-division.xml"
+      },
+      {
+        "title": "El Tiempo Deportes",
+        "url": "https://www.eltiempo.com/rss/deportes.xml"
+      },
+      {
+        "title": "Olé",
+        "url": "https://www.ole.com.ar/rss/ultimas-noticias/"
+      },
+      {
+        "title": "Panenka",
+        "url": "https://www.panenka.org/feed/"
+      },
+      {
+        "title": "Motor.es",
+        "url": "https://www.motor.es/feed"
+      },
+      {
+        "title": "Revista Mundo Ciclístico",
+        "url": "https://www.revistamundociclistico.com/feed/"
+      },
+      {
+        "title": "Gigantes del Basket",
+        "url": "https://www.gigantes.com/feed/"
+      },
+      {
+        "title": "Motorpasión Moto",
+        "url": "https://www.motorpasionmoto.com/feedburner.xml"
       }
     ]
   },
@@ -638,6 +2304,178 @@
       {
         "title": "Marca",
         "url": "https://www.marca.com/rss/portada.xml"
+      },
+      {
+        "title": "El Cultural",
+        "url": "https://www.elespanol.com/rss/el-cultural/"
+      },
+      {
+        "title": "Fotogramas",
+        "url": "https://www.fotogramas.es/rss/all.xml/"
+      },
+      {
+        "title": "SensaCine",
+        "url": "https://www.sensacine.com/rss/noticias.xml"
+      },
+      {
+        "title": "El País Cultura",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/cultura/portada"
+      },
+      {
+        "title": "Babelia",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/babelia/portada"
+      },
+      {
+        "title": "Zenda",
+        "url": "https://www.zendalibros.com/feed/"
+      },
+      {
+        "title": "Jenesaispop",
+        "url": "https://jenesaispop.com/feed/"
+      },
+      {
+        "title": "Rolling Stone en Español",
+        "url": "https://es.rollingstone.com/feed/"
+      },
+      {
+        "title": "Remezcla",
+        "url": "https://remezcla.com/feed/"
+      },
+      {
+        "title": "Yorokobu",
+        "url": "https://www.yorokobu.es/feed/"
+      },
+      {
+        "title": "Radio Ambulante",
+        "url": "https://radioambulante.org/feed"
+      },
+      {
+        "title": "Ramen Para Dos",
+        "url": "https://ramenparados.com/feed/"
+      },
+      {
+        "title": "Cinemanía",
+        "url": "https://www.20minutos.es/rss/cinemania/"
+      },
+      {
+        "title": "Vandal",
+        "url": "https://vandal.elespanol.com/xml.cgi"
+      },
+      {
+        "title": "HobbyConsolas",
+        "url": "https://www.hobbyconsolas.com/rss"
+      },
+      {
+        "title": "Nintenderos",
+        "url": "https://www.nintenderos.com/feed/"
+      },
+      {
+        "title": "Anait",
+        "url": "https://www.anaitgames.com/feed"
+      }
+    ]
+  },
+  {
+    "name": "Cocina y viajes",
+    "lang": "es",
+    "feeds": [
+      {
+        "title": "Recetas de rechupete",
+        "url": "https://www.recetasderechupete.com/feed/"
+      },
+      {
+        "title": "El Comidista",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/gastronomia/portada"
+      },
+      {
+        "title": "Pequerecetas",
+        "url": "https://www.pequerecetas.com/feed/"
+      },
+      {
+        "title": "Webos Fritos",
+        "url": "https://webosfritos.es/feed/"
+      },
+      {
+        "title": "Diario del Viajero",
+        "url": "https://www.diariodelviajero.com/feedburner.xml"
+      },
+      {
+        "title": "Condé Nast Traveler España",
+        "url": "https://www.traveler.es/feed/rss"
+      },
+      {
+        "title": "El Viajero",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/elviajero/portada"
+      },
+      {
+        "title": "Viajeros Callejeros",
+        "url": "https://www.viajeroscallejeros.com/feed/"
+      },
+      {
+        "title": "Mochileros",
+        "url": "https://www.mochileros.org/feed/"
+      },
+      {
+        "title": "Mi viaje por el mundo",
+        "url": "https://www.miviajeporelmundo.com/feed/"
+      },
+      {
+        "title": "Decoesfera",
+        "url": "https://decoracion.trendencias.com/feedburner.xml"
+      }
+    ]
+  },
+  {
+    "name": "Salud y psicología",
+    "lang": "es",
+    "feeds": [
+      {
+        "title": "La Mente es Maravillosa",
+        "url": "https://lamenteesmaravillosa.com/feed/"
+      },
+      {
+        "title": "Psicología y Mente",
+        "url": "https://psicologiaymente.com/feed"
+      },
+      {
+        "title": "El País Salud",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/salud-y-bienestar/portada"
+      },
+      {
+        "title": "Bebés y Más",
+        "url": "https://www.bebesymas.com/feedburner.xml"
+      },
+      {
+        "title": "Trendencias",
+        "url": "https://www.trendencias.com/feedburner.xml"
+      },
+      {
+        "title": "Fitness Revolucionario",
+        "url": "https://www.fitnessrevolucionario.com/feed/"
+      },
+      {
+        "title": "OMS Noticias",
+        "url": "https://www.who.int/rss-feeds/news-spanish.xml"
+      },
+      {
+        "title": "Gaceta Médica",
+        "url": "https://gacetamedica.com/feed/"
+      },
+      {
+        "title": "Soy Maratonista",
+        "url": "https://www.soymaratonista.com/feed/"
+      },
+      {
+        "title": "Rincón de la Psicología",
+        "url": "https://rinconpsicologia.com/feed/"
+      },
+      {
+        "title": "Infosalus",
+        "url": "https://www.infosalus.com/rss/rss.aspx"
+      },
+      {
+        "title": "Correr una maratón",
+        "url": "https://www.correrunamaraton.com/feed/"
       }
     ]
   }

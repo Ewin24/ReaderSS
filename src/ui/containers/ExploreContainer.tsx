@@ -2,7 +2,7 @@
  * add-feed form uses. */
 import { useCallback, useMemo, useState } from "preact/hooks";
 import { useServices } from "../../app/providers/ServicesContext";
-import { CATALOG } from "../../domain/catalog/catalog";
+import { CATALOG, searchCatalog, type CatalogMatch } from "../../domain/catalog/catalog";
 import { describeError } from "../../domain/errors/describeError";
 import { normalizeFeedUrl } from "../../domain/url/normalizeFeedUrl";
 import { subscribeToFeed } from "../../services/subscribeToFeed";
@@ -24,13 +24,19 @@ export function ExploreContainer({
   const services = useServices();
   const [topicName, setTopicName] = useState(initialTopic);
   const topic = CATALOG.find(({ name }) => name === topicName) ?? CATALOG[0];
+  const [query, setQuery] = useState("");
+  const searching = query.trim() !== "";
+  const matches = useMemo(
+    () => (searching ? searchCatalog(query) : topic.feeds.map((feed) => ({ feed, topic }))),
+    [searching, query, topic],
+  );
   /** By URL: being added, or the reason it could not be. */
   const [attempts, setAttempts] = useState<
     Readonly<Record<string, "adding" | { error: string } | undefined>>
   >({});
 
   const handleSubscribe = useCallback(
-    (url: string) => {
+    ({ feed: { title, url }, topic: { name: folder } }: CatalogMatch) => {
       const finish = (error?: string) =>
         setAttempts((current) => ({
           ...current,
@@ -39,7 +45,7 @@ export function ExploreContainer({
       setAttempts((current) => ({ ...current, [url]: "adding" }));
       // The topic becomes the feed's collection, so ten clicks leave an ordered
       // sidebar instead of a pile.
-      subscribeToFeed(services, { url, folder: topic.name })
+      subscribeToFeed(services, { url, title, folder })
         .then((result) => {
           if (result.status === "subscribed") onSubscribed?.(result.feed.id);
           // Added in another tab: the library shown here is behind.
@@ -48,26 +54,33 @@ export function ExploreContainer({
         })
         .catch((error: unknown) => finish(describeError(error)));
     },
-    [services, topic, onSubscribed],
+    [services, onSubscribed],
   );
 
   const feeds = useMemo(
     () =>
-      topic.feeds.map(({ title, url }): ExploreFeedItem => {
-        const attempt = attempts[url];
-        if (subscribedIds.has(normalizeFeedUrl(url))) return { title, url, state: "added" };
-        if (attempt === "adding") return { title, url, state: "adding" };
-        return { title, url, state: "available", errorMessage: attempt?.error };
+      matches.map((match): ExploreFeedItem => {
+        const attempt = attempts[match.feed.url];
+        if (subscribedIds.has(normalizeFeedUrl(match.feed.url))) {
+          return { ...match, state: "added" };
+        }
+        if (attempt === "adding") return { ...match, state: "adding" };
+        return { ...match, state: "available", errorMessage: attempt?.error };
       }),
-    [topic, attempts, subscribedIds],
+    [matches, attempts, subscribedIds],
   );
 
   return (
     <ExplorePanel
       topics={CATALOG}
-      topic={topic}
+      topic={searching ? undefined : topic}
+      query={query}
       feeds={feeds}
-      onSelectTopic={setTopicName}
+      onQueryChange={setQuery}
+      onSelectTopic={(name) => {
+        setTopicName(name);
+        setQuery("");
+      }}
       onSubscribe={handleSubscribe}
     />
   );

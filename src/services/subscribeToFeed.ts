@@ -43,6 +43,8 @@ import type { LocalStorePort } from "../ports/LocalStorePort";
 export interface SubscribeToFeedInput {
   readonly url: string;
   readonly folder?: string | null;
+  /** Name to keep instead of the feed's own, which can be as vague as "Home". */
+  readonly title?: string;
   /**
    * A starting note for the feed, used by the OPML import to carry a
    * `description` across. Nothing in the fetch/parse path ever supplies this:
@@ -205,7 +207,7 @@ async function subscribeToUrl(
       id: normalizedUrl,
       url: input.url,
       normalizedUrl,
-      title: parseResult.feed.title,
+      title: input.title ?? parseResult.feed.title,
       siteUrl: parseResult.feed.siteUrl,
       folder: input.folder ?? null,
       note: input.note ?? null,

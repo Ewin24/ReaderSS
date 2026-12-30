@@ -5,6 +5,8 @@
  *
  *   npm run catalog:check             reports the ones that fail
  *   npm run catalog:check -- --prune  also removes them from the catalog
+ *   npm run catalog:check -- --relay=https://…  asks a deployed relay instead of
+ *     this machine; some sites refuse Cloudflare and nobody else
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -21,14 +23,25 @@ const load = async (path) =>
 const { handleFeedRequest } = await load("../worker/routes/feed.ts");
 const { feedParser } = await load("../src/adapters/feed/feedParser.ts");
 
+const deployed = process.argv.find((arg) => arg.startsWith("--relay="))?.slice("--relay=".length);
+const origin = deployed ? new URL(deployed).origin : "https://relay.example";
+
+async function askRelay(url) {
+  const relayUrl = `${origin}/api/feed?url=${encodeURIComponent(url)}`;
+  const init = { headers: { Origin: origin } };
+  const response = deployed
+    ? await fetch(relayUrl, { ...init, signal: AbortSignal.timeout(20_000) })
+    : await handleFeedRequest(new Request(relayUrl, init));
+  return { status: response.status, body: await response.text() };
+}
+
 /** `{ title, siteUrl, latest }`, or `{ problem }`. */
 export async function checkFeed(url) {
-  const relayUrl = `https://relay.example/api/feed?url=${encodeURIComponent(url)}`;
-  const response = await handleFeedRequest(
-    new Request(relayUrl, { headers: { Origin: "https://relay.example" } }),
-  );
-  const body = await response.text();
-  if (response.status !== 200) return { problem: `${response.status} ${body.slice(0, 160)}` };
+  const { status, body } = await askRelay(url).catch((error) => ({
+    status: 0,
+    body: String(error),
+  }));
+  if (status !== 200) return { problem: `${status} ${body.slice(0, 160)}` };
 
   const fetchedAt = new Date().toISOString();
   const parsed = feedParser.parse({ body, feedId: url, fetchedAt });
