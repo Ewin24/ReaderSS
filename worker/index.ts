@@ -7,7 +7,9 @@
  * API route never resolves to the app shell's HTML.
  */
 import { applySecurityHeaders } from "./headers/security";
-import { handleFeedRequest, buildUnhandledRelayErrorResponse } from "./routes/feed";
+import { buildUnhandledRelayErrorResponse } from "./lib/relay";
+import { handleArticleRequest } from "./routes/article";
+import { handleFeedRequest } from "./routes/feed";
 
 interface AssetsBinding {
   fetch(request: Request): Promise<Response>;
@@ -27,19 +29,26 @@ function notFound(): Response {
   );
 }
 
+const RELAY_ROUTES = new Map([
+  // Looked up at call time, so a test can replace the handler.
+  ["/api/feed", (request: Request) => handleFeedRequest(request)],
+  ["/api/article", (request: Request) => handleArticleRequest(request)],
+]);
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
 
     if (pathname.startsWith("/api/")) {
-      if (pathname === "/api/feed" && request.method === "GET") {
-        // Defense-in-depth: handleFeedRequest
+      const handle = request.method === "GET" ? RELAY_ROUTES.get(pathname) : undefined;
+      if (handle) {
+        // Defense-in-depth: the relay
         // maps every error it anticipates to the JSON taxonomy internally, so
         // this catch should never fire in practice. It exists so a future
         // code path this route table cannot anticipate still returns the
         // documented JSON contract instead of an unhandled exception.
         try {
-          return applySecurityHeaders(await handleFeedRequest(request));
+          return applySecurityHeaders(await handle(request));
         } catch (error) {
           return applySecurityHeaders(buildUnhandledRelayErrorResponse(request, error));
         }
