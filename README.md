@@ -49,7 +49,7 @@ every possible outcome and what to do about it.
 | Mark as unread | Explicit action in the reading pane; only shown on entries that are currently read. |
 | Star / unstar | Toggles independently of read state. Starred entries are exempt from the retention prune (see below). |
 | Refresh | Runs on its own when you open the app, come back to it or get back online, for feeds not checked in the last 30 minutes; the button does all of them now. Re-fetches using conditional GET (`ETag`/`If-Modified-Since`), so unchanged feeds cost near-nothing. Each feed's outcome is reported on its own. |
-| All unread / Starred | Lists every unread, or every starred, article across all your feeds. Newest first; starred ones by when you starred them. |
+| All unread / Starred | All unread is where the app opens. Lists every unread, or every starred, article across all your feeds. Newest first; starred ones by when you starred them. |
 | Mark all read | Marks every article in the current list read, not only the visible page. |
 | Explore | Feeds by topic, each one click away. |
 | Save / Restore backup | In the settings. See [Backups](#backups). |
@@ -245,7 +245,7 @@ single DOMPurify choke point when you open it.
 
 ### Your own note on a feed
 
-Select a feed and a note row appears above the panes: **Add a note about
+Select a feed and use the pencil above its articles: **Add a note about
 &lt;feed&gt;**. Write why you follow it, what you want from it, what to skip.
 
 - It is **yours**. Nothing in the fetch/parse path ever writes it, so a

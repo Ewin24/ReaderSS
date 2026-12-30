@@ -117,7 +117,7 @@ function ReadingPaneContent({
         ))}
       {safeLink && (
         <a
-          class="reading-pane__original-link"
+          class="btn reading-pane__original-link"
           href={safeLink}
           target="_blank"
           rel="noopener noreferrer nofollow"

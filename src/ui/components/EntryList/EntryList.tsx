@@ -7,6 +7,8 @@ export interface EntryListProps {
   entries: EntryListItemData[];
   selectedEntryId: string | null;
   onSelectEntry: (entryId: string) => void;
+  /** Whether each row names its feed. */
+  showFeed?: boolean;
   emptyMessage?: string;
   /** What the list is showing: a feed's title, or a library-wide view's name. */
   title?: string;
@@ -33,6 +35,7 @@ export function EntryList({
   entries,
   selectedEntryId,
   onSelectEntry,
+  showFeed,
   emptyMessage,
   title,
   onMarkAllRead,
@@ -102,6 +105,7 @@ export function EntryList({
             key={entry.id}
             entry={entry}
             selected={entry.id === selectedEntryId}
+            showFeed={showFeed}
             onSelect={onSelectEntry}
             onToggleRead={onToggleRead}
             onToggleStar={onToggleStar}

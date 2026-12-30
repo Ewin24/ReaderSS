@@ -1,4 +1,4 @@
-import { formatPublished } from "../formatPublished";
+import { formatAge, formatPublished } from "../formatPublished";
 
 export interface EntryListItemData {
   id: string;
@@ -12,6 +12,8 @@ export interface EntryListItemData {
 export interface EntryListItemProps {
   entry: EntryListItemData;
   selected: boolean;
+  /** Off where the list's heading already names the feed. */
+  showFeed?: boolean;
   onSelect: (entryId: string) => void;
   /**
    * Read/unread and star/unstar toggles. Both are OPTIONAL: this component stays
@@ -27,6 +29,7 @@ export interface EntryListItemProps {
 export function EntryListItem({
   entry,
   selected,
+  showFeed = true,
   onSelect,
   onToggleRead,
   onToggleStar,
@@ -57,8 +60,10 @@ export function EntryListItem({
           {entry.title}
         </span>
         <span class="entry-list-item__meta" aria-hidden="true">
-          <span class="entry-list-item__feed">{entry.feedTitle}</span>
-          <time dateTime={entry.publishedAt}>{publishedLabel}</time>
+          {showFeed && <span class="entry-list-item__feed">{entry.feedTitle}</span>}
+          <time dateTime={entry.publishedAt} title={publishedLabel}>
+            {formatAge(entry.publishedAt, Date.now())}
+          </time>
         </span>
       </button>
       {/* Siblings of the select button, not nested inside it -- a <button>

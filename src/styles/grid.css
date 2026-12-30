@@ -78,7 +78,7 @@ body {
   /* One `auto` row per non-pane child (toggle-error, actions, search,
    * settings, feed-note), then the two pane rows. `auto` means each collapses
    * to nothing when its child renders nothing. */
-  grid-template-rows: auto auto auto auto auto fit-content(35%) minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto fit-content(55%) minmax(0, 1fr);
   grid-template-areas:
     "toggle-error"
     "actions"
@@ -134,7 +134,8 @@ body {
   right: var(--space-4);
   z-index: 20;
   width: min(44rem, calc(100% - 2 * var(--space-4)));
-  max-height: 65vh;
+  max-height: calc(100vh - 7rem);
+  max-height: calc(100dvh - 7rem);
   overflow-y: auto;
 }
 
@@ -144,6 +145,19 @@ body {
  * at all when no feed is selected and the container renders nothing. */
 .app-shell__feed-note {
   grid-area: feed-note;
+}
+
+/* No note yet: just its button, over the corner of the list's header, instead
+ * of a whole row for one control. */
+.app-shell__feed-note:has(> .feed-note--empty) {
+  grid-area: pane;
+  z-index: 1;
+  align-self: start;
+  justify-self: end;
+}
+
+.app-shell:has(.feed-note--empty) .entry-list-header {
+  padding-right: 3.25rem;
 }
 
 /* Holds the sidebar and any error about it. The pane inside scrolls. */
@@ -257,7 +271,8 @@ body {
    * `.entry-list` needs its own column here, distinct from
    * `.reading-pane`'s "pane" area (see the mobile-shared-area comment
    * above). */
-  .entry-list-pane {
+  .entry-list-pane,
+  .app-shell__feed-note:has(> .feed-note--empty) {
     grid-area: list;
   }
 }
@@ -276,6 +291,10 @@ body {
     grid-template-areas:
       "toggle-error"
       "pane";
+  }
+
+  .app-shell[data-feeds="closed"] .feed-sidebar-pane {
+    display: none;
   }
 
   .app-shell[data-view="reading"] > :not(.reading-pane, .app-shell__toggle-error) {

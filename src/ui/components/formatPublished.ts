@@ -23,3 +23,13 @@ export function formatPublished(iso: string): string {
   }
   return iso.slice(0, 10);
 }
+
+/** How long ago, while that says more than the date does. */
+export function formatAge(iso: string, now: number): string {
+  const minutes = Math.floor((now - Date.parse(iso)) / 60_000);
+  if (!(minutes >= 0 && minutes < 7 * 24 * 60)) return formatPublished(iso);
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h`;
+  return `${Math.floor(minutes / (24 * 60))} d`;
+}

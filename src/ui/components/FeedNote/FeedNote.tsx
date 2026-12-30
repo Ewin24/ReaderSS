@@ -14,6 +14,7 @@
  * it as text means it cannot become a second, unguarded HTML sink.
  */
 import { useEffect, useState } from "preact/hooks";
+import { Icon } from "../Icon";
 
 export interface FeedNoteProps {
   /** The feed the note belongs to; nothing renders without one. */
@@ -49,7 +50,11 @@ export function FeedNote({ feedTitle, note, saving, errorMessage, onSave }: Feed
   }
 
   return (
-    <section class="feed-note" aria-label={`Notes for ${feedTitle}`}>
+    // With nothing to show it is one button in the corner of the list (grid.css).
+    <section
+      class={`feed-note${note === null && !editing && errorMessage === null ? " feed-note--empty" : ""}`}
+      aria-label={`Notes for ${feedTitle}`}
+    >
       {editing ? (
         <form class="feed-note__form" onSubmit={handleSubmit}>
           <label class="feed-note__label" for="feed-note-input">
@@ -85,8 +90,14 @@ export function FeedNote({ feedTitle, note, saving, errorMessage, onSave }: Feed
       ) : (
         <div class="feed-note__view">
           {note === null ? (
-            <button type="button" class="btn feed-note__add" onClick={() => setEditing(true)}>
-              Add a note about {feedTitle}
+            <button
+              type="button"
+              class="btn feed-note__add"
+              aria-label={`Add a note about ${feedTitle}`}
+              title="Add a note about this feed"
+              onClick={() => setEditing(true)}
+            >
+              <Icon name="note" />
             </button>
           ) : (
             <>

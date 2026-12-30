@@ -127,7 +127,11 @@ function makeLocalStore(domainFeeds: Feed[], domainEntries: Entry[]): LocalStore
         .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
     ),
     listEntriesByPublished: vi.fn(),
-    listUnreadEntries: vi.fn(),
+    listUnreadEntries: vi.fn(async () =>
+      domainEntries
+        .filter((entry) => entry.read === 0)
+        .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
+    ),
     countUnreadByFeed: vi.fn(async () => unreadCounts(domainEntries)),
     listStarredEntries: vi.fn(),
     getConfigValue: vi.fn(),
@@ -150,6 +154,11 @@ function renderApp(
       </SettingsProvider>
     </ServicesProvider>,
   );
+}
+
+/** The library opens on everything unread; this goes to its first feed. */
+async function openFirstFeed() {
+  fireEvent.click(await screen.findByRole("button", { name: /^hacker news,/i }));
 }
 
 function stubMatchMedia(matches: boolean) {
@@ -1329,7 +1338,8 @@ describe("App — opening a search result", () => {
   it("opens an article that lives in a feed other than the one being read", async () => {
     stubMatchMedia(true);
     renderApp({}, searchableStore("auto", entries));
-    // Feed 1 is selected by default; the match is in feed 2.
+    await openFirstFeed();
+    // Feed 1 is the one being read; the match is in feed 2.
     await screen.findByRole("button", { name: /^indexeddb in practice,/i });
 
     typeSearch("service worker");
@@ -1354,6 +1364,7 @@ describe("App — opening a search result", () => {
   it("selects the feed, and no article, for a feed result", async () => {
     stubMatchMedia(true);
     renderApp({}, searchableStore("auto", entries));
+    await openFirstFeed();
     await screen.findByRole("button", { name: /^indexeddb in practice,/i });
 
     typeSearch("ars technica");
@@ -1496,6 +1507,7 @@ describe("App — views, reloads and placement of the non-list states", () => {
     stubMatchMedia(true);
     const store = liveStore();
     renderApp({}, store);
+    await openFirstFeed();
     await screen.findByRole("button", { name: /^indexeddb in practice/i });
     const list = screen.getByRole("list", { name: "Entries" });
     const loads = vi.mocked(store.listEntriesByFeedPublished).mock.calls.length;
@@ -1517,13 +1529,13 @@ describe("App — views, reloads and placement of the non-list states", () => {
     expect(
       container.querySelector(".app-shell > .entry-list-pane .entry-list--loading"),
     ).not.toBeNull();
-    await screen.findByText(/no entries yet/i);
+    await screen.findByText(/all caught up/i);
     expect(
       container.querySelector(".app-shell > .entry-list-pane .entry-list--empty"),
     ).not.toBeNull();
     unmount();
 
-    store.listEntriesByFeedPublished = vi.fn().mockRejectedValue(new Error("disk"));
+    vi.mocked(store.listUnreadEntries).mockRejectedValue(new Error("disk"));
     const failed = renderApp({}, store);
     expect(await screen.findByText(/could not load these entries.*disk/i)).toBeInTheDocument();
     expect(
@@ -1645,6 +1657,7 @@ describe("App — views, reloads and placement of the non-list states", () => {
     stubMatchMedia(false);
     const store = liveStore([{ ...entries[0], starred: 0, read: 1 }]);
     renderApp({}, store);
+    await openFirstFeed();
     fireEvent.click(await screen.findByRole("button", { name: /^indexeddb in practice/i }));
     fireEvent.click(screen.getByRole("button", { name: /back/i }));
 
@@ -1782,6 +1795,76 @@ describe("App — Explore", () => {
     });
     expect(search).toHaveValue("");
     expect(screen.getByRole("button", { name: "Subscribe: Eater" })).toBeInTheDocument();
+    close();
+  });
+});
+
+describe("App — finding your way", () => {
+  async function renderLibrary(count: number) {
+    const db = await openReaderSSDatabase();
+    const localStore = createIdbLocalStore(db);
+    for (const feed of await localStore.listFeeds()) await localStore.deleteFeed(feed.id);
+    for (let i = 1; i <= count; i += 1) {
+      const url = `https://site${i}.example/feed`;
+      const parsed = realFeedParser.parse({
+        body: `<rss version="2.0"><channel><title>Site ${i}</title><item><title>Post ${i}</title><link>${url}/1</link><guid>${i}</guid></item></channel></rss>`,
+        feedId: url,
+        fetchedAt: clock.now(),
+      });
+      if (parsed.status === "error") throw new Error(parsed.message);
+      await localStore.addFeedWithEntries(
+        createFeed({ id: url, url, normalizedUrl: url, title: `Site ${i}`, addedAt: clock.now() }),
+        parsed.feed.entries,
+      );
+    }
+    const { container } = render(
+      <ServicesProvider
+        services={{
+          localStore,
+          clock,
+          feedSource: { fetchFeed: vi.fn() },
+          feedParser: realFeedParser,
+          opmlCodec: feedsmithOpmlCodec,
+        }}
+      >
+        <SettingsProvider>
+          <SanitizerContext.Provider value={identitySanitize}>
+            <App />
+          </SanitizerContext.Provider>
+        </SettingsProvider>
+      </ServicesProvider>,
+    );
+    return { container, close: () => db.close() };
+  }
+
+  it("opens on everything unread, naming each article's feed", async () => {
+    stubMatchMedia(true);
+    const { container, close } = await renderLibrary(2);
+    expect(await screen.findByRole("button", { name: /^post 1,/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^post 2,/i })).toBeInTheDocument();
+    expect(container.querySelectorAll(".entry-list-item__feed")).toHaveLength(2);
+
+    // Inside one feed its name is already the list's heading.
+    fireEvent.click(screen.getByRole("button", { name: /^site 1,/i }));
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: /^post 2,/i })).not.toBeInTheDocument(),
+    );
+    expect(container.querySelectorAll(".entry-list-item__feed")).toHaveLength(0);
+    close();
+  });
+
+  it("folds the feeds away once one is picked on a narrow screen", async () => {
+    stubMatchMedia(false);
+    const { container, close } = await renderLibrary(2);
+    const toggle = await screen.findByRole("button", { name: "Feeds" });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(await screen.findByRole("button", { name: /^site 1,/i }));
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
+    expect(container.querySelector(".app-shell")).toHaveAttribute("data-feeds", "closed");
+    fireEvent.click(toggle);
+    expect(container.querySelector(".app-shell")).not.toHaveAttribute("data-feeds");
     close();
   });
 });

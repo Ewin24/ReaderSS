@@ -630,10 +630,10 @@ a {
   width: 2rem;
   height: 2rem;
   padding: 0;
-  border: 1px solid var(--color-border);
+  /* The frame waits for the pointer: twenty rows of boxes drown the titles. */
+  border: 1px solid transparent;
   border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
+  color: inherit;
   font-size: 0.95rem;
   line-height: 1;
   cursor: pointer;
@@ -651,8 +651,10 @@ a {
 
 .entry-list-item__toggle-star[aria-pressed="true"] {
   color: var(--color-star);
-  border-color: var(--color-star);
-  background: color-mix(in srgb, var(--color-star) 12%, var(--color-surface));
+}
+
+.entry-list-item--selected .entry-list-item__actions > button {
+  color: var(--color-selected-text);
 }
 
 .pagination {
@@ -719,10 +721,10 @@ a {
 }
 
 .reading-pane__original-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   margin-top: var(--space-3);
-  color: var(--color-accent);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 /* ---------------------------------------------------------------------------
@@ -940,6 +942,32 @@ a {
   margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
   font-size: var(--text-md);
+}
+
+/* Narrow screens: every line above the articles counts, and the placeholders
+ * say what the labels do. */
+@media (max-width: 767.98px) {
+  .add-feed-form__label,
+  .search-panel__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .add-feed-form {
+    flex-basis: 100%;
+  }
+
+  .add-feed-form__input {
+    flex: 1 1 0;
+  }
+
+  .app-shell__actions {
+    gap: var(--space-2);
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -1270,6 +1298,19 @@ html[data-visual="clean"] .add-feed-form__input {
   color: var(--color-text);
   border-bottom: 1px solid var(--color-border);
   border-left: 3px solid var(--color-accent);
+}
+
+.feed-note--empty {
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: none;
+}
+
+.feed-note__add {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  padding: 0;
 }
 
 .feed-note__view {

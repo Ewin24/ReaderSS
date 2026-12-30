@@ -124,6 +124,9 @@ export function App({
     feedsOverride?.[0]?.id ?? null,
   );
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
+  /** Narrow screens only: the feeds fold away once one is picked. */
+  const [feedsOpen, setFeedsOpen] = useState(true);
+  const feedsToggleRef = useRef<HTMLButtonElement>(null);
   const [mobileView, setMobileView] = useState<MobileView>("list");
   const readingHeadingRef = useRef<HTMLHeadingElement>(null);
   const entryListRef = useRef<HTMLUListElement>(null);
@@ -145,7 +148,9 @@ export function App({
   // the override path's lazy-initializer default of "first feed").
   useEffect(() => {
     if (usingOverride || feedsState.status !== "loaded") return;
-    setSelectedFeedId((current) => current ?? library.feeds[0]?.id ?? null);
+    // With one feed, "everything" is that feed.
+    const home = library.feeds.length > 1 ? UNREAD_VIEW : (library.feeds[0]?.id ?? null);
+    setSelectedFeedId((current) => current ?? home);
   }, [usingOverride, feedsState.status, library.feeds]);
 
   // An empty library opens on Explore, once: closing it, or removing the last
@@ -263,6 +268,9 @@ export function App({
     setSelectedFeedId(feedId);
     setSelectedEntryId(null);
     setMobileView("list");
+    setFeedsOpen(false);
+    // The button just pressed is about to disappear.
+    feedsToggleRef.current?.focus();
   }
 
   function handleSelectEntry(entryId: string) {
@@ -515,6 +523,7 @@ export function App({
         entries={visibleEntryItems}
         selectedEntryId={selectedEntryId}
         onSelectEntry={handleSelectEntry}
+        showFeed={selectedFeed === null}
         listRef={entryListRef}
         title={selectedFeed?.title ?? VIEW_LABELS[selectedFeedId ?? ""]}
         emptyMessage={emptyMessageFor(selectedFeedId)}
@@ -532,7 +541,11 @@ export function App({
   return (
     // `data-view` lets grid.css give the whole screen to the open article on a
     // narrow viewport; it has no effect at the desktop breakpoint.
-    <div class="app-shell" data-view={mobileView}>
+    <div
+      class="app-shell"
+      data-view={mobileView}
+      data-feeds={isDesktop || feedsOpen ? undefined : "closed"}
+    >
       {toggleErrorMessage && (
         <p class="app-shell__toggle-error" role="alert">
           {toggleErrorMessage}
@@ -548,6 +561,17 @@ export function App({
       )}
       <div class="app-shell__actions">
         <AddFeedContainer onSubscribed={handleFeedSubscribed} />
+        {!isDesktop && (
+          <button
+            ref={feedsToggleRef}
+            type="button"
+            class="btn"
+            aria-expanded={feedsOpen}
+            onClick={() => setFeedsOpen((open) => !open)}
+          >
+            Feeds
+          </button>
+        )}
         <RefreshContainer autoRefresh={autoRefresh} onRefreshed={handleRefreshCompleted} />
         <button
           ref={exploreToggleRef}

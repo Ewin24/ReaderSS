@@ -111,7 +111,7 @@ export function AddFeedForm({ status, onSubmit }: AddFeedFormProps) {
         // the ones the browser's own heuristic considers well-formed.
         type="text"
         name="url"
-        placeholder="example.com"
+        placeholder="Site address, like example.com"
         disabled={submitting}
         required
       />
