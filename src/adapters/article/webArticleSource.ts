@@ -36,9 +36,11 @@ export const webArticleSource: ArticleSourcePort = {
       // Loaded on first use: most of a visit does not need it.
       const { extractArticle } = await import("./extractArticle");
       return extractArticle(html, pageUrl);
-    } catch {
+    } catch (error: unknown) {
       // Offline, timed out, or a page the extractor cannot handle: to the reader
-      // it is all the same, and the feed's summary is still there.
+      // it is all the same, and the feed's summary is still there. The log tells
+      // a fault of ours from a site that did not answer.
+      console.warn("Could not get the article", error);
       return null;
     }
   },

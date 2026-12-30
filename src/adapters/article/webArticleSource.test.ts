@@ -53,7 +53,8 @@ describe("webArticleSource", () => {
          <p><img src="a.jpg"> ${PARAGRAPH}</p>
          <p><img src="data:image/gif;base64,AAAA" srcset="/b.jpg 1x, /c.jpg 2x"> ${PARAGRAPH}</p>
          <p><img srcset="https://cdn.example/w_8,c_fill/d.jpg, /e.jpg 2x"> ${PARAGRAPH}</p>
-         <p><img src="data:image/gif;base64,AAAA" data-src="/photo?id=7"> ${PARAGRAPH}</p>`,
+         <p><img src="data:image/gif;base64,AAAA" data-src="/photo?id=7"> ${PARAGRAPH}</p>
+         <p><img src="/blank.gif" data-src="/real.jpg"> ${PARAGRAPH}</p>`,
       ),
     );
     const root = parse(await webArticleSource.fetchArticle(URL_));
@@ -63,6 +64,7 @@ describe("webArticleSource", () => {
       "https://blog.example.com/b.jpg",
       "https://cdn.example/w_8,c_fill/d.jpg",
       "https://blog.example.com/photo?id=7",
+      "https://blog.example.com/real.jpg",
     ]);
   });
 

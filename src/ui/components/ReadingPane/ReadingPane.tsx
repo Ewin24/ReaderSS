@@ -72,7 +72,7 @@ export interface ReadingPaneProps {
 }
 
 function fullArticleNotice(state: FullArticleState, link: string): string {
-  const site = URL.parse(link)?.hostname.replace(/^www\./, "") ?? "the site";
+  const site = /^https?:\/\/(?:www\.)?([^/:?#]+)/i.exec(link)?.[1] ?? "the site";
   switch (state) {
     case "loading":
       return "This is a summary. Getting the full article…";

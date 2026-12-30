@@ -1962,6 +1962,35 @@ describe("App — finding your way", () => {
       close();
     });
 
+    it("is asked for once, however often it is opened", async () => {
+      stubMatchMedia(true);
+      let answer: (html: string) => void = () => {};
+      const fetchArticle = vi.fn(() => new Promise<string>((resolve) => (answer = resolve)));
+      const { close } = await renderLibrary(2, { fetchArticle });
+      const open = async (name: RegExp) =>
+        fireEvent.click(await screen.findByRole("button", { name }));
+      const wait = () => new Promise((resolve) => setTimeout(resolve, 400));
+
+      // Back while it is still on its way.
+      await open(/^post 1,/i);
+      await waitFor(() => expect(fetchArticle).toHaveBeenCalledTimes(1));
+      fireEvent.click(screen.getByRole("button", { name: /^site 1,/i }));
+      await open(/^post 1,/i);
+      await wait();
+      expect(fetchArticle).toHaveBeenCalledTimes(1);
+
+      // Its page says no more than the feed.
+      answer("<p>Short.</p>");
+      await waitFor(() => expect(pane().queryByRole("status")).not.toBeInTheDocument());
+      fireEvent.click(screen.getByRole("button", { name: /^site 2,/i }));
+      fireEvent.click(screen.getByRole("button", { name: /^site 1,/i }));
+      await open(/^post 1,/i);
+      await wait();
+      expect(pane().queryByRole("status")).not.toBeInTheDocument();
+      expect(fetchArticle).toHaveBeenCalledTimes(1);
+      close();
+    });
+
     it("is left alone when the setting is off", async () => {
       stubMatchMedia(true);
       const fetchArticle = vi.fn(async () => FULL);

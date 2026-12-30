@@ -17,24 +17,32 @@ const MAX_ELEMENTS = 20_000;
 const LAZY_ATTRIBUTES = ["data-src", "data-original", "data-lazy-src"];
 const ADDRESS_ATTRIBUTES = ["href", "src", "poster", ...LAZY_ATTRIBUTES];
 
+/** Not `URL.parse`: Safari only has it since version 18. */
+function resolveAddress(address: string, baseUrl: string): string | undefined {
+  try {
+    return new URL(address.trim(), baseUrl).href;
+  } catch {
+    return undefined;
+  }
+}
+
 /** An inert document resolves addresses against the app, not the page. */
 function makeAddressesAbsolute(page: Document, pageUrl: string): void {
   const base = page.querySelector("base[href]")?.getAttribute("href") ?? "";
-  const baseUrl = URL.parse(base, pageUrl)?.href ?? pageUrl;
-  const resolve = (address: string) => URL.parse(address.trim(), baseUrl)?.href;
+  const baseUrl = resolveAddress(base, pageUrl) ?? pageUrl;
+  const resolve = (address: string) => resolveAddress(address, baseUrl);
   for (const name of ADDRESS_ATTRIBUTES) {
     for (const element of page.querySelectorAll(`[${name}]`)) {
       const address = resolve(element.getAttribute(name) ?? "");
       if (address !== undefined) element.setAttribute(name, address);
     }
   }
-  // Only `src` is left after the sanitizer. One that is missing, or a placeholder
-  // until the page's script runs, is replaced with the real address.
+  // Only `src` is left after the sanitizer. A lazy image has a placeholder
+  // there, of any kind, until the page's script runs: its real address wins.
   for (const image of page.querySelectorAll("img")) {
-    if (/^https?:/.test(image.getAttribute("src") ?? "")) continue;
     // Addresses in a srcset may hold commas; only a space ends one.
     const first = image.getAttribute("srcset")?.trim().split(/\s/)[0].replace(/,+$/, "");
-    const address = [...LAZY_ATTRIBUTES.map((name) => image.getAttribute(name)), first]
+    const address = [...[...LAZY_ATTRIBUTES, "src"].map((name) => image.getAttribute(name)), first]
       .map((value) => (value ? resolve(value) : undefined))
       .find((value) => value !== undefined && /^https?:/.test(value));
     if (address !== undefined) image.setAttribute("src", address);

@@ -168,13 +168,26 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        { object: "URL", property: "parse", message: "Safari only has it since version 18." },
+      ],
+    },
+  },
+  {
     // The single file-level override for the choke point itself
-    // (enforcement layer 1 of 3). Scoped to the exact file,
+    // (enforcement layer 1 of 3). Scoped to the exact files,
     // not a broader glob, and not a per-line eslint-disable comment (which
     // the guard test explicitly rejects if it names this rule).
     // extractArticle.ts parses web pages into an inert document and never
     // writes HTML; the guard test holds it to that.
-    files: ["src/ui/components/SafeHtml/SafeHtml.tsx", "src/adapters/article/*.ts"],
+    files: [
+      "src/ui/components/SafeHtml/SafeHtml.tsx",
+      "src/adapters/article/extractArticle.ts",
+      "src/adapters/article/webArticleSource.test.ts",
+    ],
     rules: {
       "no-restricted-syntax": "off",
     },

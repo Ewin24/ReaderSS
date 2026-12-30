@@ -1,7 +1,7 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { looksLikeSummary } from "../domain/article/fullArticle";
 import { toSafeHref } from "../domain/url/safeUrl";
-import { fetchFullArticle } from "../services/fetchFullArticle";
+import { fetchFullArticle, type FetchFullArticleResult } from "../services/fetchFullArticle";
 import { useServices } from "./providers/ServicesContext";
 import type { AppEntry } from "./types";
 
@@ -21,9 +21,15 @@ export function useFullArticle(
   const [failedId, setFailedId] = useState<string | null>(null);
   const [settledId, setSettledId] = useState<string | null>(null);
 
+  /** Asked for in this visit. One still running is joined, not repeated, and an
+   * article whose page has nothing to add is not asked for again. */
+  const requests = useRef(new Map<string, Promise<FetchFullArticleResult>>());
+  const complete = useRef(new Set<string>());
+
   const wantedId =
     enabled &&
     entry !== null &&
+    !complete.current.has(entry.id) &&
     !entry.article &&
     toSafeHref(entry.link) !== null &&
     looksLikeSummary(entry.content ?? entry.summary)
@@ -36,15 +42,24 @@ export function useFullArticle(
     setFailedId(null);
     setSettledId(null);
     const timer = setTimeout(() => {
-      fetchFullArticle(services, wantedId)
-        // A store that cannot keep it: the summary is what there is.
-        .catch(() => "failed" as const)
-        .then((result) => {
-          if (result === "saved") onSaved(wantedId);
-          if (left) return;
-          setSettledId(wantedId);
-          if (result === "failed") setFailedId(wantedId);
-        });
+      let request = requests.current.get(wantedId);
+      if (request === undefined) {
+        request = fetchFullArticle(services, wantedId)
+          // A store that cannot keep it: the summary is what there is.
+          .catch(() => "failed" as const)
+          .then((result) => {
+            requests.current.delete(wantedId);
+            if (result === "not-needed") complete.current.add(wantedId);
+            if (result === "saved") onSaved(wantedId);
+            return result;
+          });
+        requests.current.set(wantedId, request);
+      }
+      void request.then((result) => {
+        if (left) return;
+        setSettledId(wantedId);
+        if (result === "failed") setFailedId(wantedId);
+      });
     }, DELAY_MS);
     return () => {
       left = true;
