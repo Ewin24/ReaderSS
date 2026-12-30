@@ -16,6 +16,7 @@
     "catalog:check": "node scripts/check-catalog.mjs"
   },
   "dependencies": {
+    "@mozilla/readability": "^0.6.0",
     "dompurify": "^3.4.14",
     "feedsmith": "^2.9.6",
     "idb": "^8.0.3",

@@ -22,6 +22,7 @@
  */
 import { openReaderSSDatabase } from "../../adapters/store/schema";
 import { createIdbLocalStore } from "../../adapters/store/idbLocalStore";
+import { webArticleSource } from "../../adapters/article/webArticleSource";
 import { RelayFeedSource } from "../../adapters/feed/relayFeedSource";
 import { feedParser } from "../../adapters/feed/feedParser";
 import { feedsmithOpmlCodec } from "../../adapters/opml/feedsmithOpmlCodec";
@@ -51,6 +52,7 @@ export async function buildServices(): Promise<BuiltServices> {
     feedSource: new RelayFeedSource(),
     feedParser,
     opmlCodec: feedsmithOpmlCodec,
+    articleSource: webArticleSource,
   };
 
   return {

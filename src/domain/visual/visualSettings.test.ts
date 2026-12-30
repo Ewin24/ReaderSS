@@ -16,6 +16,7 @@ describe("DEFAULT_VISUAL_SETTINGS", () => {
       navMode: "auto",
       visualTheme: "flat",
       shortcuts: "on",
+      fullArticles: "on",
     });
   });
 });
@@ -50,6 +51,7 @@ describe("normalizeVisualSettings", () => {
       navMode: "paginated",
       visualTheme: "classic",
       shortcuts: "on",
+      fullArticles: "on",
     };
     expect(normalizeVisualSettings(settings)).toEqual(settings);
   });
@@ -76,6 +78,7 @@ describe("normalizeVisualSettings", () => {
       navMode: "auto",
       visualTheme: "flat",
       shortcuts: "on",
+      fullArticles: "on",
     });
   });
 
@@ -87,6 +90,7 @@ describe("normalizeVisualSettings", () => {
       navMode: "paginated",
       visualTheme: "neon",
       shortcuts: "on",
+      fullArticles: "on",
     });
     expect(settings).toEqual({
       theme: "dark",
@@ -95,6 +99,7 @@ describe("normalizeVisualSettings", () => {
       navMode: "paginated",
       visualTheme: "flat",
       shortcuts: "on",
+      fullArticles: "on",
     });
   });
 
@@ -111,6 +116,7 @@ describe("normalizeVisualSettings", () => {
       navMode: "scroll",
       visualTheme: "flat",
       shortcuts: "on",
+      fullArticles: "on",
     });
     expect(settings).toEqual({
       theme: "auto",
@@ -119,6 +125,7 @@ describe("normalizeVisualSettings", () => {
       navMode: "auto",
       visualTheme: "flat",
       shortcuts: "on",
+      fullArticles: "on",
     });
   });
 

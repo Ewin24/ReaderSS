@@ -1,3 +1,4 @@
+import { articleSourceStub } from "../../test/doubles/articleSourceStub";
 import { opmlCodecStub } from "../../test/doubles/opmlCodecStub";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/preact";
@@ -44,6 +45,7 @@ function renderContainer(
     feedSource,
     feedParser,
     opmlCodec: opmlCodecStub,
+    articleSource: articleSourceStub,
   };
 
   const rendered = render(

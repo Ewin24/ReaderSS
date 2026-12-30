@@ -1,6 +1,9 @@
 /**
- * CSP and hardening headers applied to every response the Worker returns,
- * including static asset responses served via env.ASSETS.
+ * CSP and hardening headers applied to every response the Worker returns.
+ *
+ * The pages and files of the app never reach the Worker: Cloudflare serves them
+ * straight away, with the headers of `public/_headers`. Both must say the same,
+ * and `src/app/securityHeaders.test.ts` checks it.
  */
 
 const CONTENT_SECURITY_POLICY = [
@@ -21,7 +24,7 @@ const CONTENT_SECURITY_POLICY = [
   "upgrade-insecure-requests",
 ].join("; ");
 
-const SECURITY_HEADERS: Readonly<Record<string, string>> = {
+export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
   "Content-Security-Policy": CONTENT_SECURITY_POLICY,
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",

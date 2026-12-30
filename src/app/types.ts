@@ -28,4 +28,6 @@ export interface AppEntry {
   link: string;
   summary: string | null;
   content: string | null;
+  /** The article taken from its own page, if there is one. */
+  article?: string | null;
 }

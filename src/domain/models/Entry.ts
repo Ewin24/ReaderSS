@@ -10,6 +10,9 @@ export interface Entry {
   fetchedAt: string;
   summaryHtml: string | null;
   contentHtml: string | null;
+  /** The article taken from its own page, when the feed only gives a summary.
+   * Absent until it is fetched, and in records older than this field. */
+  articleHtml?: string | null;
   hasFullContent: 0 | 1;
   read: 0 | 1;
   readChangedAt: string | null;

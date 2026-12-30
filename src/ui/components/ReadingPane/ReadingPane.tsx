@@ -1,6 +1,7 @@
 import type { RefObject } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { formatPublished } from "../formatPublished";
+import { looksLikeSummary } from "../../../domain/article/fullArticle";
 import { toSafeHref } from "../../../domain/url/safeUrl";
 import { shortHash } from "../../../domain/identity/hash";
 import {
@@ -23,8 +24,17 @@ export interface ReadingPaneEntry {
   starred: 0 | 1;
 }
 
+/**
+ * Where the full article stands, for an entry whose feed only gives a summary.
+ * `shown` and `hidden`: there is one, and `entry.content` is or is not it.
+ */
+export type FullArticleState = "loading" | "failed" | "shown" | "hidden";
+
 export interface ReadingPaneProps {
   entry: ReadingPaneEntry | null;
+  fullArticle?: FullArticleState | null;
+  /** Switches between the full article and the feed's own text. */
+  onToggleFullArticle?: () => void;
   onBack?: () => void;
   /** Focus target for narrow-viewport navigation (see App.tsx); optional so
    * standalone renders/tests are unaffected. */
@@ -61,8 +71,25 @@ export interface ReadingPaneProps {
   onNextPage?: () => void;
 }
 
+function fullArticleNotice(state: FullArticleState, link: string): string {
+  const site = /^https?:\/\/(?:www\.)?([^/:?#]+)/i.exec(link)?.[1] ?? "the site";
+  switch (state) {
+    case "loading":
+      return "This is a summary. Getting the full article…";
+    case "failed":
+      return `This is a summary. The full article could not be loaded from ${site}.`;
+    case "shown":
+      // Not "full": a paid article may still be cut.
+      return `Article text taken from ${site}.`;
+    case "hidden":
+      return "This is what the feed provides.";
+  }
+}
+
 interface ReadingPaneContentProps {
   entry: ReadingPaneEntry;
+  fullArticle?: FullArticleState | null;
+  onToggleFullArticle?: () => void;
   headingRef?: RefObject<HTMLHeadingElement>;
   page?: number;
   pageCount?: number;
@@ -71,6 +98,8 @@ interface ReadingPaneContentProps {
 
 function ReadingPaneContent({
   entry,
+  fullArticle,
+  onToggleFullArticle,
   headingRef,
   page,
   pageCount,
@@ -82,7 +111,9 @@ function ReadingPaneContent({
   // this entry is in so the correct notice text is shown below; `body`
   // picks whichever of content/summary is present, and is falsy when both
   // are null.
-  const isSummaryOnly = entry.content === null && entry.summary !== null;
+  // Some feeds put the whole article in the summary: calling that one would be wrong.
+  const isSummaryOnly =
+    entry.content === null && entry.summary !== null && looksLikeSummary(entry.summary);
   const hasNoContent = entry.content === null && entry.summary === null;
   const body = entry.content ?? entry.summary;
   const safeLink = toSafeHref(entry.link);
@@ -97,8 +128,20 @@ function ReadingPaneContent({
         <span>{entry.feedTitle}</span>
         <time dateTime={entry.publishedAt}>{formatPublished(entry.publishedAt)}</time>
       </p>
-      {isSummaryOnly && <p class="reading-pane__notice">This is a summary provided by the feed.</p>}
-      {hasNoContent && (
+      {fullArticle && (
+        <div class="reading-pane__notice reading-pane__full-article">
+          <p role="status">{fullArticleNotice(fullArticle, entry.link)}</p>
+          {(fullArticle === "shown" || fullArticle === "hidden") && (
+            <button type="button" class="btn" onClick={onToggleFullArticle}>
+              {fullArticle === "shown" ? "Show the feed's version" : "Show the full article"}
+            </button>
+          )}
+        </div>
+      )}
+      {!fullArticle && isSummaryOnly && (
+        <p class="reading-pane__notice">This is a summary provided by the feed.</p>
+      )}
+      {!fullArticle && hasNoContent && (
         <p class="reading-pane__notice">This feed provided no content for this entry.</p>
       )}
       {body &&
@@ -161,6 +204,8 @@ function PaginatedContent({
 
 export function ReadingPane({
   entry,
+  fullArticle,
+  onToggleFullArticle,
   onBack,
   headingRef,
   onToggleRead,
@@ -220,6 +265,8 @@ export function ReadingPane({
         <ReadingPaneContent
           key={entry.id}
           entry={entry}
+          fullArticle={fullArticle}
+          onToggleFullArticle={onToggleFullArticle}
           headingRef={headingRef}
           page={page}
           pageCount={pageCount}

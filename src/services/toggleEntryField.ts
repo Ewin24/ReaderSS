@@ -21,6 +21,7 @@ import type { ClockPort } from "../ports/ClockPort";
 import type { Entry } from "../domain/models/Entry";
 import type { LocalStorePort } from "../ports/LocalStorePort";
 import { describeError } from "../domain/errors/describeError";
+import { queueEntryWrite } from "./entryWrites";
 
 export interface ToggleFieldDeps {
   readonly localStore: LocalStorePort;
@@ -39,28 +40,13 @@ export type ToggleFieldResult =
   | { readonly status: "not-found" }
   | { readonly status: "error"; readonly message: string };
 
-/** The last write under way for each entry. */
-const writes = new Map<string, Promise<unknown>>();
-
-/**
- * One at a time per entry: each toggle writes the whole entry back, so two at
- * once (starring an article while opening it marks it read) would lose one.
- */
 export function toggleEntryField(
   deps: ToggleFieldDeps,
   entryId: string,
   nextValue: 0 | 1,
   binding: FieldBinding,
 ): Promise<ToggleFieldResult> {
-  const previous = writes.get(entryId);
-  const write = () => writeEntryField(deps, entryId, nextValue, binding);
-  // Never rejects: `writeEntryField` reports its failures as results.
-  const current = previous === undefined ? write() : previous.then(write);
-  writes.set(entryId, current);
-  void current.finally(() => {
-    if (writes.get(entryId) === current) writes.delete(entryId);
-  });
-  return current;
+  return queueEntryWrite(entryId, () => writeEntryField(deps, entryId, nextValue, binding));
 }
 
 async function writeEntryField(

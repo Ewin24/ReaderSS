@@ -23,6 +23,8 @@ export interface VisualSettings {
   readonly visualTheme: "flat" | "classic" | "clean";
   /** Single-key shortcuts (`src/app/useShortcuts.ts`). */
   readonly shortcuts: "on" | "off";
+  /** Whether opening a summary gets the rest from the article's page. */
+  readonly fullArticles: "on" | "off";
 }
 
 export const THEME_OPTIONS = ["light", "dark", "auto"] as const;
@@ -41,6 +43,7 @@ export const VISUAL_THEME_OPTIONS = ["flat", "classic", "clean"] as const;
 export type VisualTheme = (typeof VISUAL_THEME_OPTIONS)[number];
 
 export const SHORTCUT_OPTIONS = ["on", "off"] as const;
+export const FULL_ARTICLE_OPTIONS = ["on", "off"] as const;
 
 /** Human-readable labels for the design-theme control group (SettingsPanel). */
 export const VISUAL_THEME_LABELS: Record<VisualTheme, string> = {
@@ -56,6 +59,7 @@ export const DEFAULT_VISUAL_SETTINGS: VisualSettings = {
   navMode: "auto",
   visualTheme: "flat",
   shortcuts: "on",
+  fullArticles: "on",
 };
 
 /** Key under which the settings record is stored in the `config` store. */
@@ -104,5 +108,6 @@ export function normalizeVisualSettings(raw: unknown): VisualSettings {
       ? raw.visualTheme
       : DEFAULT_VISUAL_SETTINGS.visualTheme,
     shortcuts: raw.shortcuts === "off" ? "off" : DEFAULT_VISUAL_SETTINGS.shortcuts,
+    fullArticles: raw.fullArticles === "off" ? "off" : DEFAULT_VISUAL_SETTINGS.fullArticles,
   };
 }

@@ -8,6 +8,9 @@
 
 export const MAX_BODY_BYTES = 5 * 1024 * 1024; // 5 MiB
 
+/** A web page is mostly its text; the largest measured was under 1 MiB. */
+export const MAX_PAGE_BYTES = 2 * 1024 * 1024;
+
 export class PayloadTooLargeError extends Error {
   constructor(limitBytes: number) {
     super(`response body exceeded the ${limitBytes}-byte limit`);

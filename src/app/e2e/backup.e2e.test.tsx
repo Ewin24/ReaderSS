@@ -1,3 +1,4 @@
+import { articleSourceStub } from "../../test/doubles/articleSourceStub";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/preact";
 import { createIdbLocalStore } from "../../adapters/store/idbLocalStore";
@@ -27,6 +28,7 @@ async function renderBackup() {
         feedSource: { fetchFeed: vi.fn() },
         feedParser: { parse: vi.fn() },
         opmlCodec: opmlCodecStub,
+        articleSource: articleSourceStub,
       }}
     >
       <BackupContainer onRestored={onRestored} />

@@ -89,13 +89,14 @@ function readFeed(raw: unknown): Feed | null {
 function readEntry(raw: unknown): Entry | null {
   if (!isRaw(raw)) return null;
   const { id, feedId, guid, contentHash, title, link, author, publishedAt, fetchedAt } = raw;
-  const { summaryHtml, contentHtml, hasFullContent, updatedAt } = raw;
+  const { summaryHtml, contentHtml, articleHtml, hasFullContent, updatedAt } = raw;
   const { read, readChangedAt, starred, starredChangedAt } = raw;
   if (!isText(id) || !isText(feedId) || !isString(contentHash)) return null;
   if (!isString(title) || !isString(link)) return null;
   if (!isDate(publishedAt) || !isDate(fetchedAt)) return null;
   if (!isOptional(guid, isString) || !isOptional(author, isString)) return null;
   if (!isOptional(summaryHtml, isString) || !isOptional(contentHtml, isString)) return null;
+  if (!isOptional(articleHtml, isString)) return null;
   if (!isFlag(read) || !isOptional(readChangedAt, isDate)) return null;
   if (!isFlag(starred) || !isOptional(starredChangedAt, isDate)) return null;
   // A star without its date would be invisible to the starred list.
@@ -115,6 +116,7 @@ function readEntry(raw: unknown): Entry | null {
       contentHtml,
       hasFullContent: hasFullContent === 1 ? 1 : 0,
     }),
+    ...(articleHtml && { articleHtml }),
     read,
     readChangedAt: readChangedAt ? toIso(readChangedAt) : null,
     starred,
@@ -175,15 +177,19 @@ function isNewer(incoming: string | null, stored: string | null): boolean {
 }
 
 /** Read and starred each follow whichever side changed them last. The stored
- * content stays: it is at least as fresh. Returns `stored` itself when there is
+ * content stays: it is at least as fresh; only a full article it lacks is taken,
+ * when both are the same version of the entry. Returns `stored` itself when there is
  * nothing to change. */
 export function mergeEntry(stored: Entry, incoming: Entry): Entry {
   const read = isNewer(incoming.readChangedAt, stored.readChangedAt);
   const starred = isNewer(incoming.starredChangedAt, stored.starredChangedAt);
-  if (!read && !starred) return stored;
+  const article =
+    !stored.articleHtml && incoming.articleHtml && stored.contentHash === incoming.contentHash;
+  if (!read && !starred && !article) return stored;
   return {
     ...stored,
     ...(read && { read: incoming.read, readChangedAt: incoming.readChangedAt }),
+    ...(article && { articleHtml: incoming.articleHtml }),
     ...(starred && { starred: incoming.starred, starredChangedAt: incoming.starredChangedAt }),
   };
 }

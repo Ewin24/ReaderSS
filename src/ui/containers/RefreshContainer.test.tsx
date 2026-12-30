@@ -1,3 +1,4 @@
+import { articleSourceStub } from "../../test/doubles/articleSourceStub";
 import { opmlCodecStub } from "../../test/doubles/opmlCodecStub";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/preact";
@@ -63,7 +64,14 @@ function renderContainer(
 ) {
   return render(
     <ServicesProvider
-      services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      services={{
+        localStore,
+        clock,
+        feedSource,
+        feedParser,
+        opmlCodec: opmlCodecStub,
+        articleSource: articleSourceStub,
+      }}
     >
       <RefreshContainer onRefreshed={onRefreshed} />
     </ServicesProvider>,
@@ -170,6 +178,7 @@ describe("RefreshContainer — refreshing on its own", () => {
           feedSource: { fetchFeed },
           feedParser,
           opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
         }}
       >
         <RefreshContainer autoRefresh onRefreshed={onRefreshed} />
@@ -228,6 +237,7 @@ describe("RefreshContainer — refreshing on its own", () => {
           feedSource: { fetchFeed },
           feedParser,
           opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
         }}
       >
         <RefreshContainer autoRefresh onRefreshed={onRefreshed} />
@@ -286,6 +296,7 @@ describe("RefreshContainer — refreshing on its own", () => {
           feedSource: { fetchFeed },
           feedParser,
           opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
         }}
       >
         <RefreshContainer autoRefresh />

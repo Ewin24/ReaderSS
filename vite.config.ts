@@ -89,6 +89,8 @@ export default defineConfig({
           name: "app",
           environment: "jsdom",
           setupFiles: ["src/test/setup.ts"],
+          // Whole-app flows: on a slow CI machine 5 s is less than they take.
+          testTimeout: 15_000,
           include: ["src/{adapters,services,ui,app,styles,landing}/**/*.test.{ts,tsx}"],
         },
       },

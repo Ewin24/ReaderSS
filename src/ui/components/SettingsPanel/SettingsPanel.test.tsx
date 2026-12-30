@@ -20,6 +20,7 @@ const settings: VisualSettings = {
   navMode: "auto",
   visualTheme: "flat",
   shortcuts: "on",
+  fullArticles: "on",
 };
 
 describe("SettingsPanel", () => {

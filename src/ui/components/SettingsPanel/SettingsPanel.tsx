@@ -1,6 +1,6 @@
 /**
- * Presentational settings panel: six control groups (theme, font family,
- * font size, nav mode, design, shortcuts), props-in / callbacks-out. This component never
+ * Presentational settings panel: seven control groups (theme, font family,
+ * font size, nav mode, design, full articles, shortcuts), props-in / callbacks-out. This component never
  * touches the store or the DOM — it renders the current `settings` and
  * reports each change via `onUpdateSettings` with the smallest partial patch.
  * Persistence is the SettingsProvider's job; this panel is pure UI.
@@ -9,6 +9,7 @@ import type { VisualSettings } from "../../../domain/visual/visualSettings";
 import {
   FONT_FAMILY_OPTIONS,
   FONT_SIZE_OPTIONS,
+  FULL_ARTICLE_OPTIONS,
   NAV_MODE_OPTIONS,
   SHORTCUT_OPTIONS,
   THEME_OPTIONS,
@@ -54,6 +55,11 @@ const NAV_LABELS: Record<string, string> = {
 const SHORTCUT_LABELS: Record<string, string> = {
   on: "On: J next, K previous, S star, M read",
   off: "Off",
+};
+
+const FULL_ARTICLE_LABELS: Record<string, string> = {
+  on: "Get them from the site",
+  off: "Show only what the feed gives",
 };
 
 function optionList(values: readonly string[], labels: Record<string, string>): Option[] {
@@ -134,6 +140,15 @@ export function SettingsPanel({ settings, onUpdateSettings }: SettingsPanelProps
         current={settings.visualTheme}
         onChange={(value) =>
           onUpdateSettings({ visualTheme: value as VisualSettings["visualTheme"] })
+        }
+      />
+      <ControlGroup
+        legend="Full articles"
+        name="full-articles"
+        options={optionList(FULL_ARTICLE_OPTIONS, FULL_ARTICLE_LABELS)}
+        current={settings.fullArticles}
+        onChange={(value) =>
+          onUpdateSettings({ fullArticles: value as VisualSettings["fullArticles"] })
         }
       />
       <ControlGroup

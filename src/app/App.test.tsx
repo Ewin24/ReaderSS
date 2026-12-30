@@ -1,3 +1,4 @@
+import { articleSourceStub } from "../test/doubles/articleSourceStub";
 import { feedsmithOpmlCodec } from "../adapters/opml/feedsmithOpmlCodec";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within, act } from "@testing-library/preact";
@@ -145,7 +146,14 @@ function renderApp(
 ) {
   return render(
     <ServicesProvider
-      services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+      services={{
+        localStore,
+        clock,
+        feedSource,
+        feedParser,
+        opmlCodec: feedsmithOpmlCodec,
+        articleSource: articleSourceStub,
+      }}
     >
       <SettingsProvider>
         <SanitizerContext.Provider value={identitySanitize}>
@@ -314,7 +322,14 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -358,7 +373,14 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -388,7 +410,14 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -414,7 +443,14 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -473,7 +509,14 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -543,7 +586,14 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -968,6 +1018,7 @@ describe("App", () => {
             feedSource: feedSourceStub,
             feedParser: feedParserStub,
             opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
           }}
         >
           <SettingsProvider>
@@ -1042,6 +1093,7 @@ describe("App", () => {
             feedSource: feedSourceStub,
             feedParser: feedParserStub,
             opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
           }}
         >
           <SettingsProvider>
@@ -1076,6 +1128,7 @@ describe("App", () => {
             feedSource: feedSourceStub,
             feedParser: feedParserStub,
             opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
           }}
         >
           <SettingsProvider>
@@ -1410,6 +1463,35 @@ describe("App — opening a search result", () => {
       screen.getByRole("button", { name: /^deep buried needle, .*unread/i }),
     ).toBeInTheDocument();
   });
+
+  it("pages the list even when the result is opened right after the feeds arrive", async () => {
+    // The effects of a render run a moment after it. One left over from before
+    // the click used to see the old feed and throw the jump away.
+    stubMatchMedia(true);
+    const buried: AppEntry[] = Array.from({ length: 25 }, (_, i) => ({
+      ...entries[0],
+      id: `entry-${i + 1}`,
+      feedId: "feed-2",
+      title: i === 0 ? "Deep buried needle" : `Article ${i + 1}`,
+      publishedAt: new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString(),
+    }));
+    const store = searchableStore("paginated", buried);
+    renderApp({}, store);
+    await screen.findByRole("searchbox");
+    typeSearch("buried needle");
+    const name = /^deep buried needle, in ars technica/i;
+    await screen.findByRole("button", { name });
+
+    // Click between a render and its effects, whichever render that is.
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      screen.getByRole("button", { name }).click();
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    screen.getByRole("button", { name: /^hacker news/i }).click();
+
+    await waitFor(() => expect(screen.getByText("Page 2 of 2")).toBeInTheDocument());
+  });
 });
 
 /** Behavior of the store-driven shell that only shows up across reloads. */
@@ -1687,6 +1769,7 @@ describe("App — Explore", () => {
           feedSource: { fetchFeed },
           feedParser: realFeedParser,
           opmlCodec: feedsmithOpmlCodec,
+          articleSource: articleSourceStub,
         }}
       >
         <SettingsProvider>
@@ -1800,7 +1883,7 @@ describe("App — Explore", () => {
 });
 
 describe("App — finding your way", () => {
-  async function renderLibrary(count: number) {
+  async function renderLibrary(count: number, articleSource = articleSourceStub) {
     const db = await openReaderSSDatabase();
     const localStore = createIdbLocalStore(db);
     for (const feed of await localStore.listFeeds()) await localStore.deleteFeed(feed.id);
@@ -1825,6 +1908,7 @@ describe("App — finding your way", () => {
           feedSource: { fetchFeed: vi.fn() },
           feedParser: realFeedParser,
           opmlCodec: feedsmithOpmlCodec,
+          articleSource,
         }}
       >
         <SettingsProvider>
@@ -1834,8 +1918,94 @@ describe("App — finding your way", () => {
         </SettingsProvider>
       </ServicesProvider>,
     );
-    return { container, close: () => db.close() };
+    return { container, localStore, close: () => db.close() };
   }
+
+  describe("an article whose feed only gives a summary", () => {
+    const FULL = `<p>${"The whole story. ".repeat(60)}</p>`;
+    const pane = () => within(screen.getByRole("region", { name: "Reading pane" }));
+
+    it("is completed from its site, kept, and can go back to the feed's version", async () => {
+      stubMatchMedia(true);
+      const fetchArticle = vi.fn(async () => FULL);
+      const { localStore, close } = await renderLibrary(2, { fetchArticle });
+      fireEvent.click(await screen.findByRole("button", { name: /^post 1,/i }));
+      expect(pane().getByRole("status")).toHaveTextContent(/getting the full article/i);
+
+      expect(await pane().findByText(/the whole story/i)).toBeInTheDocument();
+      expect(pane().getByRole("status")).toHaveTextContent(
+        "Article text taken from site1.example.",
+      );
+      expect(pane().getByRole("link", { name: /original article/i })).toBeInTheDocument();
+      expect(fetchArticle).toHaveBeenCalledExactlyOnceWith("https://site1.example/feed/1");
+      // Opening it also marked it read: neither write undid the other.
+      await waitFor(async () => {
+        const [entry] = await localStore.listEntriesByFeed("https://site1.example/feed");
+        expect(entry).toMatchObject({ articleHtml: FULL, read: 1 });
+      });
+
+      fireEvent.click(pane().getByRole("button", { name: "Show the feed's version" }));
+      expect(pane().queryByText(/the whole story/i)).not.toBeInTheDocument();
+      fireEvent.click(pane().getByRole("button", { name: "Show the full article" }));
+      expect(pane().getByText(/the whole story/i)).toBeInTheDocument();
+      expect(fetchArticle).toHaveBeenCalledTimes(1);
+      close();
+    });
+
+    it("says so when the site does not give it", async () => {
+      stubMatchMedia(true);
+      const { close } = await renderLibrary(2);
+      fireEvent.click(await screen.findByRole("button", { name: /^post 2,/i }));
+      expect(
+        await pane().findByText(/could not be loaded from site2\.example/i),
+      ).toBeInTheDocument();
+      close();
+    });
+
+    it("is asked for once, however often it is opened", async () => {
+      stubMatchMedia(true);
+      let answer: (html: string) => void = () => {};
+      const fetchArticle = vi.fn(() => new Promise<string>((resolve) => (answer = resolve)));
+      const { close } = await renderLibrary(2, { fetchArticle });
+      const open = async (name: RegExp) =>
+        fireEvent.click(await screen.findByRole("button", { name }));
+      const wait = () => new Promise((resolve) => setTimeout(resolve, 400));
+
+      // Back while it is still on its way.
+      await open(/^post 1,/i);
+      await waitFor(() => expect(fetchArticle).toHaveBeenCalledTimes(1));
+      fireEvent.click(screen.getByRole("button", { name: /^site 1,/i }));
+      await open(/^post 1,/i);
+      await wait();
+      expect(fetchArticle).toHaveBeenCalledTimes(1);
+
+      // Its page says no more than the feed.
+      answer("<p>Short.</p>");
+      await waitFor(() => expect(pane().queryByRole("status")).not.toBeInTheDocument());
+      fireEvent.click(screen.getByRole("button", { name: /^site 2,/i }));
+      fireEvent.click(screen.getByRole("button", { name: /^site 1,/i }));
+      await open(/^post 1,/i);
+      await wait();
+      expect(pane().queryByRole("status")).not.toBeInTheDocument();
+      expect(fetchArticle).toHaveBeenCalledTimes(1);
+      close();
+    });
+
+    it("is left alone when the setting is off", async () => {
+      stubMatchMedia(true);
+      const fetchArticle = vi.fn(async () => FULL);
+      const { localStore, close } = await renderLibrary(2, { fetchArticle });
+      const post = await screen.findByRole("button", { name: /^post 1,/i });
+      fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+      fireEvent.click(screen.getByRole("radio", { name: "Show only what the feed gives" }));
+      fireEvent.click(post);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      expect(fetchArticle).not.toHaveBeenCalled();
+      expect(pane().queryByRole("status")).not.toBeInTheDocument();
+      await localStore.putConfigValue("visual", undefined);
+      close();
+    });
+  });
 
   it("opens on everything unread, naming each article's feed", async () => {
     stubMatchMedia(true);

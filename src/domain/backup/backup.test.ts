@@ -39,6 +39,27 @@ describe("backup file", () => {
     expect(parsed).toEqual({ status: "ok", feeds: [feed], entries: [entry], skippedCount: 0 });
   });
 
+  it("keeps the full article fetched from the site, and skips a damaged one", () => {
+    const entry = {
+      ...createEntry({
+        id: "e",
+        feedId: "f",
+        contentHash: "h",
+        title: "T",
+        link: "",
+        publishedAt: "2026-12-30T00:00:00.000Z",
+        fetchedAt: "2026-12-30T00:00:00.000Z",
+      }),
+      articleHtml: "<p>Full</p>",
+    };
+    const text = serializeBackup(
+      [],
+      [entry, { ...entry, id: "x", articleHtml: 3 as never }],
+      "2026-12-30T00:00:00.000Z",
+    );
+    expect(parseBackup(text)).toMatchObject({ entries: [entry], skippedCount: 1 });
+  });
+
   it("stores dates in the one form the indexes sort by, and keeps one record per id", () => {
     const parsed = parseBackup(
       file([feed, feed], [entry, { ...entry, publishedAt: "Thu, 01 Jan 2026 00:00:00 GMT" }]),
@@ -99,6 +120,19 @@ describe("merging a backup into what is stored", () => {
     const cleared = { ...feed, note: null, folder: null };
 
     expect(mergeFeed(cleared, feed)).toBe(cleared);
+  });
+
+  it("fills in a full article that is missing, for the same version of the entry", () => {
+    const stored = createEntry({
+      ...{ id: "e", feedId: "f", contentHash: "h", title: "T", link: "" },
+      ...{ publishedAt: "2026-12-30T00:00:00.000Z", fetchedAt: "2026-12-30T00:00:00.000Z" },
+    });
+    const incoming = { ...stored, articleHtml: "<p>Full</p>" };
+    expect(mergeEntry(stored, incoming)).toEqual(incoming);
+    const mine = { ...stored, articleHtml: "<p>Mine</p>" };
+    expect(mergeEntry(mine, incoming)).toBe(mine);
+    const corrected = { ...stored, contentHash: "h2" };
+    expect(mergeEntry(corrected, incoming)).toBe(corrected);
   });
 
   it("takes each state from whichever side changed it last, and keeps the stored content", () => {

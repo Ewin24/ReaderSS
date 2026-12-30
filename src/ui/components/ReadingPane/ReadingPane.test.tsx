@@ -33,6 +33,22 @@ function renderReadingPane(props: ReadingPaneProps) {
   );
 }
 
+it("does not call it a summary when the feed put the whole article there", () => {
+  const entry = {
+    ...{ id: "e", title: "T", feedTitle: "F", publishedAt: "2026-12-30T00:00:00.000Z" },
+    ...{ link: "https://example.com/", content: null, read: 1 as const, starred: 0 as const },
+  };
+  const pane = (summary: string) => (
+    <SanitizerContext.Provider value={(html) => html}>
+      <ReadingPane entry={{ ...entry, summary }} />
+    </SanitizerContext.Provider>
+  );
+  const { rerender } = render(pane("<p>Short.</p>"));
+  expect(screen.getByText(/this is a summary/i)).toBeInTheDocument();
+  rerender(pane(`<p>${"word ".repeat(400)}</p>`));
+  expect(screen.queryByText(/this is a summary/i)).not.toBeInTheDocument();
+});
+
 describe("ReadingPane", () => {
   it("is a landmark region", () => {
     renderReadingPane({ entry: null });
