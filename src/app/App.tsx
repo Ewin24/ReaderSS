@@ -217,24 +217,29 @@ export function App({
    * right article and leave the list sitting on page one, with the reader
    * looking at a reading pane whose entry is nowhere in the list beside it.
    */
-  const pendingSearchEntryRef = useRef<{ feedId: string; entryId: string } | null>(null);
+  // State, not a ref: it has to change in the same render as the selected feed.
+  // An effect left over from the render before the click would otherwise see the
+  // new request with the old feed, and throw it away.
+  const [pendingSearchEntry, setPendingSearchEntry] = useState<{
+    feedId: string;
+    entryId: string;
+  } | null>(null);
 
   useEffect(() => {
-    const pending = pendingSearchEntryRef.current;
-    if (pending === null) return;
-    if (pending.feedId !== selectedFeedId) {
+    if (pendingSearchEntry === null) return;
+    if (pendingSearchEntry.feedId !== selectedFeedId) {
       // Something else navigated in the meantime; that wins.
-      pendingSearchEntryRef.current = null;
+      setPendingSearchEntry(null);
       return;
     }
-    const index = entryListItems.findIndex((item) => item.id === pending.entryId);
+    const index = entryListItems.findIndex((item) => item.id === pendingSearchEntry.entryId);
     // NOT found is not a failure yet: this feed's entries may still be loading.
     // Held rather than dropped, so the jump happens on the render where they
     // actually arrive.
     if (index < 0) return;
-    pendingSearchEntryRef.current = null;
+    setPendingSearchEntry(null);
     goToListPage(Math.floor(index / PAGINATED_PAGE_SIZE) + 1);
-  }, [entryListItems, selectedFeedId, goToListPage]);
+  }, [pendingSearchEntry, entryListItems, selectedFeedId, goToListPage]);
 
   // Content pagination (navMode=paginated): the reading pane's body is split
   // into pages. `contentBody` is what `ReadingPane` renders (`content` else
@@ -303,18 +308,18 @@ export function App({
    * ARTICLE result selects its feed AND the article -- possibly a feed other
    * than the one being read, which is the whole point of searching the library
    * rather than the open list -- and opens the reading pane on a narrow
-   * viewport. The list page catches up through `pendingSearchEntryRef` above,
+   * viewport. The list page catches up through `pendingSearchEntry` above,
    * once that feed's entries have loaded.
    */
   const handleSearchResult = useCallback((result: SearchResult) => {
     if (result.kind === "feed") {
-      pendingSearchEntryRef.current = null;
+      setPendingSearchEntry(null);
       setSelectedFeedId(result.feedId);
       setSelectedEntryId(null);
       setMobileView("list");
       return;
     }
-    pendingSearchEntryRef.current = { feedId: result.feedId, entryId: result.entryId };
+    setPendingSearchEntry({ feedId: result.feedId, entryId: result.entryId });
     setSelectedFeedId(result.feedId);
     setSelectedEntryId(result.entryId);
     setMobileView("reading");

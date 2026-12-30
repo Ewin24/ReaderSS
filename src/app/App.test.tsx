@@ -1463,6 +1463,35 @@ describe("App — opening a search result", () => {
       screen.getByRole("button", { name: /^deep buried needle, .*unread/i }),
     ).toBeInTheDocument();
   });
+
+  it("pages the list even when the result is opened right after the feeds arrive", async () => {
+    // The effects of a render run a moment after it. One left over from before
+    // the click used to see the old feed and throw the jump away.
+    stubMatchMedia(true);
+    const buried: AppEntry[] = Array.from({ length: 25 }, (_, i) => ({
+      ...entries[0],
+      id: `entry-${i + 1}`,
+      feedId: "feed-2",
+      title: i === 0 ? "Deep buried needle" : `Article ${i + 1}`,
+      publishedAt: new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString(),
+    }));
+    const store = searchableStore("paginated", buried);
+    renderApp({}, store);
+    await screen.findByRole("searchbox");
+    typeSearch("buried needle");
+    const name = /^deep buried needle, in ars technica/i;
+    await screen.findByRole("button", { name });
+
+    // Click between a render and its effects, whichever render that is.
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      screen.getByRole("button", { name }).click();
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    screen.getByRole("button", { name: /^hacker news/i }).click();
+
+    await waitFor(() => expect(screen.getByText("Page 2 of 2")).toBeInTheDocument());
+  });
 });
 
 /** Behavior of the store-driven shell that only shows up across reloads. */

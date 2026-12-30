@@ -39,6 +39,7 @@ const RSS2_FIXTURE = readFileSync(join(FIXTURES_DIR, "rss2.xml"), "utf8");
 const FEED_URL = "https://example.com/feed.xml";
 
 const server = setupServer(
+  http.get("/api/article", () => new HttpResponse(null, { status: 502 })),
   http.get("/api/feed", ({ request }) => {
     const target = new URL(request.url).searchParams.get("url");
     if (target !== FEED_URL) {
