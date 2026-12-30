@@ -1,3 +1,4 @@
+import { articleSourceStub } from "../../test/doubles/articleSourceStub";
 /**
  * Container contract: the file's text really reaches `importOpml`, real
  * subscriptions are written through the real service chain, the export really
@@ -67,6 +68,7 @@ function renderContainer(
     feedSource: { fetchFeed: vi.fn().mockResolvedValue(okFetch()) } as FeedSourcePort,
     feedParser,
     opmlCodec: feedsmithOpmlCodec,
+    articleSource: articleSourceStub,
     ...overrides,
   };
   const rendered = render(

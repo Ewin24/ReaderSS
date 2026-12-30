@@ -8,6 +8,7 @@
  */
 import { createContext, type ComponentChildren } from "preact";
 import { useContext } from "preact/hooks";
+import type { ArticleSourcePort } from "../../ports/ArticleSourcePort";
 import type { ClockPort } from "../../ports/ClockPort";
 import type { FeedParserPort } from "../../ports/FeedParserPort";
 import type { FeedSourcePort } from "../../ports/FeedSourcePort";
@@ -36,6 +37,7 @@ export interface Services {
    * then fail at click time, which is worse than a wiring error at startup.
    */
   readonly opmlCodec: OpmlCodecPort;
+  readonly articleSource: ArticleSourcePort;
 }
 
 const ServicesContext = createContext<Services | null>(null);

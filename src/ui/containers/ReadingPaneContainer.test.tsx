@@ -1,3 +1,4 @@
+import { articleSourceStub } from "../../test/doubles/articleSourceStub";
 import { opmlCodecStub } from "../../test/doubles/opmlCodecStub";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/preact";
@@ -108,7 +109,14 @@ describe("ReadingPaneContainer", () => {
 
     render(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <ReadingPaneContainer entry={toReadingPaneEntry(entry)} onEntryChanged={onEntryChanged} />
       </ServicesProvider>,
@@ -128,7 +136,14 @@ describe("ReadingPaneContainer", () => {
 
     render(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <ReadingPaneContainer entry={toReadingPaneEntry(entry)} />
       </ServicesProvider>,
@@ -147,7 +162,14 @@ describe("ReadingPaneContainer", () => {
 
     render(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <ReadingPaneContainer entry={toReadingPaneEntry(entry)} />
       </ServicesProvider>,
@@ -172,7 +194,14 @@ describe("ReadingPaneContainer", () => {
 
     render(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <ReadingPaneContainer
           entry={toReadingPaneEntry(entry)}
@@ -197,7 +226,14 @@ describe("ReadingPaneContainer", () => {
 
     render(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <ReadingPaneContainer entry={toReadingPaneEntry(entry)} onToggleError={onToggleError} />
       </ServicesProvider>,
@@ -216,7 +252,14 @@ describe("ReadingPaneContainer", () => {
 
     render(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <ReadingPaneContainer entry={toReadingPaneEntry(entry)} />
       </ServicesProvider>,
@@ -243,7 +286,14 @@ describe("ReadingPaneContainer", () => {
 
     render(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <LiveEntryHarness initialEntry={toReadingPaneEntry(entry)} localStore={localStore} />
       </ServicesProvider>,

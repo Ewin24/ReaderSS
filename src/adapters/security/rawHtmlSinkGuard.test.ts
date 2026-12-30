@@ -49,6 +49,8 @@ const IGNORED_DIR_NAMES = new Set(["node_modules", "dist", ".wrangler", "coverag
 const SCANNABLE_EXTENSIONS = [".ts", ".tsx"];
 
 const RAW_HTML_SINK_ALLOWED_FILE = join("src", "ui", "components", "SafeHtml", "SafeHtml.tsx");
+// Parses pages into an inert document, never the app's: see its module comment.
+const RAW_HTML_PARSER_ALLOWED_FILE = join("src", "adapters", "article", "extractArticle.ts");
 const DOMPURIFY_ALLOWED_DIR = join("src", "adapters", "security") + "\\";
 const DOMPURIFY_ALLOWED_DIR_POSIX = "src/adapters/security/";
 
@@ -116,9 +118,14 @@ describe("raw HTML sink guard (enforcement layer 3 of 3)", () => {
     expect(files.length).toBeGreaterThan(10);
   });
 
-  it("no file outside SafeHtml.tsx assigns dangerouslySetInnerHTML/.innerHTML/.outerHTML/insertAdjacentHTML", () => {
+  it("no file outside SafeHtml.tsx and extractArticle.ts uses dangerouslySetInnerHTML/.innerHTML/.outerHTML/insertAdjacentHTML", () => {
     const violations = files
-      .filter((file) => relative(REPO_ROOT, file) !== RAW_HTML_SINK_ALLOWED_FILE)
+      .filter(
+        (file) =>
+          ![RAW_HTML_SINK_ALLOWED_FILE, RAW_HTML_PARSER_ALLOWED_FILE].includes(
+            relative(REPO_ROOT, file),
+          ),
+      )
       .filter((file) => RAW_HTML_SINK_PATTERN.test(readFileSync(file, "utf8")))
       .map((file) => relative(REPO_ROOT, file));
 
@@ -126,6 +133,14 @@ describe("raw HTML sink guard (enforcement layer 3 of 3)", () => {
       violations,
       `raw HTML sink found outside ${RAW_HTML_SINK_ALLOWED_FILE}: ${violations.join(", ")}`,
     ).toEqual([]);
+  });
+
+  it("extractArticle.ts only parses and reads: it writes no HTML anywhere", () => {
+    const content = readFileSync(join(REPO_ROOT, RAW_HTML_PARSER_ALLOWED_FILE), "utf8");
+    expect(content).toMatch(/new DOMParser\(\)\.parseFromString\(/);
+    expect(content).not.toMatch(
+      /(?:innerHTML|outerHTML|srcdoc)\s*\+?=[^=]|insertAdjacentHTML|setHTMLUnsafe|createContextualFragment|document\.write|\bdocument\./,
+    );
   });
 
   it("SafeHtml.tsx itself does still contain the one allowed sink (the guard is not vacuously passing)", () => {

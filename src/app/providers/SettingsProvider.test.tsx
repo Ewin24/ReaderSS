@@ -1,3 +1,4 @@
+import { articleSourceStub } from "../../test/doubles/articleSourceStub";
 import { feedsmithOpmlCodec } from "../../adapters/opml/feedsmithOpmlCodec";
 /**
  * Tests for SettingsProvider and useVisualSettings.
@@ -89,7 +90,14 @@ const feedParser: FeedParserPort = { parse: vi.fn() };
 function renderProvider(localStore: LocalStorePort, children: h.JSX.Element) {
   return render(
     <ServicesProvider
-      services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+      services={{
+        localStore,
+        clock,
+        feedSource,
+        feedParser,
+        opmlCodec: feedsmithOpmlCodec,
+        articleSource: articleSourceStub,
+      }}
     >
       <SettingsProvider>{children}</SettingsProvider>
     </ServicesProvider>,

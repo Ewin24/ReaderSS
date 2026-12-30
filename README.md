@@ -200,6 +200,21 @@ does not have to be scrolled end to end. The ungrouped pile folds too.
 > better trade. Drag and drop could be added *on top* of it later as a
 > shortcut, never as the only way.
 
+### Full articles
+
+Many sites put only a summary in their feed. When you open one of those, the app
+gets the article's own page through the relay, takes the text and images out of it
+(with [Readability](https://github.com/mozilla/readability), the engine of
+Firefox's reader view) and shows them in the reading pane. The text is kept with
+the article: it is there offline, in searches and in backups.
+
+- "Show the feed's version" goes back to what the feed sent, and "Read the
+  original article" still opens the site.
+- It does not work everywhere. Some sites refuse the relay, and paid articles stay
+  cut. The app says so and leaves the summary.
+- The relay sees the address of each article it is asked for, as it does with
+  feeds, and stores nothing. To avoid it, turn off **Settings → Full articles**.
+
 ### Searching your library
 
 The search box sits above the three panes and searches **everything you have
@@ -334,8 +349,6 @@ Stated plainly, not implied:
   much you have stored.
 - **No tags.** A feed belongs to at most one collection (see
   [Collections](#collections)), not to several at once.
-- **No article extraction.** Feeds that provide only a summary link out to
-  the original article instead of fetching full content.
 
 ---
 
@@ -352,7 +365,7 @@ Stated plainly, not implied:
 | `src/ui/components/` | Presentational components — props in, callbacks out, no port/service imports. |
 | `src/ui/containers/` | Binds components to real services via context. |
 | `src/app/` | Composition root: wires adapters to services, providers, top-level `App.tsx`. |
-| `worker/` | The Cloudflare Worker: feed relay (`routes/feed.ts`), origin/SSRF guards (`guards/`), security headers (`headers/`). |
+| `worker/` | The Cloudflare Worker: relay for feeds and article pages (`routes/`, sharing `lib/relay.ts`), origin/SSRF guards (`guards/`), security headers (`headers/`). |
 | `shared/` | The only code imported by both `src/**` and `worker/**` (currently the relay error-code taxonomy). |
 
 ### Dependency direction (ESLint-enforced)
@@ -401,7 +414,7 @@ silently leaving it unproven.
 
 ### Security boundary 2: the relay's SSRF guard
 
-The relay (`worker/routes/feed.ts`) validates every hop of a redirect
+The relay (`worker/lib/relay.ts`, shared by both routes) validates every hop of a redirect
 chain, not just the URL the client submitted — a redirect can point
 somewhere the original URL didn't, so the guard (`worker/guards/targetUrlGuard.ts`)
 re-runs on every `Location` header, up to a 3-hop cap. `fetch()` is called
@@ -424,8 +437,13 @@ Two things this guard does **not** do, stated explicitly:
   runs could resolve to a private address by the time the actual outbound
   fetch happens.
 
-The relay also enforces a content-type allow-list (RSS/Atom/RDF/XML/JSON
-feed types only), a 5 MiB streamed response-size cap that aborts as soon as
+An article's page is somebody else's HTML, so `/api/article` never answers with a
+type a browser would render: it leaves as `application/octet-stream`, is parsed in
+an inert document (`src/adapters/article/extractArticle.ts`), and its text goes
+through the same sanitizer as feeds.
+
+The relay also enforces a content-type allow-list (RSS/Atom/RDF/XML/JSON for
+feeds, HTML for articles), a 5 MiB (2 MiB for articles) streamed response-size cap that aborts as soon as
 the cap is crossed (never trusting `Content-Length`), and a single 10-second
 cumulative deadline covering the whole request including every redirect hop
 — not a fresh timer per hop.

@@ -1,3 +1,4 @@
+import { articleSourceStub } from "../test/doubles/articleSourceStub";
 import { feedsmithOpmlCodec } from "../adapters/opml/feedsmithOpmlCodec";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within, act } from "@testing-library/preact";
@@ -145,7 +146,14 @@ function renderApp(
 ) {
   return render(
     <ServicesProvider
-      services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+      services={{
+        localStore,
+        clock,
+        feedSource,
+        feedParser,
+        opmlCodec: feedsmithOpmlCodec,
+        articleSource: articleSourceStub,
+      }}
     >
       <SettingsProvider>
         <SanitizerContext.Provider value={identitySanitize}>
@@ -314,7 +322,14 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -358,7 +373,14 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -388,7 +410,14 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -414,7 +443,14 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -473,7 +509,14 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -543,7 +586,14 @@ describe("App", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: feedsmithOpmlCodec }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
+          }}
         >
           <SettingsProvider>
             <SanitizerContext.Provider value={identitySanitize}>
@@ -968,6 +1018,7 @@ describe("App", () => {
             feedSource: feedSourceStub,
             feedParser: feedParserStub,
             opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
           }}
         >
           <SettingsProvider>
@@ -1042,6 +1093,7 @@ describe("App", () => {
             feedSource: feedSourceStub,
             feedParser: feedParserStub,
             opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
           }}
         >
           <SettingsProvider>
@@ -1076,6 +1128,7 @@ describe("App", () => {
             feedSource: feedSourceStub,
             feedParser: feedParserStub,
             opmlCodec: feedsmithOpmlCodec,
+            articleSource: articleSourceStub,
           }}
         >
           <SettingsProvider>
@@ -1687,6 +1740,7 @@ describe("App — Explore", () => {
           feedSource: { fetchFeed },
           feedParser: realFeedParser,
           opmlCodec: feedsmithOpmlCodec,
+          articleSource: articleSourceStub,
         }}
       >
         <SettingsProvider>
@@ -1800,7 +1854,7 @@ describe("App — Explore", () => {
 });
 
 describe("App — finding your way", () => {
-  async function renderLibrary(count: number) {
+  async function renderLibrary(count: number, articleSource = articleSourceStub) {
     const db = await openReaderSSDatabase();
     const localStore = createIdbLocalStore(db);
     for (const feed of await localStore.listFeeds()) await localStore.deleteFeed(feed.id);
@@ -1825,6 +1879,7 @@ describe("App — finding your way", () => {
           feedSource: { fetchFeed: vi.fn() },
           feedParser: realFeedParser,
           opmlCodec: feedsmithOpmlCodec,
+          articleSource,
         }}
       >
         <SettingsProvider>
@@ -1834,8 +1889,63 @@ describe("App — finding your way", () => {
         </SettingsProvider>
       </ServicesProvider>,
     );
-    return { container, close: () => db.close() };
+    return { container, localStore, close: () => db.close() };
   }
+
+  describe("an article whose feed only gives a summary", () => {
+    const FULL = `<p>${"The whole story. ".repeat(60)}</p>`;
+    const pane = () => within(screen.getByRole("region", { name: "Reading pane" }));
+
+    it("is completed from its site, kept, and can go back to the feed's version", async () => {
+      stubMatchMedia(true);
+      const fetchArticle = vi.fn(async () => FULL);
+      const { localStore, close } = await renderLibrary(2, { fetchArticle });
+      fireEvent.click(await screen.findByRole("button", { name: /^post 1,/i }));
+      expect(pane().getByRole("status")).toHaveTextContent(/getting the full article/i);
+
+      expect(await pane().findByText(/the whole story/i)).toBeInTheDocument();
+      expect(pane().getByRole("status")).toHaveTextContent("Full article from site1.example.");
+      expect(pane().getByRole("link", { name: /original article/i })).toBeInTheDocument();
+      expect(fetchArticle).toHaveBeenCalledExactlyOnceWith("https://site1.example/feed/1");
+      // Opening it also marked it read: neither write undid the other.
+      await waitFor(async () => {
+        const [entry] = await localStore.listEntriesByFeed("https://site1.example/feed");
+        expect(entry).toMatchObject({ articleHtml: FULL, read: 1 });
+      });
+
+      fireEvent.click(pane().getByRole("button", { name: "Show the feed's version" }));
+      expect(pane().queryByText(/the whole story/i)).not.toBeInTheDocument();
+      fireEvent.click(pane().getByRole("button", { name: "Show the full article" }));
+      expect(pane().getByText(/the whole story/i)).toBeInTheDocument();
+      expect(fetchArticle).toHaveBeenCalledTimes(1);
+      close();
+    });
+
+    it("says so when the site does not give it", async () => {
+      stubMatchMedia(true);
+      const { close } = await renderLibrary(2);
+      fireEvent.click(await screen.findByRole("button", { name: /^post 2,/i }));
+      expect(
+        await pane().findByText(/could not be loaded from site2\.example/i),
+      ).toBeInTheDocument();
+      close();
+    });
+
+    it("is left alone when the setting is off", async () => {
+      stubMatchMedia(true);
+      const fetchArticle = vi.fn(async () => FULL);
+      const { localStore, close } = await renderLibrary(2, { fetchArticle });
+      const post = await screen.findByRole("button", { name: /^post 1,/i });
+      fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+      fireEvent.click(screen.getByRole("radio", { name: "Show only what the feed gives" }));
+      fireEvent.click(post);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      expect(fetchArticle).not.toHaveBeenCalled();
+      expect(pane().queryByRole("status")).not.toBeInTheDocument();
+      await localStore.putConfigValue("visual", undefined);
+      close();
+    });
+  });
 
   it("opens on everything unread, naming each article's feed", async () => {
     stubMatchMedia(true);

@@ -44,6 +44,7 @@ import { useLibraryData } from "./useLibraryData";
 import { DESKTOP_QUERY, useMediaQuery } from "./useMediaQuery";
 import { usePageMemory } from "./usePageMemory";
 import { useRefreshSignals } from "./useRefreshSignals";
+import { useFullArticle } from "./useFullArticle";
 import { useShortcuts } from "./useShortcuts";
 import { useViewportPageSize } from "./useViewportPageSize";
 import "../styles/grid.css";
@@ -170,9 +171,20 @@ export function App({
     [usingOverride, entriesOverride, library.entries, selectedFeedId],
   );
 
-  const selectedEntry = useMemo(
+  /** The article whose reader prefers the feed's own text. */
+  const [feedVersionOf, setFeedVersionOf] = useState<string | null>(null);
+  const showsFullArticle = settings.fullArticles === "on" && feedVersionOf !== selectedEntryId;
+  const storedEntry = useMemo(
     () => feedEntries.find((entry) => entry.id === selectedEntryId) ?? null,
     [feedEntries, selectedEntryId],
+  );
+  /** From here on, a full article is simply the entry's content. */
+  const selectedEntry = useMemo(
+    () =>
+      storedEntry?.article && showsFullArticle
+        ? { ...storedEntry, content: storedEntry.article }
+        : storedEntry,
+    [storedEntry, showsFullArticle],
   );
 
   const feedTitles = useMemo(() => new Map(feeds.map((feed) => [feed.id, feed.title])), [feeds]);
@@ -441,6 +453,18 @@ export function App({
   /** The article actually on screen: the only one a shortcut may change. */
   const openEntry = showReadingPane ? selectedEntry : null;
 
+  const articleFetch = useFullArticle(
+    showReadingPane ? storedEntry : null,
+    !usingOverride && showsFullArticle,
+    handleEntryChanged,
+  );
+  const fullArticle =
+    storedEntry?.article && settings.fullArticles === "on"
+      ? showsFullArticle
+        ? "shown"
+        : "hidden"
+      : articleFetch;
+
   /** Set by a shortcut, so the list follows the selection once it has rendered. */
   const followSelectionRef = useRef(false);
 
@@ -680,6 +704,8 @@ export function App({
       {showReadingPane && (
         <ReadingPaneContainer
           entry={readingPaneEntry}
+          fullArticle={fullArticle}
+          onToggleFullArticle={() => setFeedVersionOf(showsFullArticle ? selectedEntryId : null)}
           onBack={!isDesktop ? handleBack : undefined}
           headingRef={readingHeadingRef}
           onEntryChanged={handleEntryChanged}

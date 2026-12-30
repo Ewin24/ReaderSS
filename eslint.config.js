@@ -172,7 +172,9 @@ export default tseslint.config(
     // (enforcement layer 1 of 3). Scoped to the exact file,
     // not a broader glob, and not a per-line eslint-disable comment (which
     // the guard test explicitly rejects if it names this rule).
-    files: ["src/ui/components/SafeHtml/SafeHtml.tsx"],
+    // extractArticle.ts parses web pages into an inert document and never
+    // writes HTML; the guard test holds it to that.
+    files: ["src/ui/components/SafeHtml/SafeHtml.tsx", "src/adapters/article/*.ts"],
     rules: {
       "no-restricted-syntax": "off",
     },

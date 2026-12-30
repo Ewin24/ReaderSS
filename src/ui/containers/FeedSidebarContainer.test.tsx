@@ -1,3 +1,4 @@
+import { articleSourceStub } from "../../test/doubles/articleSourceStub";
 import { opmlCodecStub } from "../../test/doubles/opmlCodecStub";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/preact";
@@ -61,7 +62,14 @@ describe("FeedSidebarContainer", () => {
 
     render(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} />
       </ServicesProvider>,
@@ -89,7 +97,14 @@ describe("FeedSidebarContainer", () => {
 
     const { rerender } = render(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} refreshSignal={[0, 0]} />
       </ServicesProvider>,
@@ -103,7 +118,14 @@ describe("FeedSidebarContainer", () => {
 
     rerender(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} refreshSignal={[1, 0]} />
       </ServicesProvider>,
@@ -133,7 +155,14 @@ describe("FeedSidebarContainer", () => {
     // `FeedSidebarContainer`'s `useServices()` reference every time and
     // mask the exact thing this test isolates: whether `refreshSignal`'s
     // VALUES, not `services`, drive the re-fetch decision.
-    const services = { localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub };
+    const services = {
+      localStore,
+      clock,
+      feedSource,
+      feedParser,
+      opmlCodec: opmlCodecStub,
+      articleSource: articleSourceStub,
+    };
 
     const { rerender } = render(
       <ServicesProvider services={services}>
@@ -180,7 +209,14 @@ describe("FeedSidebarContainer", () => {
 
     render(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} />
       </ServicesProvider>,
@@ -201,7 +237,14 @@ describe("FeedSidebarContainer", () => {
 
     render(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <FeedSidebarContainer
           selectedFeedId={null}
@@ -231,7 +274,14 @@ describe("FeedSidebarContainer", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: opmlCodecStub,
+            articleSource: articleSourceStub,
+          }}
         >
           <FeedSidebarContainer
             selectedFeedId={null}
@@ -254,7 +304,14 @@ describe("FeedSidebarContainer", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: opmlCodecStub,
+            articleSource: articleSourceStub,
+          }}
         >
           <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} />
         </ServicesProvider>,
@@ -272,7 +329,14 @@ describe("FeedSidebarContainer", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: opmlCodecStub,
+            articleSource: articleSourceStub,
+          }}
         >
           <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} />
         </ServicesProvider>,
@@ -296,7 +360,14 @@ describe("FeedSidebarContainer", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: opmlCodecStub,
+            articleSource: articleSourceStub,
+          }}
         >
           <FeedSidebarContainer
             selectedFeedId={null}
@@ -325,7 +396,14 @@ describe("FeedSidebarContainer", () => {
 
       render(
         <ServicesProvider
-          services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+          services={{
+            localStore,
+            clock,
+            feedSource,
+            feedParser,
+            opmlCodec: opmlCodecStub,
+            articleSource: articleSourceStub,
+          }}
         >
           <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} />
         </ServicesProvider>,
@@ -352,7 +430,14 @@ describe("FeedSidebarContainer — moving a feed into a collection", () => {
 
     render(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <FeedSidebarContainer
           selectedFeedId={null}
@@ -438,7 +523,14 @@ describe("FeedSidebarContainer — a refresh must not reset the sidebar's own st
 
   it("keeps a collapsed collection collapsed across a refresh", async () => {
     const localStore = makeLocalStore({ listFeeds: vi.fn().mockResolvedValue(twoCollections()) });
-    const services = { localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub };
+    const services = {
+      localStore,
+      clock,
+      feedSource,
+      feedParser,
+      opmlCodec: opmlCodecStub,
+      articleSource: articleSourceStub,
+    };
 
     const { rerender } = render(
       <ServicesProvider services={services}>
@@ -466,7 +558,14 @@ describe("FeedSidebarContainer — a refresh must not reset the sidebar's own st
 
   it("does not blank the list back to 'Loading feeds…' on a refresh", async () => {
     const localStore = makeLocalStore({ listFeeds: vi.fn().mockResolvedValue(twoCollections()) });
-    const services = { localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub };
+    const services = {
+      localStore,
+      clock,
+      feedSource,
+      feedParser,
+      opmlCodec: opmlCodecStub,
+      articleSource: articleSourceStub,
+    };
 
     const { rerender } = render(
       <ServicesProvider services={services}>
@@ -493,7 +592,14 @@ describe("FeedSidebarContainer — a refresh must not reset the sidebar's own st
 
     render(
       <ServicesProvider
-        services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+        services={{
+          localStore,
+          clock,
+          feedSource,
+          feedParser,
+          opmlCodec: opmlCodecStub,
+          articleSource: articleSourceStub,
+        }}
       >
         <FeedSidebarContainer selectedFeedId={null} onSelectFeed={vi.fn()} refreshSignal={[0, 0]} />
       </ServicesProvider>,

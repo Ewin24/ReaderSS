@@ -69,7 +69,9 @@ export async function searchLibrary(
           // The same body the reading pane shows: full content when the feed
           // sends it, the summary otherwise. Searching one and displaying the
           // other would produce matches the reader cannot find on the page.
-          bodyHtml: entry.contentHtml ?? entry.summaryHtml,
+          bodyHtml: entry.articleHtml
+            ? `${entry.articleHtml} ${entry.contentHtml ?? entry.summaryHtml ?? ""}`
+            : (entry.contentHtml ?? entry.summaryHtml),
         })),
       },
       trimmed,

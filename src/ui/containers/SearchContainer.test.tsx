@@ -1,3 +1,4 @@
+import { articleSourceStub } from "../../test/doubles/articleSourceStub";
 import { opmlCodecStub } from "../../test/doubles/opmlCodecStub";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/preact";
@@ -56,6 +57,7 @@ function renderContainer(storeOverrides: Partial<LocalStorePort> = {}) {
     feedSource,
     feedParser,
     opmlCodec: opmlCodecStub,
+    articleSource: articleSourceStub,
   };
   const onSelectResult = vi.fn();
 

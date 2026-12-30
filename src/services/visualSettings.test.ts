@@ -36,6 +36,7 @@ const fullSettings: VisualSettings = {
   navMode: "paginated",
   visualTheme: "classic",
   shortcuts: "on",
+  fullArticles: "on",
 };
 
 describe("loadVisualSettings", () => {
@@ -74,6 +75,7 @@ describe("loadVisualSettings", () => {
       navMode: "auto",
       visualTheme: "flat",
       shortcuts: "on",
+      fullArticles: "on",
     });
   });
 

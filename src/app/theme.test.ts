@@ -32,6 +32,7 @@ describe("applyVisualSettings", () => {
     navMode: "paginated",
     visualTheme: "classic",
     shortcuts: "on",
+    fullArticles: "on",
   };
 
   it("sets data-theme, data-font and data-font-size attributes from settings", () => {

@@ -51,6 +51,7 @@ export function toAppEntry(entry: Entry): AppEntry {
     link: entry.link,
     summary: entry.summaryHtml,
     content: entry.contentHtml,
+    article: entry.articleHtml,
   };
 }
 

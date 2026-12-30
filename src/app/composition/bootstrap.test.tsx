@@ -1,3 +1,4 @@
+import { articleSourceStub } from "../../test/doubles/articleSourceStub";
 import { feedsmithOpmlCodec } from "../../adapters/opml/feedsmithOpmlCodec";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "preact";
@@ -88,6 +89,7 @@ describe("bootstrapApp", () => {
       feedSource,
       feedParser,
       opmlCodec: feedsmithOpmlCodec,
+      articleSource: articleSourceStub,
     };
     buildServicesMock.mockResolvedValue({ services, sanitize: (html) => html });
     const root = makeAttachedRoot();

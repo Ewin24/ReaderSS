@@ -1,3 +1,4 @@
+import { articleSourceStub } from "../../test/doubles/articleSourceStub";
 import { opmlCodecStub } from "../../test/doubles/opmlCodecStub";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/preact";
@@ -66,7 +67,14 @@ function renderContainer(services: {
   const { localStore, feedSource, feedParser, onSubscribed } = services;
   return render(
     <ServicesProvider
-      services={{ localStore, clock, feedSource, feedParser, opmlCodec: opmlCodecStub }}
+      services={{
+        localStore,
+        clock,
+        feedSource,
+        feedParser,
+        opmlCodec: opmlCodecStub,
+        articleSource: articleSourceStub,
+      }}
     >
       <AddFeedContainer onSubscribed={onSubscribed} />
     </ServicesProvider>,
