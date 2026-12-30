@@ -122,6 +122,19 @@ describe("merging a backup into what is stored", () => {
     expect(mergeFeed(cleared, feed)).toBe(cleared);
   });
 
+  it("fills in a full article that is missing, for the same version of the entry", () => {
+    const stored = createEntry({
+      ...{ id: "e", feedId: "f", contentHash: "h", title: "T", link: "" },
+      ...{ publishedAt: "2026-12-30T00:00:00.000Z", fetchedAt: "2026-12-30T00:00:00.000Z" },
+    });
+    const incoming = { ...stored, articleHtml: "<p>Full</p>" };
+    expect(mergeEntry(stored, incoming)).toEqual(incoming);
+    const mine = { ...stored, articleHtml: "<p>Mine</p>" };
+    expect(mergeEntry(mine, incoming)).toBe(mine);
+    const corrected = { ...stored, contentHash: "h2" };
+    expect(mergeEntry(corrected, incoming)).toBe(corrected);
+  });
+
   it("takes each state from whichever side changed it last, and keeps the stored content", () => {
     const stored: Entry = {
       ...entry,

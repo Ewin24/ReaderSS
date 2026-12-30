@@ -51,7 +51,9 @@ describe("webArticleSource", () => {
       pageHtml(
         `<p><a href="../about">about</a> ${PARAGRAPH}</p>
          <p><img src="a.jpg"> ${PARAGRAPH}</p>
-         <p><img src="data:image/gif;base64,AAAA" srcset="/b.jpg 1x, /c.jpg 2x"> ${PARAGRAPH}</p>`,
+         <p><img src="data:image/gif;base64,AAAA" srcset="/b.jpg 1x, /c.jpg 2x"> ${PARAGRAPH}</p>
+         <p><img srcset="https://cdn.example/w_8,c_fill/d.jpg, /e.jpg 2x"> ${PARAGRAPH}</p>
+         <p><img src="data:image/gif;base64,AAAA" data-src="/photo?id=7"> ${PARAGRAPH}</p>`,
       ),
     );
     const root = parse(await webArticleSource.fetchArticle(URL_));
@@ -59,6 +61,8 @@ describe("webArticleSource", () => {
     expect([...root.querySelectorAll("img")].map((image) => image.getAttribute("src"))).toEqual([
       "https://blog.example.com/posts/a.jpg",
       "https://blog.example.com/b.jpg",
+      "https://cdn.example/w_8,c_fill/d.jpg",
+      "https://blog.example.com/photo?id=7",
     ]);
   });
 

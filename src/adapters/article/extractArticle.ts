@@ -14,7 +14,8 @@ import { Readability } from "@mozilla/readability";
 const MAX_ELEMENTS = 20_000;
 
 /** Where pages keep the address of an image that loads on scroll. */
-const ADDRESS_ATTRIBUTES = ["href", "src", "data-src", "data-original", "data-lazy-src", "poster"];
+const LAZY_ATTRIBUTES = ["data-src", "data-original", "data-lazy-src"];
+const ADDRESS_ATTRIBUTES = ["href", "src", "poster", ...LAZY_ATTRIBUTES];
 
 /** An inert document resolves addresses against the app, not the page. */
 function makeAddressesAbsolute(page: Document, pageUrl: string): void {
@@ -27,10 +28,15 @@ function makeAddressesAbsolute(page: Document, pageUrl: string): void {
       if (address !== undefined) element.setAttribute(name, address);
     }
   }
-  // The sanitizer drops `srcset`, so an image with nothing else would vanish.
-  for (const image of page.querySelectorAll("img[srcset]")) {
+  // Only `src` is left after the sanitizer. One that is missing, or a placeholder
+  // until the page's script runs, is replaced with the real address.
+  for (const image of page.querySelectorAll("img")) {
     if (/^https?:/.test(image.getAttribute("src") ?? "")) continue;
-    const address = resolve(image.getAttribute("srcset")?.trim().split(/[\s,]/)[0] ?? "");
+    // Addresses in a srcset may hold commas; only a space ends one.
+    const first = image.getAttribute("srcset")?.trim().split(/\s/)[0].replace(/,+$/, "");
+    const address = [...LAZY_ATTRIBUTES.map((name) => image.getAttribute(name)), first]
+      .map((value) => (value ? resolve(value) : undefined))
+      .find((value) => value !== undefined && /^https?:/.test(value));
     if (address !== undefined) image.setAttribute("src", address);
   }
 }

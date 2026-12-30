@@ -24,6 +24,12 @@ function setup(overrides: Partial<Entry> = {}, article: string | null = FULL) {
   const localStore = {
     getEntry: async (id: string) => rows.get(id),
     putEntry: async (next: Entry) => void rows.set(next.id, next),
+    saveArticle: async (id: string, contentHash: string, articleHtml: string) => {
+      const row = rows.get(id);
+      if (row?.contentHash !== contentHash) return false;
+      rows.set(id, { ...row, articleHtml });
+      return true;
+    },
   } as unknown as LocalStorePort;
   const articleSource = { fetchArticle: vi.fn(async () => article) };
   return { rows, deps: { localStore, articleSource } };

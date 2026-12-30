@@ -35,11 +35,9 @@ export async function fetchFullArticle(
   if (articleHtml === null) return "failed";
   if (!isFullerThan(articleHtml, feedHtml)) return "not-needed";
 
-  return queueEntryWrite(entryId, async () => {
-    const current = await localStore.getEntry(entryId);
-    // Removed, or replaced by a refresh, while the page was on its way.
-    if (current?.contentHash !== entry.contentHash) return "failed";
-    await localStore.putEntry({ ...current, articleHtml });
-    return "saved";
-  });
+  // Queued: a toggle under way would put back the entry without the article.
+  const saved = await queueEntryWrite(entryId, () =>
+    localStore.saveArticle(entryId, entry.contentHash, articleHtml),
+  );
+  return saved ? "saved" : "failed";
 }

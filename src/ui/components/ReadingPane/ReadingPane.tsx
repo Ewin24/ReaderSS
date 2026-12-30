@@ -79,7 +79,8 @@ function fullArticleNotice(state: FullArticleState, link: string): string {
     case "failed":
       return `This is a summary. The full article could not be loaded from ${site}.`;
     case "shown":
-      return `Full article from ${site}.`;
+      // Not "full": a paid article may still be cut.
+      return `Article text taken from ${site}.`;
     case "hidden":
       return "This is what the feed provides.";
   }

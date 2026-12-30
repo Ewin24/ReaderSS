@@ -177,15 +177,19 @@ function isNewer(incoming: string | null, stored: string | null): boolean {
 }
 
 /** Read and starred each follow whichever side changed them last. The stored
- * content stays: it is at least as fresh. Returns `stored` itself when there is
+ * content stays: it is at least as fresh; only a full article it lacks is taken,
+ * when both are the same version of the entry. Returns `stored` itself when there is
  * nothing to change. */
 export function mergeEntry(stored: Entry, incoming: Entry): Entry {
   const read = isNewer(incoming.readChangedAt, stored.readChangedAt);
   const starred = isNewer(incoming.starredChangedAt, stored.starredChangedAt);
-  if (!read && !starred) return stored;
+  const article =
+    !stored.articleHtml && incoming.articleHtml && stored.contentHash === incoming.contentHash;
+  if (!read && !starred && !article) return stored;
   return {
     ...stored,
     ...(read && { read: incoming.read, readChangedAt: incoming.readChangedAt }),
+    ...(article && { articleHtml: incoming.articleHtml }),
     ...(starred && { starred: incoming.starred, starredChangedAt: incoming.starredChangedAt }),
   };
 }

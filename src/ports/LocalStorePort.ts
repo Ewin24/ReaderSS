@@ -9,7 +9,8 @@ import type { Feed } from "../domain/models/Feed";
 export interface MergeLibraryCounts {
   readonly feedsAdded: number;
   readonly entriesAdded: number;
-  /** Stored entries whose read or starred state the backup had newer. */
+  /** Stored entries whose read or starred state the backup had newer, or whose
+   * full article it had and the library did not. */
   readonly entriesUpdated: number;
   /** Entries left out because their feed is neither stored nor in the backup. */
   readonly entriesSkipped: number;
@@ -26,6 +27,12 @@ export interface LocalStorePort {
   getEntry(id: string): Promise<Entry | undefined>;
   getEntryByFeedAndGuid(feedId: string, guid: string): Promise<Entry | undefined>;
   putEntry(entry: Entry): Promise<void>;
+  /**
+   * Adds the full article to an entry, in one transaction. Resolves `false`,
+   * writing nothing, when the entry is gone or no longer has `contentHash`: a
+   * refresh replaced it while the article was being fetched.
+   */
+  saveArticle(id: string, contentHash: string, articleHtml: string): Promise<boolean>;
   /** Deletes an entry unless it is starred NOW: the reader may have starred it
    * after it was chosen for pruning. */
   pruneEntry(id: string): Promise<void>;

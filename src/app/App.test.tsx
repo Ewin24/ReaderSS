@@ -1904,7 +1904,9 @@ describe("App — finding your way", () => {
       expect(pane().getByRole("status")).toHaveTextContent(/getting the full article/i);
 
       expect(await pane().findByText(/the whole story/i)).toBeInTheDocument();
-      expect(pane().getByRole("status")).toHaveTextContent("Full article from site1.example.");
+      expect(pane().getByRole("status")).toHaveTextContent(
+        "Article text taken from site1.example.",
+      );
       expect(pane().getByRole("link", { name: /original article/i })).toBeInTheDocument();
       expect(fetchArticle).toHaveBeenCalledExactlyOnceWith("https://site1.example/feed/1");
       // Opening it also marked it read: neither write undid the other.

@@ -93,6 +93,18 @@ export function createIdbLocalStore(db: ReaderSSDatabase): LocalStorePort {
       assertValidEntryState(entry);
       await db.put("entries", entry);
     },
+    async saveArticle(id, contentHash, articleHtml) {
+      const tx = db.transaction("entries", "readwrite");
+      const save = async () => {
+        const entry = await tx.store.get(id);
+        if (entry?.contentHash !== contentHash) return false;
+        await tx.store.put({ ...entry, articleHtml });
+        return true;
+      };
+      // Together, so a failed request does not leave `tx.done` unobserved.
+      const [saved] = await Promise.all([save(), tx.done]);
+      return saved;
+    },
     async updateFeed(id, patch, entries = []) {
       // One shared, explicitly-aborted transaction -- mirrors the pattern
       // `deleteFeed` above already established for a multi-store write.

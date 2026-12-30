@@ -102,6 +102,19 @@ describe("entries — CRUD and by-feed / by-feed-guid", () => {
     expect(await store.getEntry("feed:1")).toBeUndefined();
   });
 
+  it("adds an article only to the version of the entry it was fetched for", async () => {
+    const saved = entry({ id: "feed:1", feedId: "feed" });
+    await store.putEntry(saved);
+
+    expect(await store.saveArticle("feed:1", "an older version", "<p>Old</p>")).toBe(false);
+    expect(await store.saveArticle("feed:gone", saved.contentHash, "<p>Full</p>")).toBe(false);
+    expect(await store.getEntry("feed:1")).toEqual(saved);
+    expect(await store.getEntry("feed:gone")).toBeUndefined();
+
+    expect(await store.saveArticle("feed:1", saved.contentHash, "<p>Full</p>")).toBe(true);
+    expect(await store.getEntry("feed:1")).toEqual({ ...saved, articleHtml: "<p>Full</p>" });
+  });
+
   it("lists entries for one feed via by-feed, excluding other feeds' entries", async () => {
     await store.putEntry(entry({ id: "feedA:1", feedId: "feedA" }));
     await store.putEntry(entry({ id: "feedA:2", feedId: "feedA" }));
