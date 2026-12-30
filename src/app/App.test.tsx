@@ -1696,11 +1696,13 @@ describe("App — Explore", () => {
   it("welcomes an empty library, and one click adds a feed to the topic's collection", async () => {
     stubMatchMedia(true);
     const { localStore, close } = await renderExplore(ok);
-    fireEvent.click(await screen.findByRole("button", { name: "Space" }));
+    fireEvent.change(await screen.findByRole("combobox", { name: "Topic" }), {
+      target: { value: "Space" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Subscribe: NASA" }));
 
     expect(await screen.findByRole("button", { name: "Added: NASA" })).toBeInTheDocument();
-    expect(await localStore.listFeeds()).toMatchObject([{ title: "Real title", folder: "Space" }]);
+    expect(await localStore.listFeeds()).toMatchObject([{ title: "NASA", folder: "Space" }]);
     // Still open, to keep choosing, with the new feed already behind it.
     expect(await screen.findByRole("button", { name: /^hello/i })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: /explore feeds/i })).toBeInTheDocument();
@@ -1759,6 +1761,27 @@ describe("App — Explore", () => {
     fireEvent.click(screen.getByRole("button", { name: "Subscribe: NASA" }));
 
     expect(await screen.findByRole("button", { name: "Added: NASA" })).toBeInTheDocument();
+    close();
+  });
+
+  it("searches every topic, and files what it finds under its own", async () => {
+    stubMatchMedia(true);
+    const { localStore, close } = await renderExplore(ok, "Food");
+    const search = await screen.findByRole("searchbox", { name: /search all topics/i });
+    fireEvent.input(search, { target: { value: "nasa breaking" } });
+    expect(screen.getByText(/no feeds match/i)).toBeInTheDocument();
+    fireEvent.input(search, { target: { value: "space nasa.gov" } });
+    expect(screen.queryByRole("button", { name: "Subscribe: Eater" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Subscribe: NASA" }));
+
+    expect(await screen.findByRole("button", { name: "Added: NASA" })).toBeInTheDocument();
+    expect(await localStore.listFeeds()).toMatchObject([{ title: "NASA", folder: "Space" }]);
+    // Picking a topic leaves the search.
+    fireEvent.change(screen.getByRole("combobox", { name: "Topic" }), {
+      target: { value: "Food" },
+    });
+    expect(search).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Subscribe: Eater" })).toBeInTheDocument();
     close();
   });
 });

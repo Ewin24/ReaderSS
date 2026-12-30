@@ -1496,25 +1496,11 @@ html[data-visual="clean"] .add-feed-form__input {
   color: var(--color-text-muted);
 }
 
-.explore__topics {
+.explore__find {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.explore__language {
-  flex-basis: 100%;
-  font-size: var(--text-md);
-  color: var(--color-text-muted);
-}
-
-.explore__topic[aria-pressed="true"],
-.explore__topic[aria-pressed="true"]:hover:not(:disabled) {
-  background: var(--color-selected-bg);
-  border-color: var(--color-selected-bg);
-  color: var(--color-selected-text);
+  max-width: 44rem;
 }
 
 .explore__feeds {

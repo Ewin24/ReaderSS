@@ -156,7 +156,7 @@ export default tseslint.config(
       globals: Object.fromEntries(
         [
           ...["document", "localStorage", "location", "matchMedia", "setTimeout"],
-          ...["URL", "Request", "process", "console"],
+          ...["URL", "Request", "AbortSignal", "fetch", "process", "console"],
         ].map((name) => [name, "readonly"]),
       ),
     },

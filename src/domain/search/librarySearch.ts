@@ -239,7 +239,7 @@ function snippetAt(
  * word can end it in a final sigma where `fold` never does, so both forms are
  * made equal here.
  */
-function quickFold(text: string): string {
+export function quickFold(text: string): string {
   return text.normalize("NFD").replace(DIACRITICS, "").toLowerCase().replaceAll("ς", "σ");
 }
 
