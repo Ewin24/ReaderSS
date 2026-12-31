@@ -3,8 +3,10 @@ import { readFileSync } from "node:fs";
 // @ts-expect-error -- jsdom ships no types; it is already the test environment.
 import { JSDOM } from "jsdom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DB_NAME } from "../adapters/store/schema";
+import { createIdbLocalStore } from "../adapters/store/idbLocalStore";
+import { DB_NAME, openReaderSSDatabase } from "../adapters/store/schema";
 import { CATALOG } from "../domain/catalog/catalog";
+import { createFeed } from "../domain/models/Feed";
 import { DATABASE_NAME, enterIfKnown, startDemo } from "./landing";
 
 const page = (): Document =>
@@ -24,6 +26,10 @@ describe("landing page", () => {
     );
     expect(topics.length).toBeGreaterThan(5);
     expect(CATALOG.map(({ name }) => name)).toEqual(expect.arrayContaining(topics));
+    // A link without it would be sent back here while there are no feeds.
+    for (const link of root.querySelectorAll<HTMLAnchorElement>('a[href^="/app"]')) {
+      expect(link.hash).toMatch(/^#explore/);
+    }
     expect(root.querySelectorAll("style, [style], script:not([src])")).toHaveLength(0);
   });
 
@@ -62,13 +68,7 @@ describe("landing page", () => {
 });
 
 describe("who skips the landing page", () => {
-  function runEnter({
-    mark = false,
-    installed = false,
-    hash = "",
-    still = false,
-    settles = false,
-  } = {}) {
+  function runEnter({ mark = false, hash = "", still = false, settles = false } = {}) {
     const replace = vi.fn();
     const root = page();
     new Function(
@@ -81,7 +81,7 @@ describe("who skips the landing page", () => {
     )(
       { hash, replace },
       { getItem: () => (mark ? "1" : null) },
-      (query: string) => ({ matches: query.includes("standalone") ? installed : still }),
+      (query: string) => ({ matches: query.includes("reduced-motion") && still }),
       root,
       (settle: () => void) => {
         if (!settles) return;
@@ -103,21 +103,26 @@ describe("who skips the landing page", () => {
     expect(runEnter({ settles: true }).classes).toContain("noisy");
   });
 
-  it("sends in whoever used or installed the app, unless they came to read it", () => {
+  it("sends in whoever follows some site, unless they came to read it", () => {
     expect(runEnter({ mark: true }).replace).toHaveBeenCalledWith("/app/");
-    expect(runEnter({ installed: true }).replace).toHaveBeenCalledWith("/app/");
     expect(runEnter({ mark: true, hash: "#about" }).replace).not.toHaveBeenCalled();
   });
 
-  it("recognises a library from before the landing page existed", async () => {
+  it("recognises a library without the mark, but not an empty one", async () => {
     expect(DATABASE_NAME).toBe(DB_NAME);
     const go = vi.fn();
-    const databases = vi.fn().mockResolvedValue([{ name: "other" }]);
-    vi.stubGlobal("indexedDB", { databases });
+    await enterIfKnown(go);
+    expect(await indexedDB.databases()).toEqual([]);
+
+    const db = await openReaderSSDatabase();
     await enterIfKnown(go);
     expect(go).not.toHaveBeenCalled();
 
-    databases.mockResolvedValue([{ name: DB_NAME }]);
+    const url = "https://site.example/feed";
+    await createIdbLocalStore(db).putFeed(
+      createFeed({ id: url, url, normalizedUrl: url, title: "Site", addedAt: "2026-01-01" }),
+    );
+    db.close();
     await enterIfKnown(go);
     expect(go).toHaveBeenCalledExactlyOnceWith("/app/");
 

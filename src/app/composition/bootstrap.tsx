@@ -27,12 +27,13 @@ import { SettingsProvider } from "../providers/SettingsProvider";
 import { SanitizerContext } from "../../ui/components/SafeHtml";
 import { describeError } from "../../domain/errors/describeError";
 import { loadVisualSettings } from "../../services/visualSettings";
+import { markLibrary } from "../libraryMark";
 import { buildServices } from "./buildServices";
 
-/** The topic in `/app/#explore=Space`, a link from the landing page. Used up, so
- * a reload does not open Explore again. */
+/** The topic in `/app/#explore=Space`, a link from the landing page; its other
+ * links are a bare `#explore`. Used up, so a reload does not open it again. */
 export function takeExploreTopic(): string | undefined {
-  if (!location.hash.startsWith("#explore=")) return undefined;
+  if (!location.hash.startsWith("#explore")) return undefined;
   const topic = new URLSearchParams(location.hash.slice(1)).get("explore") ?? undefined;
   history.replaceState(null, "", location.pathname);
   return topic;
@@ -91,10 +92,25 @@ export function renderStartupFailure(root: HTMLElement, error: unknown): void {
  * fails -- renders `renderStartupFailure` into the same root instead. Never
  * rejects: `main.tsx` can call this with `void bootstrapApp(root)` and rely
  * on it to always leave the root element with visible content.
+ *
+ * With no feeds there is nothing to read, so it leaves for the landing page
+ * instead, unless the visitor comes from there to pick some.
  */
-export async function bootstrapApp(root: HTMLElement): Promise<void> {
+export async function bootstrapApp(
+  root: HTMLElement,
+  leave = (url: string) => location.replace(url),
+): Promise<void> {
   try {
     const { services, sanitize } = await buildServices();
+    if (!location.hash.startsWith("#explore")) {
+      const feeds = await services.localStore.listFeeds();
+      if (feeds.length === 0) {
+        // First, or the landing page would send the visitor back.
+        markLibrary(false);
+        leave("/");
+        return;
+      }
+    }
     // Before the first render, so the app never paints in the default theme and
     // then jumps to the saved one. Never rejects: a bad record means defaults.
     const initialSettings = await loadVisualSettings(services);

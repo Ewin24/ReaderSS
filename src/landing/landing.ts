@@ -6,13 +6,35 @@
 /** `DB_NAME` of the store, repeated so this page does not load the store. */
 export const DATABASE_NAME = "readerss";
 
+/** How many feeds are stored, without creating the database for a newcomer. */
+async function countFeeds(): Promise<number> {
+  const databases = await indexedDB.databases();
+  if (!databases.some(({ name }) => name === DATABASE_NAME)) return 0;
+  return new Promise((resolve, reject) => {
+    const opening = indexedDB.open(DATABASE_NAME);
+    opening.onerror = () => reject(opening.error);
+    opening.onsuccess = () => {
+      const db = opening.result;
+      try {
+        const counting = db.transaction("feeds").objectStore("feeds").count();
+        counting.onsuccess = () => resolve(counting.result);
+        counting.onerror = () => reject(counting.error);
+      } catch (error) {
+        reject(error);
+      } finally {
+        // Waits for the count; left open it could block the app's upgrades.
+        db.close();
+      }
+    };
+  });
+}
+
 /** `public/enter.js` sends returning readers in. This covers those whose library
  * is older than its mark. */
 export async function enterIfKnown(go = (url: string) => location.replace(url)): Promise<void> {
   if (location.hash === "#about") return;
   try {
-    const databases = await indexedDB.databases();
-    if (databases.some(({ name }) => name === DATABASE_NAME)) go("/app/");
+    if ((await countFeeds()) > 0) go("/app/");
   } catch {
     // Not supported, or storage is blocked: the page's own button is there.
   }

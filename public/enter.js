@@ -1,5 +1,5 @@
 /* Runs before the landing page paints, so it is a plain blocking script.
- * Whoever already uses the app, or installed it, goes straight in; the app's
+ * Whoever follows some site goes straight in (src/app/libraryMark.ts); the app's
  * own link back here (#about) does not bounce. */
 (function () {
   var root = document.documentElement;
@@ -9,8 +9,7 @@
   } catch {
     // Storage blocked: show the page.
   }
-  var installed = matchMedia("(display-mode: standalone)").matches;
-  if (location.hash !== "#about" && (entered || installed)) {
+  if (location.hash !== "#about" && entered) {
     location.replace("/app/");
     return;
   }
