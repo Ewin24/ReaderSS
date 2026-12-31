@@ -2,7 +2,8 @@ import { articleSourceStub } from "../../test/doubles/articleSourceStub";
 import { feedsmithOpmlCodec } from "../../adapters/opml/feedsmithOpmlCodec";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "preact";
-import { within } from "@testing-library/preact";
+import { waitFor, within } from "@testing-library/preact";
+import { createFeed } from "../../domain/models/Feed";
 import type { ClockPort } from "../../ports/ClockPort";
 import type { FeedParserPort } from "../../ports/FeedParserPort";
 import type { FeedSourcePort } from "../../ports/FeedSourcePort";
@@ -82,9 +83,41 @@ afterEach(async () => {
  * into the root element.
  */
 describe("bootstrapApp", () => {
-  it("renders the app tree into the root element when buildServices resolves", async () => {
+  it("leaves for the landing page when there are no feeds, unless coming from it", async () => {
+    const localStore = makeLocalStore();
     const services: Services = {
-      localStore: makeLocalStore(),
+      localStore,
+      clock,
+      feedSource,
+      feedParser,
+      opmlCodec: feedsmithOpmlCodec,
+      articleSource: articleSourceStub,
+    };
+    buildServicesMock.mockResolvedValue({ services, sanitize: (html) => html });
+    const leave = vi.fn();
+    const root = makeAttachedRoot();
+    // Left by a version that set it just for opening the app.
+    localStorage.setItem("readerss:entered", "1");
+    await bootstrapApp(root, leave);
+    expect(leave).toHaveBeenCalledExactlyOnceWith("/");
+    expect(localStorage.getItem("readerss:entered")).toBeNull();
+    expect(root.children).toHaveLength(0);
+
+    location.hash = "#explore";
+    await bootstrapApp(root, leave);
+    expect(leave).toHaveBeenCalledTimes(1);
+    expect(location.hash).toBe("");
+    expect(within(root).getByRole("navigation", { name: "Feeds" })).toBeInTheDocument();
+    expect(localStorage.getItem("readerss:entered")).toBeNull();
+  });
+
+  it("renders the app tree into the root element when buildServices resolves", async () => {
+    const localStore = makeLocalStore();
+    vi.mocked(localStore.listFeeds).mockResolvedValue([
+      createFeed({ id: "f", url: "f", normalizedUrl: "f", title: "F", addedAt: clock.now() }),
+    ]);
+    const services: Services = {
+      localStore,
       clock,
       feedSource,
       feedParser,
@@ -98,6 +131,8 @@ describe("bootstrapApp", () => {
 
     expect(within(root).getByRole("navigation", { name: "Feeds" })).toBeInTheDocument();
     expect(root.children.length).toBeGreaterThan(0);
+    // The landing page sends this visitor straight in from now on.
+    await waitFor(() => expect(localStorage.getItem("readerss:entered")).toBe("1"));
   });
 
   it("renders a visible fallback into the root element instead of leaving it blank when buildServices rejects", async () => {

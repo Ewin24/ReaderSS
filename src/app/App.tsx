@@ -42,6 +42,7 @@ import type { AppEntry, AppFeed } from "./types";
 import { useDismissable } from "./useDismissable";
 import { useLibraryData } from "./useLibraryData";
 import { DESKTOP_QUERY, useMediaQuery } from "./useMediaQuery";
+import { markLibrary } from "./libraryMark";
 import { usePageMemory } from "./usePageMemory";
 import { useRefreshSignals } from "./useRefreshSignals";
 import { useFullArticle } from "./useFullArticle";
@@ -153,6 +154,11 @@ export function App({
     const home = library.feeds.length > 1 ? UNREAD_VIEW : (library.feeds[0]?.id ?? null);
     setSelectedFeedId((current) => current ?? home);
   }, [usingOverride, feedsState.status, library.feeds]);
+
+  const hasFeeds = library.feeds.length > 0;
+  useEffect(() => {
+    if (!usingOverride && feedsState.status === "loaded") markLibrary(hasFeeds);
+  }, [usingOverride, feedsState.status, hasFeeds]);
 
   // An empty library opens on Explore, once: closing it, or removing the last
   // feed later, does not bring it back.

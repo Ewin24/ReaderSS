@@ -22,9 +22,10 @@ server component at all, small as it is.
 
 ### The two pages
 
-`/` presents the app; the reader itself is at `/app/`. Once you have used the
-reader, or installed it, `/` takes you straight to it. "About ReaderSS" in the
-settings brings you back to the first page.
+`/` presents the app; the reader itself is at `/app/`. While you follow no
+sites, both show the first page, whose links open the reader to pick some; from the
+first feed on, `/` takes you straight to the reader. "About ReaderSS" in the settings
+brings you back to the first page.
 
 ### Adding your first feed
 
